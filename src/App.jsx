@@ -2716,11 +2716,12 @@ function MatchSlide({ match, result, pred, playerId, onPredict, now }) {
 function UpNextPage({ matches, predictions, results, playerId, onPredict, now, onOpenSchedule }) {
   // Only what is still ahead. Finished matches are history and belong on the
   // schedule and breakdown screens, not in the strip you swipe to place a bet.
-  // Up Next shows confirmed matchups on the active event day. A confirmed
-  // matchup can appear with Time TBD while its exact start time is pending.
+  // Show every remaining match on the active event day, including later rounds
+  // whose teams are still TBD. Realtime results replace those slots with the
+  // advancing teams, so the same card becomes predictable without disappearing.
   const list = useMemo(() => {
     const sorted = [...matches].sort((a, b) => Number(Boolean(a.timeTbd)) - Number(Boolean(b.timeTbd)) || new Date(a.startTime) - new Date(b.startTime));
-    const upcoming = sorted.filter(m => !results[m.id] && !hasTBD(m));
+    const upcoming = sorted.filter(m => !results[m.id]);
     if (upcoming.length === 0) return [];
     const today = ksaEventDay(now);
     const activeDay = upcoming.some(m => ksaEventDay(m.startTime) === today)
