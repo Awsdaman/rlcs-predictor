@@ -181,11 +181,11 @@ const DEFAULT_PLAYOFF = [
   { id:"p_lbr1m4", round:"LBR1", label:"LB ROUND 1 M4",      team1:"Shopify Rebellion", team2:"Vitality",            startTime:"2026-09-18T20:30:00Z", bo:7 },
   { id:"p_lbr2m1", round:"LBR2", label:"LB ROUND 2 M1",      team1:"TBD", team2:"TBD", startTime:"2026-09-19T16:00:00Z", bo:7 },
   { id:"p_lbr2m2", round:"LBR2", label:"LB ROUND 2 M2",      team1:"TBD", team2:"TBD", startTime:"2026-09-19T17:30:00Z", bo:7 },
-  { id:"p_lbqf1",  round:"LBQF", label:"LB QUARTER FINAL 1", team1:"TBD", team2:"TBD", startTime:"2026-09-20T16:00:00Z", bo:7 },
+  { id:"p_lbqf1",  round:"LBQF", label:"LB QUARTER FINAL 1", team1:"TBD", team2:"TBD", startTime:"2026-09-20T17:15:00Z", bo:7 },
   { id:"p_lbqf2",  round:"LBQF", label:"LB QUARTER FINAL 2", team1:"TBD", team2:"TBD", startTime:"2026-09-20T16:00:00Z", bo:7 },
-  { id:"p_sf1",    round:"SF",   label:"SEMI FINAL 1",       team1:"TBD", team2:"TBD", startTime:"2026-09-20T16:00:00Z", bo:7 },
-  { id:"p_sf2",    round:"SF",   label:"SEMI FINAL 2",       team1:"TBD", team2:"TBD", startTime:"2026-09-20T16:00:00Z", bo:7 },
-  { id:"p_gf",     round:"GF",   label:"GRAND FINAL",        team1:"TBD", team2:"TBD", startTime:"2026-09-20T16:00:00Z", bo:7 },
+  { id:"p_sf1",    round:"SF",   label:"SEMI FINAL 1",       team1:"TBD", team2:"TBD", startTime:"2026-09-20T18:30:00Z", bo:7 },
+  { id:"p_sf2",    round:"SF",   label:"SEMI FINAL 2",       team1:"TBD", team2:"TBD", startTime:"2026-09-20T19:45:00Z", bo:7 },
+  { id:"p_gf",     round:"GF",   label:"GRAND FINAL",        team1:"TBD", team2:"TBD", startTime:"2026-09-20T21:00:00Z", bo:7 },
 ];
 
 // Sep 16's 1v1 and Sep 17's 2v2 semifinal times are confirmed by @RLEsports.
@@ -235,14 +235,14 @@ const groupAdvancement = (g) => ({
 // standings, not a bracket — so it has no advancement entries; qualifiers
 // feed the slots below manually via the admin Bracket editor once known.
 const playoffAdvancement = {
-  p_ubqf1:  { win:["p_sf1",1],   lose:["p_lbqf1",2] },
-  p_ubqf2:  { win:["p_sf2",1],   lose:["p_lbqf2",2] },
+  p_ubqf1:  { win:["p_sf1",1],   lose:["p_lbqf1",1] },
+  p_ubqf2:  { win:["p_sf2",1],   lose:["p_lbqf2",1] },
   p_lbr1m1: { win:["p_lbr2m1",1] },
   p_lbr1m2: { win:["p_lbr2m1",2] },
   p_lbr1m3: { win:["p_lbr2m2",1] },
   p_lbr1m4: { win:["p_lbr2m2",2] },
-  p_lbr2m1: { win:["p_lbqf1",1] },
-  p_lbr2m2: { win:["p_lbqf2",1] },
+  p_lbr2m1: { win:["p_lbqf1",2] },
+  p_lbr2m2: { win:["p_lbqf2",2] },
   // Cross-placed for the same reason as Play-ins' UB Semi losers above.
   p_lbqf1:  { win:["p_sf2",2] },
   p_lbqf2:  { win:["p_sf1",2] },
