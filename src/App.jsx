@@ -26,58 +26,127 @@ const ADMIN_PASSWORD_HASH = '8a0f9e483b972cabad08519542740c3bf80d754474abbd7eab1
 const INVITE_BASE = "https://rlcs-predictor.vercel.app/join";
 const INVITE_TOKEN_RE = /^\/join\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
-// ─── BRAND COLORS — sampled from the Rocket League World Championship 2026 key art ──
-// Deep navy blue is the Worlds signature background, with a hot orange→gold
-// diagonal accent. Names kept stable (red/blue/purple) so existing call sites
-// keep working — the values are now the Worlds equivalents.
-// Surfaces step *up* in lightness with elevation (page → card → hover) so depth
-// reads from value, not from glow. Neutrals carry a faint cool/blue cast to sit
-// with the navy rather than fight it.
+// ─── BRAND COLORS — RLCS Club Championship 2027 Kick-Off key art ─────────────
+// "Copper Box broadcast" — RLCS Club Championship Kick-Off, London.
+// Graphite neutrals carry every surface so the content holds the colour. One
+// burnt-copper accent (from the event key art) marks actions, selection and
+// winners; the key art's electric blue means "you / your pick". Live gets its
+// own broadcast red. Names are kept stable (gold/blue/purple…) so call sites keep
+// working — swapping the event identity is a token edit.
 const C = {
-  gold:      '#D9A653',   // Worlds primary accent — active nav, selected card, winner emphasis
-  goldLight: '#F5C878',   // winner names, highest-emphasis text
-  goldDark:  '#A67C3D',
-  goldDeep:  '#3D2F18',
-  orange:    '#F2740E',   // live / urgent only
-  red:       '#F4425C',   // sub-hour countdown, wrong picks, destructive
-  blue:      '#3D6BFF',   // "you" markers, Worlds secondary brand blue
-  purple:    '#D9A653',   // legacy alias → gold
-  // ink ramp — deep navy blue base pulled from the key art
-  bg:        '#0E1526',   // page
-  bgDeep:    '#080C16',   // header, wells, TBD card fill
-  surface:   '#161F35',   // standard cards
-  surfaceHi: '#1E2A46',   // raised / selected / live cards
-  navy:      '#0E1526',   // legacy aliases
-  navyLight: '#161F35',
-  line:      'rgba(255,255,255,0.09)',
+  gold:      '#E0762B',   // copper accent — primary action, selection, active nav
+  goldLight: '#F2A36B',   // winner names, highest-emphasis accent text
+  goldDark:  '#B65A1C',
+  goldDeep:  '#3A2214',
+  orange:    '#EF5B3F',   // live only
+  red:       '#E5484D',   // sub-hour countdown, wrong picks, destructive
+  blue:      '#3BA4E8',   // "you" markers and your pick (key-art electric blue)
+  purple:    '#E0762B',   // legacy alias → copper
+  // graphite ramp — near-neutral with a hair of warmth
+  bg:        '#141415',   // page
+  bgDeep:    '#0F0F10',   // header, wells, TBD card fill
+  surface:   '#1A1A1C',   // standard cards
+  surfaceHi: '#232326',   // raised / selected / live cards
+  navy:      '#141415',   // legacy aliases
+  navyLight: '#1A1A1C',
+  line:      'rgba(255,255,255,0.08)',
   lineSoft:  'rgba(255,255,255,0.05)',
-  lineStrong:'rgba(255,255,255,0.18)',   // emphasised border (predict panel)
-  conn:      'rgba(217,166,83,0.30)',    // bracket connector rules
-  white:     '#F7F7F8',
-  muted:     '#9C9CA3',   // secondary text, losing team names
-  dim:       '#67676E',   // labels, metadata
-  dimmer:    '#48484E',   // TBD placeholders — recessed below dim
-  green:     '#3ECF8E',
+  lineStrong:'rgba(255,255,255,0.16)',
+  conn:      'rgba(255,255,255,0.14)',   // bracket connector rules
+  white:     '#EDEDEC',
+  muted:     '#A1A1A6',   // secondary text, losing team names
+  dim:       '#85858B',   // labels, metadata
+  dimmer:    '#4C4C51',   // TBD placeholders — recessed below dim
+  green:     '#4CC38A',
 };
-const GOLD_GRAD  = `linear-gradient(135deg, ${C.goldLight} 0%, ${C.gold} 55%, ${C.goldDark} 100%)`;
+// Solid accent fill. Kept as a name so buttons keep one source of truth.
+const GOLD_GRAD  = C.gold;
 const NUM        = { fontVariantNumeric: 'tabular-nums' };  // scores never jitter
 // Each card carries its two teams' colours in from the edges. Kept at ~10%
 // alpha with a clear neutral centre so team identity reads at a glance without
 // the text losing contrast or the grid turning into a rainbow.
-const teamWash = (t1, t2, strength = 0.10) => {
+const teamWash = (t1, t2, strength = 0.08) => {
   const a = teamStyle(t1), b = teamStyle(t2);
   const hex = Math.round(strength * 255).toString(16).padStart(2, "0");
   const l = isTBDTeam(t1) ? "transparent" : `${a.color}${hex}`;
   const r = isTBDTeam(t2) ? "transparent" : `${b.color}${hex}`;
   if (l === "transparent" && r === "transparent") return null;
-  return `linear-gradient(135deg, ${l} 0%, transparent 38%, transparent 62%, ${r} 100%)`;
+  return `linear-gradient(90deg, ${l} 0%, transparent 30%, transparent 70%, ${r} 100%)`;
 };
-// Directional light rather than a symmetric halo.
-const PAGE_BG = `
-  radial-gradient(1000px 520px at 15% -8%,  rgba(217,166,83,0.12) 0%, transparent 55%),
-  radial-gradient(900px 620px at 100% 30%,  rgba(242,116,14,0.07)  0%, transparent 60%),
-  radial-gradient(1100px 700px at 50% 120%, rgba(61,107,255,0.06) 0%, transparent 60%),
-  linear-gradient(180deg, #101A2E 0%, #070B14 100%)`;
+const PAGE_BG = C.bg;
+const HEADER_BG = "#0B0B0C";
+const EASE = "cubic-bezier(0.22,1,0.36,1)";   // the one easing curve
+// Buttons: one solid copper primary, graphite secondary, quiet red destructive.
+const BTN_BASE = { display:"inline-flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer", borderRadius:8,
+                   fontFamily:"'Barlow', system-ui, sans-serif", fontWeight:600, fontSize:14, whiteSpace:"nowrap",
+                   transition:"background-color 0.15s cubic-bezier(0.22,1,0.36,1), border-color 0.15s cubic-bezier(0.22,1,0.36,1)" };
+const BTN = {
+  primary:    { ...BTN_BASE, height:40, padding:"0 16px", background:"#E0762B", color:"#160C05", border:"1px solid #E0762B" },
+  primarySm:  { ...BTN_BASE, height:32, padding:"0 12px", fontSize:13, background:"#E0762B", color:"#160C05", border:"1px solid #E0762B" },
+  secondary:  { ...BTN_BASE, height:40, padding:"0 16px", background:"#232326", color:"#EDEDEC", border:"1px solid rgba(255,255,255,0.08)" },
+  secondarySm:{ ...BTN_BASE, height:32, padding:"0 12px", fontSize:13, background:"#232326", color:"#EDEDEC", border:"1px solid rgba(255,255,255,0.08)" },
+  dangerSm:   { ...BTN_BASE, height:32, padding:"0 12px", fontSize:13, background:"rgba(229,72,77,0.1)", color:"#E5484D", border:"1px solid rgba(229,72,77,0.35)" },
+};
+const FIELD_LABEL = { fontSize:13, color:"#A1A1A6", fontFamily:"'Barlow', system-ui, sans-serif", fontWeight:500, marginBottom:6 };
+const SECTION_TITLE = { fontSize:20, lineHeight:1.1, fontWeight:600, fontFamily:"'Barlow Condensed', 'Barlow', sans-serif", color:"#EDEDEC",
+                        textTransform:"uppercase", letterSpacing:0.3, margin:"0 0 6px" };
+// Page titles: the key art's heavy condensed italic caps, used for titles only.
+const PAGE_TITLE = { fontSize:30, lineHeight:1, fontWeight:700, fontStyle:"italic", fontFamily:"'Barlow Condensed', 'Barlow', sans-serif",
+                     color:"#EDEDEC", textTransform:"uppercase", margin:0 };
+// The signature: the key art's torn sawtooth edge. A thin band of irregular
+// teeth hung off the bottom of the header and the Up Next plate — nowhere else.
+const TORN_PATH = "M0 0H48V2L44 7L40 3L35 9L31 2L26 6L22 1L17 8L13 3L8 7L4 2L0 6Z";
+function TornEdge({ color = "#0F0F10", height = 9, style }) {
+  const id = "torn-" + color.replace(/[^a-z0-9]/gi, "");
+  return (
+    <svg aria-hidden="true" width="100%" height={height} style={{ display:"block", ...style }}>
+      <defs>
+        <pattern id={id} width="48" height={height} patternUnits="userSpaceOnUse">
+          <path d={TORN_PATH} fill={color} transform={`scale(1 ${height / 9})`} />
+        </pattern>
+      </defs>
+      <rect width="100%" height={height} fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
+// ─── ICONS ───────────────────────────────────────────────────────────────────
+// One line-icon set (lucide geometry), one size and one stroke everywhere.
+// Icons take the colour of the text they sit with.
+const ICON_PATHS = {
+  x:        '<path d="M18 6 6 18M6 6l12 12"/>',
+  check:    '<path d="M20 6 9 17l-5-5"/>',
+  lock:     '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  alert:    '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+  info:     '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  eye:      '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:   '<path d="m2 2 20 20M6.71 6.71C4.6 8.06 3 10 2.06 11.65a1 1 0 0 0 0 .7A10.75 10.75 0 0 0 12 19c1.9 0 3.66-.53 5.17-1.44M10.73 5.08A10.43 10.43 0 0 1 12 5a10.75 10.75 0 0 1 9.94 6.65 1 1 0 0 1 0 .7 10.6 10.6 0 0 1-1.4 2.37M14.08 14.08a3 3 0 0 1-4.16-4.16"/>',
+  users:    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  home:     '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  trophy:   '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  target:   '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  star:     '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+  chart:    '<path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/>',
+  logout:   '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  login:    '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+  userPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+  shield:   '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  link:     '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  refresh:  '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+  key:      '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4M21 2l-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+  pencil:   '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  arrow:    '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+  wrench:   '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+};
+function Icon({ name, size = 16, stroke = 1.5, style }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"
+         style={{ flexShrink:0, verticalAlign:"-0.15em", ...style }}
+         dangerouslySetInnerHTML={{ __html: ICON_PATHS[name] }} />
+  );
+}
 
 // ─── TEAMS — RLCS Club Championship 2027 Kick-Off (24 teams) ─────────────────
 // Logos for the 11 teams new to this app were taken from blast.tv's team images.
@@ -109,6 +178,36 @@ const TEAMS = {
   "Wildcard":            { abbr:"WC",   color:"#1E90FF", bg:"#00091a", logo:"/logos/wildcard.png" },
   "Geekay Esports":      { abbr:"GK",   color:"#E8DC2C", bg:"#0a1230", logo:"/logos/geekay.png" },
 };
+
+// ─── ROSTERS — Kick-Off participants (Liquipedia, Dec 8 2026) ────────────────
+// Keys match TEAMS. `subs` and `coach` are optional. `qual` is how they got in.
+const ROSTERS = {
+  "Team Falcons":        { players:["Rw9","Kiileerrz","dralii"],        coach:"d7oom-24",       qual:"Partner Program" },
+  "FUT Esports":         { players:["CHEESE.","justin.","Lj"],          subs:["gear"], coach:"Laf", qual:"Partner Program" },
+  "Gentle Mates":        { players:["Atow","Vatira","zen"],             coach:"Ferra",          qual:"Partner Program" },
+  "Gen.G Mobil1 Racing": { players:["BeastMode","Chronic","Tawk"],      coach:"ApparentlyJack", qual:"Partner Program" },
+  "Vitality":            { players:["diaz","nass","Oski"],              coach:"Eversax",        qual:"Partner Program" },
+  "Shopify Rebellion":   { players:["Firstkiller","Atomic","Daniel"],   coach:"Satthew",        qual:"Partner Program" },
+  "All Gamers Global":   { players:["Archie","Joyo","oaly"],            coach:"eekso",          qual:"Partner Program" },
+  "Ninjas in Pyjamas":   { players:["crr","prozy","stizzy"],            coach:"ViolentPanda",   qual:"Partner Program" },
+  "Spacestation Gaming": { players:["reveal","zach","solar"],           coach:"Xpére",          qual:"Partner Program" },
+  "FURIA Esports":       { players:["yANXNZ","swiftt.","kv1"],          coach:"brunovisqui",    qual:"Partner Program" },
+  "Twisted Minds":       { players:["Nwpo","trk511","Ghaazi"],          coach:"creepy",         qual:"Partner Program" },
+  "Manchester City":     { players:["accro","rise","TempoH"],           coach:"n0ah",           qual:"Partner Program" },
+  "FaZe Clan":           { players:["Bemmz","crn","Lostt."],            coach:"Michi",          qual:"Partner Program" },
+  "PWR":                 { players:["Fibérr","gus","Fever"],            coach:"KIN99",          qual:"Partner Program" },
+  "NRG Esports":         { players:["2Piece","frosty","Wahvey"],        subs:["Mizu"], coach:"adam_baguette", qual:"Partner Program" },
+  "Wolves Esports":      { players:["Kevin","Sphinx","Catalysm"],       coach:"trill.",         qual:"Partner Program" },
+  "Pioneers":            { players:["Sweaty","gunz","tehqoz"],          coach:"Noxes",          qual:"Partner Program" },
+  "PCS Stride":          { players:["droppz","suco","wisty"],           coach:"STL",            qual:"SAM Open Qualifier" },
+  "Team Heretics":       { players:["ajg","AtomiK","Dorito"],           coach:"Braan",          qual:"Partner Program" },
+  "Team Vision":         { players:["Trook","Nush","ops"],                                      qual:"MENA Open Qualifier" },
+  "Karmine Corp":        { players:["bibbaba","M0nkey M00n","reyyn"],   coach:"Extra",          qual:"Partner Program" },
+  "M80":                 { players:["DRUFINHO","Joreuz","Motta"],       subs:["Hydro"], coach:"Nick", qual:"NA Open Qualifier" },
+  "Wildcard":            { players:["bananahead","Caleb","hntr"],       coach:"JKnaps",         qual:"Partner Program" },
+  "Geekay Esports":      { players:["Seikoo","juicy","mtzr"],           subs:["Kassio"], coach:"Kassio", qual:"EU Open Qualifier" },
+};
+const TOP_SEEDS = ["Team Falcons","FUT Esports","Gentle Mates","Gen.G Mobil1 Racing","Vitality","Shopify Rebellion","All Gamers Global","Ninjas in Pyjamas"];
 
 // ─── KICK-OFF BRACKET — 24 teams, one double-elimination bracket ─────────────
 // Copper Box Arena, London · Dec 9–13, 2026 · $300,000.
@@ -336,7 +435,7 @@ const matchStageLabel = (m) => m.round?.startsWith("UB") ? "Upper Bracket"
   : "Grand Final";
 // Predictable = still open: teams known, not locked, no result yet.
 const isPredictable = (m, res, now) => !hasTBD(m) && !res && !isLocked(m, now);
-const F = { main:"'Rajdhani', sans-serif", body:"'Inter', sans-serif" };
+const F = { main:"'Barlow Condensed', 'Barlow', sans-serif", body:"'Barlow', system-ui, sans-serif" };
 
 // ─── SCORELINE RULES ─────────────────────────────────────────────────────────
 // A series ends the moment a team reaches maxWins, so exactly one side can hold
@@ -375,18 +474,22 @@ const numOrNull = (v) => { const n = parseInt(v, 10); return isNaN(n) ? null : n
 
 // ─── SHARED INPUT STYLE ───────────────────────────────────────────────────────
 const inputStyle = (extra={}) => ({
-  background:"rgba(255,255,255,0.05)",
-  border:"1px solid rgba(255,255,255,0.1)",
-  borderRadius:7,
+  background:C.bgDeep,
+  border:`1px solid ${C.line}`,
+  borderRadius:8,
   color:C.white,
   fontFamily:F.body,
+  outlineColor:C.gold,
   ...extra,
 });
 
 // ─── STATUS CHIP ─────────────────────────────────────────────────────────────
 // Chips mean "something is happening or was earned". Locked-and-waiting is the
-// absence of both, so it renders as plain text — previously it sat in the same
-// chip family as countdowns and was hard to tell apart at a glance.
+// absence of both, so it renders as plain text.
+const chip = (color, bg, line) => ({
+  ...NUM, display:"inline-flex", alignItems:"center", gap:6, height:24, padding:"0 8px", borderRadius:6,
+  fontSize:12, fontWeight:500, fontFamily:F.body, color, background:bg, border:`1px solid ${line}`, whiteSpace:"nowrap",
+});
 function CountdownPill({ lockTime, now, startTime }) {
   const ms = new Date(lockTime) - now;
 
@@ -394,20 +497,15 @@ function CountdownPill({ lockTime, now, startTime }) {
     const live = startTime && now >= new Date(startTime).getTime();
     if (live) {
       return (
-        <div style={{ display:"flex", alignItems:"center", gap:5, background:"rgba(242,116,14,0.12)",
-                      border:"1px solid rgba(242,116,14,0.4)", borderRadius:4, padding:"3px 8px",
-                      fontSize:10, fontWeight:700, fontFamily:F.main, letterSpacing:0.5,
-                      color:C.orange, whiteSpace:"nowrap" }}>
-          <span style={{ width:5, height:5, borderRadius:"50%", background:C.orange,
-                         animation:"ewcPulse 1.4s ease-in-out infinite" }} />
+        <span style={{ ...chip(C.orange, "rgba(239,91,63,0.12)", "rgba(239,91,63,0.4)"), fontFamily:F.main, fontWeight:600, fontSize:13, letterSpacing:0.6 }}>
+          <span style={{ width:6, height:6, borderRadius:"50%", background:C.orange, animation:"ewcPulse 1.4s ease-in-out infinite" }} />
           LIVE
-        </div>
+        </span>
       );
     }
     return (
-      <span style={{ fontSize:9.5, fontWeight:700, fontFamily:F.main, letterSpacing:1,
-                     textTransform:"uppercase", color:C.dim, whiteSpace:"nowrap" }}>
-        Locked
+      <span style={{ fontSize:12, fontWeight:500, fontFamily:F.body, color:C.dim, whiteSpace:"nowrap", display:"inline-flex", alignItems:"center", gap:4 }}>
+        <Icon name="lock" size={12} />Locked
       </span>
     );
   }
@@ -419,37 +517,30 @@ function CountdownPill({ lockTime, now, startTime }) {
   const urgent = ms < 3_600_000;
   const text = hours > 0
     ? `Locks in ${hours}h ${String(mins).padStart(2,"0")}m`
-    : `${mins}m ${String(secs).padStart(2,"0")}s`;
-  return (
-    <div style={{ background: urgent ? "rgba(244,66,92,0.12)" : "rgba(255,255,255,0.04)",
-                  border: `1px solid ${urgent ? "rgba(244,66,92,0.4)" : C.line}`,
-                  borderRadius:4, padding:"3px 8px", fontSize:10, fontWeight:700,
-                  fontFamily:F.main, letterSpacing:0.5, color: urgent ? C.red : C.muted,
-                  whiteSpace:"nowrap" }}>
-      {text}
-    </div>
-  );
+    : `Locks in ${mins}m ${String(secs).padStart(2,"0")}s`;
+  return urgent
+    ? <span style={chip(C.red, "rgba(229,72,77,0.12)", "rgba(229,72,77,0.4)")}>{text}</span>
+    : <span style={chip(C.muted, "transparent", C.line)}>{text}</span>;
+}
+
+// Later-day matches have no confirmed start yet; they stay open until one is set.
+function TimeTbdTag({ text = "Time TBD" }) {
+  return <span style={chip(C.muted, "transparent", C.line)}>{text}</span>;
 }
 
 // Scored outcome chip — the border hue on the card already says how you did, this
 // gives the number.
 function ScoreChip({ score }) {
   const map = {
-    3: { color:C.green, bg:"rgba(62,207,142,0.14)" },
-    1: { color:C.gold,  bg:"rgba(217,166,83,0.14)" },
-    0: { color:C.dim,   bg:"transparent" },
+    3: [C.green, "rgba(76,195,138,0.14)", "rgba(76,195,138,0.35)"],
+    1: [C.goldLight, "rgba(224,118,43,0.14)", "rgba(224,118,43,0.35)"],
+    0: [C.dim, "transparent", C.line],
   }[score];
-  return (
-    <span style={{ fontSize:10, fontWeight:700, fontFamily:F.main, letterSpacing:0.5,
-                   color:map.color, background:map.bg, borderRadius:4, padding:"3px 8px",
-                   whiteSpace:"nowrap" }}>
-      +{score}
-    </span>
-  );
+  return <span style={{ ...chip(...map), fontWeight:600 }}>+{score} {score===1?"pt":"pts"}</span>;
 }
 
 // ─── TEAM BADGE ──────────────────────────────────────────────────────────────
-function TeamBadge({ name, size="sm" }) {
+function TeamBadge({ name, size="sm", hideName=false }) {
   const t = teamStyle(name);
   const isTBD = isTBDTeam(name);
   const sz = size === "lg" ? 52 : 36;
@@ -460,24 +551,23 @@ function TeamBadge({ name, size="sm" }) {
         height: sz,
         borderRadius: 7,
         background: isTBD ? C.surfaceHi : (["TSM", "R8 Esports", "Shopify Rebellion", "Vitality"].includes(name) ? "#FFFFFF" : t.bg),
-        border: `2px solid ${isTBD ? "#3d3d3d" : t.color}`,
+        border: `1px solid ${isTBD ? C.line : t.color + "66"}`,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         overflow: "hidden",
         flexShrink: 0,
-        boxShadow: isTBD ? "none" : `0 0 8px ${t.color}80, 0 0 2px ${t.color}`,
       }}>
         {t.logo && !isTBD
           ? <>
               <img src={t.logo} alt={name} style={{ width:["TSM","R8 Esports","Shopify Rebellion"].includes(name)?"80%":"95%", height:["TSM","R8 Esports","Shopify Rebellion"].includes(name)?"80%":"95%", objectFit:"contain" }}
                 onError={(e)=>{ e.target.onerror=null; e.target.style.display="none"; e.target.nextSibling.style.display="flex"; }} />
-              <span style={{ display:"none", fontSize:sz*0.3, fontWeight:700, color:t.color, fontFamily:F.main, alignItems:"center", justifyContent:"center" }}>{t.abbr}</span>
+              <span style={{ display:"none", fontSize:sz*0.3, fontWeight:600, color:t.color, fontFamily:F.main, alignItems:"center", justifyContent:"center" }}>{t.abbr}</span>
             </>
-          : <span style={{ fontSize:sz*0.3, fontWeight:700, color:isTBD?"rgba(255,255,255,0.2)":t.color, fontFamily:F.main }}>{isTBD?"?":t.abbr}</span>
+          : <span style={{ fontSize:sz*0.3, fontWeight:600, color:isTBD?"rgba(255,255,255,0.2)":t.color, fontFamily:F.main }}>{isTBD?"?":t.abbr}</span>
         }
       </div>
-      <span style={{ fontSize:size==="lg"?14:11, fontWeight:700, color:isTBD?"rgba(255,255,255,0.2)":C.white, fontFamily:F.main, letterSpacing:1, textTransform:"uppercase" }}>{name||"TBD"}</span>
+      {!hideName&&<span style={{ fontSize:size==="lg"?18:15, fontWeight:600, color:isTBD?C.dimmer:C.white, fontFamily:F.main, letterSpacing:0.3 }}>{name||"TBD"}</span>}
     </div>
   );
 }
@@ -494,7 +584,7 @@ function BracketTeamRow({ name, score, isWinner, isPick, hasResult, tbdCard, las
     <div style={{
       padding:"9px 12px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:10,
       borderTop: last ? `1px ${tbdCard ? "dashed" : "solid"} ${C.lineSoft}` : "none",
-      background: isWinner ? "rgba(217,166,83,0.06)" : "transparent",
+      background: isWinner ? "rgba(224,118,43,0.06)" : "transparent",
     }}>
       <div style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
         {tbd ? (
@@ -505,22 +595,22 @@ function BracketTeamRow({ name, score, isWinner, isPick, hasResult, tbdCard, las
                         flexShrink:0, opacity: lost ? 0.6 : 1 }}>
             {t.logo && !imgErr
               ? <img src={t.logo} style={{ width:"88%", height:"88%", objectFit:"contain" }} onError={()=>setImgErr(true)} alt="" />
-              : <span style={{ fontSize:9, fontWeight:700, color:t.color, fontFamily:F.main }}>{t.abbr}</span>}
+              : <span style={{ fontSize:11, fontWeight:600, color:t.color, fontFamily:F.main }}>{t.abbr}</span>}
           </div>
         )}
         <span style={{
-          fontSize:nameSize, fontWeight:700, fontFamily:F.main, letterSpacing:0.2,
+          fontSize:nameSize, fontWeight:600, fontFamily:F.main, letterSpacing:0.2,
           color: tbd ? C.dimmer : isWinner ? C.goldLight : lost ? C.muted : C.white,
           whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis",
         }}>{tbd ? "TBD" : name}</span>
       </div>
       <div style={{ display:"flex", alignItems:"center", gap:9, flexShrink:0 }}>
         {!hasResult && isPick && (
-          <span style={{ fontSize:9, fontWeight:700, fontFamily:F.main, letterSpacing:1, color:C.gold,
-                         border:"1px solid rgba(217,166,83,0.45)", borderRadius:3, padding:"3px 7px", textTransform:"uppercase" }}>{pickLabel}</span>
+          <span style={{ fontSize:12, fontWeight:500, fontFamily:F.body, color:C.blue, display:"inline-flex", alignItems:"center", gap:6, whiteSpace:"nowrap" }}>
+            <span style={{ width:6, height:6, borderRadius:"50%", background:C.blue }} />{pickLabel}</span>
         )}
         {hasResult && (
-          <span style={{ ...NUM, fontSize:22, fontWeight:700, fontFamily:F.main, lineHeight:1,
+          <span style={{ ...NUM, fontSize:22, fontWeight:600, fontFamily:F.main, lineHeight:1,
                          color: isWinner ? C.goldLight : C.dim }}>{score}</span>
         )}
       </div>
@@ -545,42 +635,41 @@ function BracketCard({ match, result, pred, onClick, isSelected, now, isAdmin })
   const border =
       tbd        ? `1px dashed ${C.lineSoft}`
     : isSelected ? `1.5px solid ${C.gold}`
-    : score===3  ? "1px solid rgba(62,207,142,0.4)"
-    : score===1  ? "1px solid rgba(217,166,83,0.4)"
-    : live       ? "1px solid rgba(242,116,14,0.4)"
+    : score===3  ? "1px solid rgba(76,195,138,0.4)"
+    : score===1  ? "1px solid rgba(224,118,43,0.4)"
+    : live       ? "1px solid rgba(239,91,63,0.4)"
     : hovering   ? `1px solid ${C.lineStrong}`
     :              `1px solid ${C.line}`;
   const base = tbd ? C.bgDeep : (isSelected || live || hovering) ? C.surfaceHi : C.surface;
-  const wash = tbd ? null : teamWash(t1, t2, hovering || isSelected ? 0.16 : 0.10);
+  const wash = tbd ? null : teamWash(t1, t2, hovering || isSelected ? 0.12 : 0.07);
   const fill = wash ? `${wash}, ${base}` : base;
 
   return (
-    <div onClick={onClick} onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)} style={{
+    <div onClick={onClick} onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
+      role={onClick ? "button" : undefined} tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); onClick(); } } : undefined}
+      style={{
       background: fill,
       border,
-      borderRadius:5, overflow:"hidden", width:"100%", cursor: predictable ? "pointer" : "default",
-      transition:"background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease",
-      boxShadow: tbd ? "none"
-        : isSelected ? (hover ? "0 7px 22px rgba(0,0,0,0.5)" : "0 5px 16px rgba(0,0,0,0.4)")
-        : "0 1px 2px rgba(0,0,0,0.3)",
+      borderRadius:10, overflow:"hidden", width:"100%", cursor: predictable ? "pointer" : "default",
+      transition:`background-color 0.15s ${EASE}, border-color 0.15s ${EASE}`,
     }}>
-      <div style={{ padding:"6px 12px", background: tbd ? "transparent" : "rgba(0,0,0,0.22)",
+      <div style={{ padding:"6px 12px", background: tbd ? "transparent" : "rgba(0,0,0,0.2)",
                     borderBottom:`1px ${tbd ? "dashed" : "solid"} ${C.lineSoft}`,
                     display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, minHeight:26 }}>
-        <span style={{ fontSize:9, color: tbd ? C.dimmer : isSelected ? C.gold : C.dim, fontFamily:F.main,
-                       fontWeight:700, letterSpacing:1, textTransform:"uppercase",
+        <span style={{ fontSize:13, color: tbd ? C.dimmer : isSelected ? C.goldLight : C.muted, fontFamily:F.main,
+                       fontWeight:600, letterSpacing:0.4, textTransform:"uppercase",
                        whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{match.label}</span>
         {score !== null && <ScoreChip score={score} />}
         {score === null && !res && !tbd && !match.timeTbd && (
           <CountdownPill lockTime={getLockTime(match).toISOString()} now={now} startTime={match.startTime} />
         )}
         {score === null && !res && !tbd && match.timeTbd && (
-          <span style={{ fontSize:9.5, fontWeight:700, fontFamily:F.main, letterSpacing:1,
-                         textTransform:"uppercase", color:C.blue, whiteSpace:"nowrap" }}>Time TBD</span>
+          <TimeTbdTag />
         )}
       </div>
       {isAdmin && !tbd && (
-        <div style={{ fontSize:8, color:C.dimmer, fontFamily:"monospace", padding:"3px 12px",
+        <div style={{ fontSize:11, color:C.dim, fontFamily:"ui-monospace, monospace", padding:"4px 12px",
                       borderBottom:`1px solid ${C.lineSoft}` }}>
           {match.timeTbd ? `${match.startTime.slice(0,10)} · time TBD` : `${match.startTime} · locks ${fmtTime(getLockTime(match).toISOString())}`}
         </div>
@@ -627,62 +716,61 @@ function PredictPanel({ match, result, pred, onPredict, onClose }) {
   const liveWinner = impliedWinner(match, s1, s2) || pred?.winner || null;
 
   return (
-    <div style={{ background:C.surface, border:`1px solid ${C.lineStrong}`, borderRadius:8, padding:"18px 20px", marginTop:12, maxWidth:520 }}>
-      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
-        <div style={{ fontSize:13, fontWeight:700, fontFamily:F.main, color:C.white, letterSpacing:1, textTransform:"uppercase" }}>{match.group?`Group ${match.group} · `:""}{match.label} — Bo{match.bo}</div>
-        <button onClick={onClose} style={{ background:"none", border:"none", color:C.muted, cursor:"pointer", fontSize:16 }}>✕</button>
+    <div style={{ background:C.surfaceHi, border:`1px solid ${C.lineStrong}`, borderRadius:16, padding:20, marginTop:12, maxWidth:520 }}>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:12, marginBottom:4 }}>
+        <div style={{ fontSize:18, fontWeight:600, fontFamily:F.main, color:C.white, letterSpacing:0.3, textTransform:"uppercase" }}>{match.label} <span style={{ color:C.dim }}>· Best of {match.bo}</span></div>
+        <button onClick={onClose} aria-label="Close" style={{ background:"none", border:"none", color:C.muted, cursor:"pointer", padding:6, borderRadius:8, lineHeight:0 }}><Icon name="x" size={18} /></button>
       </div>
-      <div style={{ fontSize:10, color:C.dim, fontFamily:F.main, letterSpacing:1, marginBottom:16 }}>
-        {match.timeTbd ? "Exact match time TBD · predictions remain open" : `Starts ${fmtTime(match.startTime)} KSA · Locks ${fmtTime(getLockTime(match).toISOString())} KSA`}
+      <div style={{ ...NUM, fontSize:14, color:C.dim, fontFamily:F.body, marginBottom:20 }}>
+        {match.timeTbd ? "Start time TBD · predictions stay open until it is set" : `Starts ${fmtTime(match.startTime)} KSA · locks ${fmtTime(getLockTime(match).toISOString())}`}
       </div>
 
       {result ? (
-        <div style={{ textAlign:"center", padding:"10px 0" }}>
-          <div style={{ fontSize:10, color:C.muted, fontFamily:F.main, letterSpacing:2, marginBottom:8 }}>FINAL RESULT</div>
+        <div style={{ textAlign:"center", padding:"8px 0" }}>
+          <div style={{ fontSize:13, color:C.dim, fontFamily:F.body, marginBottom:8 }}>Final result</div>
           <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:16 }}>
-            <span style={{ fontSize:13, fontWeight:700, fontFamily:F.main, color:result.winner===match.team1?C.green:C.dim, textTransform:"uppercase" }}>{match.team1}</span>
-            <span style={{ fontSize:30, fontWeight:700, fontFamily:F.main, color:C.white }}>{result.score1}–{result.score2}</span>
-            <span style={{ fontSize:13, fontWeight:700, fontFamily:F.main, color:result.winner===match.team2?C.green:C.dim, textTransform:"uppercase" }}>{match.team2}</span>
+            <span style={{ fontSize:16, fontWeight:600, fontFamily:F.main, color:result.winner===match.team1?C.goldLight:C.dim, textTransform:"uppercase" }}>{match.team1}</span>
+            <span style={{ ...NUM, fontSize:36, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color:C.white }}>{result.score1}–{result.score2}</span>
+            <span style={{ fontSize:16, fontWeight:600, fontFamily:F.main, color:result.winner===match.team2?C.goldLight:C.dim, textTransform:"uppercase" }}>{match.team2}</span>
           </div>
-          {pred && <div style={{ marginTop:8, fontSize:11, fontFamily:F.body, color:C.muted }}>Your pick: {pred.winner} {pred.score1!=null?`(${pred.score1}–${pred.score2})`:""}</div>}
+          {pred && <div style={{ marginTop:8, fontSize:14, fontFamily:F.body, color:C.muted }}>Your pick: <span style={{ color:C.blue }}>{pred.winner}{pred.score1!=null?` ${pred.score1}–${pred.score2}`:""}</span></div>}
         </div>
       ) : locked ? (
-        <div style={{ textAlign:"center", color:C.muted, fontFamily:F.main, fontSize:12, padding:"10px 0", letterSpacing:1 }}>🔒 PREDICTIONS LOCKED</div>
+        <div style={{ textAlign:"center", color:C.muted, fontFamily:F.body, fontSize:14, padding:"8px 0", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}><Icon name="lock" />Predictions are locked</div>
       ) : t1TBD || t2TBD ? (
-        <div style={{ textAlign:"center", color:C.muted, fontFamily:F.main, fontSize:12, padding:"10px 0" }}>Teams TBD — predictions open once teams are set</div>
+        <div style={{ textAlign:"center", color:C.muted, fontFamily:F.body, fontSize:14, padding:"8px 0" }}>Predictions open once both teams are known</div>
       ) : (
         <div>
-          <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6, justifyContent:"center" }}>
-            <span style={{ flex:1, textAlign:"right", fontSize:12, fontWeight:700, fontFamily:F.main, letterSpacing:0.5, color:liveWinner===match.team1?C.goldLight:C.muted }}>{match.team1}</span>
-            <input type="number" min={0} max={cap} value={s1} onChange={e=>onScore(1, e.target.value)} placeholder="–"
-              style={{ ...inputStyle({ ...NUM, width:52, textAlign:"center", fontSize:22, fontWeight:700, padding:"6px 0",
-                border:`1px solid ${liveWinner===match.team1?C.gold:"rgba(255,255,255,0.1)"}` }) }} />
-            <span style={{ color:"rgba(255,255,255,0.15)", fontSize:18 }}>:</span>
-            <input type="number" min={0} max={cap} value={s2} onChange={e=>onScore(2, e.target.value)} placeholder="–"
-              style={{ ...inputStyle({ ...NUM, width:52, textAlign:"center", fontSize:22, fontWeight:700, padding:"6px 0",
-                border:`1px solid ${liveWinner===match.team2?C.gold:"rgba(255,255,255,0.1)"}` }) }} />
-            <span style={{ flex:1, textAlign:"left", fontSize:12, fontWeight:700, fontFamily:F.main, letterSpacing:0.5, color:liveWinner===match.team2?C.goldLight:C.muted }}>{match.team2}</span>
+          <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:8, justifyContent:"center" }}>
+            <span style={{ flex:1, textAlign:"right", fontSize:16, fontWeight:600, fontFamily:F.main, textTransform:"uppercase", color:liveWinner===match.team1?C.blue:C.muted }}>{match.team1}</span>
+            <input type="number" inputMode="numeric" min={0} max={cap} value={s1} onChange={e=>onScore(1, e.target.value)} placeholder="–" aria-label={`${match.team1} score`}
+              style={{ ...inputStyle({ ...NUM, width:56, height:52, textAlign:"center", fontSize:26, fontWeight:600, fontFamily:F.main, borderRadius:10,
+                border:`1.5px solid ${liveWinner===match.team1?C.blue:C.line}` }) }} />
+            <span style={{ color:C.dim, fontSize:18 }}>:</span>
+            <input type="number" inputMode="numeric" min={0} max={cap} value={s2} onChange={e=>onScore(2, e.target.value)} placeholder="–" aria-label={`${match.team2} score`}
+              style={{ ...inputStyle({ ...NUM, width:56, height:52, textAlign:"center", fontSize:26, fontWeight:600, fontFamily:F.main, borderRadius:10,
+                border:`1.5px solid ${liveWinner===match.team2?C.blue:C.line}` }) }} />
+            <span style={{ flex:1, textAlign:"left", fontSize:16, fontWeight:600, fontFamily:F.main, textTransform:"uppercase", color:liveWinner===match.team2?C.blue:C.muted }}>{match.team2}</span>
           </div>
-          <div style={{ textAlign:"center", fontSize:10, fontFamily:F.main, letterSpacing:1, marginBottom:12,
-                        color: impliedWinner(match, s1, s2) ? C.gold : C.dim }}>
+          <div style={{ textAlign:"center", fontSize:14, fontFamily:F.body, marginBottom:16,
+                        color: impliedWinner(match, s1, s2) ? C.blue : C.dim }}>
             {impliedWinner(match, s1, s2)
-              ? `${impliedWinner(match, s1, s2)} wins — saved`
+              ? `${impliedWinner(match, s1, s2)} wins · saved`
               : `First to ${cap} wins the series`}
           </div>
           <div style={{ display:"flex", gap:8 }}>
             {[match.team1, match.team2].map((team)=>(
-              <button key={team} onClick={()=>pickWinner(team)} style={{
-                flex:1, padding:"9px 0", borderRadius:7, border:`1px solid ${liveWinner===team?C.gold:"rgba(255,255,255,0.1)"}`,
-                cursor:"pointer", fontFamily:F.main, fontWeight:700, fontSize:12, letterSpacing:0.5,
-                background:liveWinner===team?C.gold:"rgba(255,255,255,0.04)",
-                color:liveWinner===team?"#151515":C.muted,
-                transition:"background 0.12s, border-color 0.12s",
+              <button key={team} onClick={()=>pickWinner(team)} aria-pressed={liveWinner===team} style={{
+                flex:1, minHeight:44, padding:"10px 8px", borderRadius:10, border:`1px solid ${liveWinner===team?C.blue:C.line}`,
+                cursor:"pointer", fontFamily:F.main, fontWeight:600, fontSize:15, letterSpacing:0.3, textTransform:"uppercase",
+                background:liveWinner===team?C.blue:C.surface,
+                color:liveWinner===team?"#06151F":C.white,
+                transition:`background-color 0.15s ${EASE}, border-color 0.15s ${EASE}`,
               }}>
                 {team} wins
               </button>
             ))}
           </div>
-          {pred && <div style={{ marginTop:8, fontSize:10, color:C.dim, fontFamily:F.main, textAlign:"center", letterSpacing:1 }}>SAVED: {pred.winner} {pred.score1!=null?`(${pred.score1}–${pred.score2})`:""}</div>}
         </div>
       )}
     </div>
@@ -714,13 +802,13 @@ function MomentumStrip({ now, results, totalMatches }) {
   const stage   = currentIdx >= 0 && currentIdx < EVENT_DAYS.length ? EVENT_DAYS[currentIdx].stage : null;
 
   const statusLine = beforeEvent
-    ? <>Starts <span style={{ color:C.white, fontWeight:600 }}>Dec 9</span> — {totalMatches} matches to predict</>
+    ? <>Starts <span style={{ color:C.white, fontWeight:500 }}>Dec 9</span> · {totalMatches} matches to predict</>
     : afterEvent
-      ? <>Tournament complete — <span style={{ color:C.white, fontWeight:600 }}>{decided} of {totalMatches}</span> matches decided</>
-      : <>Day {currentIdx+1} of {EVENT_DAYS.length} · <span style={{ color:C.white, fontWeight:600 }}>{stage}</span> — {decided} of {totalMatches} matches decided</>;
+      ? <>Tournament complete · <span style={{ color:C.white, fontWeight:500 }}>{decided} of {totalMatches}</span> matches decided</>
+      : <>Day {currentIdx+1} of {EVENT_DAYS.length} · <span style={{ color:C.white, fontWeight:500 }}>{stage}</span> · {decided} of {totalMatches} matches decided</>;
 
   return (
-    <div style={{ borderBottom:`1px solid ${C.lineSoft}`, background:"rgba(0,0,0,0.15)", padding:"14px 20px" }}>
+    <div style={{ borderBottom:`1px solid ${C.lineSoft}`, padding:"24px 20px 14px" }}>
       <div style={{ maxWidth:1440, margin:"0 auto", display:"flex", alignItems:"center", gap:16, flexWrap:"wrap" }}>
         <div style={{ display:"flex", alignItems:"flex-start" }}>
           {EVENT_DAYS.map((day, i) => {
@@ -728,8 +816,7 @@ function MomentumStrip({ now, results, totalMatches }) {
             const current = i === currentIdx;
             const next    = i === currentIdx + 1;
             const dot = current
-              ? { width:11, height:11, background:C.gold, border:"none",
-                  boxShadow:"0 0 0 3px rgba(217,166,83,0.22)", animation:"ewcPulse 1.8s ease-in-out infinite" }
+              ? { width:11, height:11, background:C.gold, border:`2px solid ${C.bg}`, outline:`1px solid ${C.gold}` }
               : past
                 ? { width:9, height:9, background:C.gold, border:"none" }
                 : { width:9, height:9, background:"transparent",
@@ -739,8 +826,8 @@ function MomentumStrip({ now, results, totalMatches }) {
               <div key={day.iso} style={{ display:"flex", alignItems:"flex-start" }}>
                 <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:6 }}>
                   <div style={{ ...dot, borderRadius:"50%", boxSizing:"border-box" }} />
-                  <span style={{ fontSize:9, fontFamily:F.main, fontWeight: current?700:600, letterSpacing:1,
-                                 textTransform:"uppercase", color:labelColor, whiteSpace:"nowrap" }}>{day.label}</span>
+                  <span style={{ ...NUM, fontSize:12, fontFamily:F.body, fontWeight: current?600:500,
+                                 color:labelColor, whiteSpace:"nowrap" }}>{day.label}</span>
                 </div>
                 {i < EVENT_DAYS.length-1 && (
                   <div style={{ width:26, height:1, margin:"0 2px 17px",
@@ -751,7 +838,7 @@ function MomentumStrip({ now, results, totalMatches }) {
           })}
         </div>
         <div style={{ width:1, height:22, background:C.lineSoft, flexShrink:0 }} />
-        <div style={{ fontSize:12, fontFamily:F.body, color:C.muted }}>{statusLine}</div>
+        <div style={{ ...NUM, fontSize:14, fontFamily:F.body, color:C.muted }}>{statusLine}</div>
       </div>
     </div>
   );
@@ -781,8 +868,8 @@ function RoundCol({ label, sub, color, w = CARD_W, children }) {
   return (
     <div style={{ flex:`0 0 ${w}px`, width:w, display:"flex", flexDirection:"column" }}>
       <div style={{ height:HEAD_H, display:"flex", flexDirection:"column", justifyContent:"flex-end", paddingBottom:10 }}>
-        {label && <span style={{ fontSize:13, fontWeight:700, color:color||C.white, fontFamily:F.main, letterSpacing:0.4, textTransform:"uppercase" }}>{label}</span>}
-        {sub && <span style={{ fontSize:9, color:C.dim, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase", marginTop:3 }}>{sub}</span>}
+        {label && <span style={{ fontSize:16, fontWeight:600, color:color||C.white, fontFamily:F.main, letterSpacing:0.3, textTransform:"uppercase" }}>{label}</span>}
+        {sub && <span style={{ fontSize:12, color:C.dim, fontFamily:F.body, marginTop:2 }}>{sub}</span>}
       </div>
       <div style={{ flex:1, display:"flex", flexDirection:"column" }}>{children}</div>
     </div>
@@ -828,7 +915,7 @@ function LineCol({ count }) {
 function BracketBanner({ text, color }) {
   return (
     <div style={{ display:"flex", alignItems:"center", gap:14, margin:"0 0 8px" }}>
-      <span style={{ fontSize:11, fontWeight:700, color, fontFamily:F.main, letterSpacing:2, textTransform:"uppercase", flexShrink:0 }}>{text}</span>
+      <span style={{ fontSize:13, fontWeight:500, color:color||C.muted, fontFamily:F.body, flexShrink:0 }}>{text}</span>
       <div style={{ height:1, flex:1, background:C.lineSoft }} />
     </div>
   );
@@ -840,15 +927,15 @@ function BracketBanner({ text, color }) {
 function QualifyTag({ team }) {
   const settled = !isTBDTeam(team);
   return (
-    <div style={{ border:`1px dashed ${settled ? "rgba(217,166,83,0.4)" : C.lineSoft}`, borderRadius:4,
+    <div style={{ border:`1px dashed ${settled ? "rgba(224,118,43,0.4)" : C.lineSoft}`, borderRadius:4,
                   padding:"8px 10px", textAlign:"center", width:"100%",
-                  background: settled ? "rgba(217,166,83,0.05)" : "transparent" }}>
-      <div style={{ fontSize:8, fontWeight:700, fontFamily:F.main, color: settled ? C.gold : C.dimmer,
-                    letterSpacing:1.2, textTransform:"uppercase", whiteSpace:"nowrap" }}>
+                  background: settled ? "rgba(224,118,43,0.05)" : "transparent" }}>
+      <div style={{ fontSize:10, fontWeight:600, fontFamily:F.main, color: settled ? C.gold : C.dimmer,
+                    letterSpacing:0.6, textTransform:"uppercase", whiteSpace:"nowrap" }}>
         {settled ? "Qualified" : "Pending"}
       </div>
       {settled && (
-        <div style={{ fontSize:11, fontWeight:700, fontFamily:F.main, color:C.goldLight, marginTop:3,
+        <div style={{ fontSize:11, fontWeight:600, fontFamily:F.main, color:C.goldLight, marginTop:3,
                       whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
           {team}
         </div>
@@ -869,6 +956,18 @@ const washStyle = (grad) => ({
 const KO_CARD_W  = 260;
 const KO_FINAL_W = 290;
 
+// Page header: condensed italic title + one plain line of facts.
+function PageHead({ title, sub, hint }) {
+  return (
+    <div style={{ marginBottom:24 }}>
+      <h2 style={PAGE_TITLE}>{title}</h2>
+      {sub && <div style={{ ...NUM, fontSize:14, color:C.dim, fontFamily:F.body, marginTop:6, lineHeight:1.5 }}>
+        {sub}{hint && <> · <span style={{ color:C.muted }}>{hint}</span></>}
+      </div>}
+    </div>
+  );
+}
+
 function usePickState(matches, results, now) {
   const [selected, setSelected] = useState(null);
   const selectedMatch = matches.find(m => m.id === selected);
@@ -884,7 +983,7 @@ function PickPanelSlot({ selected, selectedMatch, playerId, results, predictions
           onPredict={onPredict} onClose={onClose} />
       )}
       {selected && !playerId && (
-        <div style={{ textAlign:"center", color:C.muted, fontFamily:F.main, fontSize:12, marginTop:12, letterSpacing:1 }}>Log in as a player to predict</div>
+        <div style={{ color:C.muted, fontFamily:F.body, fontSize:14, marginTop:12 }}>Log in as a player to predict</div>
       )}
     </>
   );
@@ -894,12 +993,12 @@ function GrandFinalCol({ gf, cp }) {
   return (
     <div style={{ flex:`0 0 ${KO_FINAL_W}px`, width:KO_FINAL_W, display:"flex", flexDirection:"column" }}>
       <div style={{ height:HEAD_H, display:"flex", flexDirection:"column", justifyContent:"flex-end", paddingBottom:10 }}>
-        <span style={{ fontSize:13, fontWeight:700, color:C.white, fontFamily:F.main, letterSpacing:0.4, textTransform:"uppercase" }}>Grand Final</span>
-        <span style={{ fontSize:9, color:C.dim, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase", marginTop:3 }}>Dec 13</span>
+        <span style={{ fontSize:16, fontWeight:600, color:C.goldLight, fontFamily:F.main, letterSpacing:0.3, textTransform:"uppercase" }}>Grand Final</span>
+        <span style={{ fontSize:12, color:C.dim, fontFamily:F.body, marginTop:2 }}>Dec 13 · Bo7</span>
       </div>
       <div style={{ flex:1, display:"flex", flexDirection:"column" }}>
         {gf.map(m => (
-          <Slot key={m.id}><FinalCard {...cp(m)} headerLabel={`Grand Final · Bo${m.bo||7}`} accent={C.gold} nameSize={17} chip={28} /></Slot>
+          <Slot key={m.id}><FinalCard {...cp(m)} headerLabel="Grand Final" nameSize={17} chip={28} /></Slot>
         ))}
       </div>
     </div>
@@ -918,12 +1017,8 @@ function UpperBracketPage({ matches, predictions, results, playerId, onPredict, 
 
   return (
     <div>
-      <div style={{ fontSize:10, color:C.dim, marginBottom:20, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
-        Upper Bracket · Dec 9–12 · Top 8 seeds start in Round 2 · R1, R2 & QF Bo5 · Semis & Final Bo7 · <span style={{color:C.gold}}>Click any match to predict</span>
-      </div>
-
-      <BracketBanner text="Upper Bracket" color={C.gold} />
-      <div style={washStyle("radial-gradient(900px 400px at 0% 0%, rgba(217,166,83,0.07) 0%, transparent 65%)")}>
+      <PageHead title="Upper bracket" sub="Dec 9–12 · Top 8 seeds start in Round 2 · R1, R2 and QF Bo5 · Semis and Final Bo7" hint="Tap an open match to predict" />
+      <div style={washStyle("transparent")}>
         <div style={{ display:"flex", alignItems:"stretch", minWidth:1900, minHeight:900, padding:6 }}>
           {col("UBR1", "Round 1", "Dec 9 · Bo5")}
           <LineCol count={8} />
@@ -939,7 +1034,7 @@ function UpperBracketPage({ matches, predictions, results, playerId, onPredict, 
         </div>
       </div>
 
-      <div style={{ fontSize:10, color:C.dim, fontFamily:F.main, letterSpacing:1.2, margin:"16px 0 0", lineHeight:1.8 }}>
+      <div style={{ fontSize:13, color:C.dim, fontFamily:F.body, margin:"16px 0 0", lineHeight:1.7, maxWidth:900 }}>
         Losers drop to the Lower Bracket: UB Round 1 → LB Round 1 (same match number) · UB Round 2 → LB Round 1 (reverse order) · UB Quarter Finals → LB Round 3 · UB Semi Finals → LB Quarter Finals (crossed) · Upper Final → LB Final
       </div>
 
@@ -954,19 +1049,15 @@ function LowerBracketPage({ matches, predictions, results, playerId, onPredict, 
   const byRound = (r) => matches.filter(m => m.round === r);
   const cp = (m) => ({ match:m, result:results[m.id], pred:predictions[playerId]?.[m.id], onClick:()=>toggle(m), isSelected:selected===m.id, now, isAdmin });
   const col = (r, label, sub) => (
-    <RoundCol label={label} sub={sub} color={C.orange} w={KO_CARD_W}>
+    <RoundCol label={label} sub={sub} w={KO_CARD_W}>
       {byRound(r).map(m => <Slot key={m.id} pad={6}><BracketCard {...cp(m)} /></Slot>)}
     </RoundCol>
   );
 
   return (
     <div>
-      <div style={{ fontSize:10, color:C.dim, marginBottom:20, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
-        Lower Bracket · Dec 10–13 · One loss here is elimination · R1 & R2 Bo5 · R3 onward Bo7 · <span style={{color:C.gold}}>Click any match to predict</span>
-      </div>
-
-      <BracketBanner text="Lower Bracket — Elimination" color={C.orange} />
-      <div style={washStyle("radial-gradient(900px 400px at 0% 0%, rgba(242,116,14,0.06) 0%, transparent 65%)")}>
+      <PageHead title="Lower bracket" sub="Dec 10–13 · One loss here is elimination · R1 and R2 Bo5 · R3 onward Bo7" hint="Tap an open match to predict" />
+      <div style={washStyle("transparent")}>
         <div style={{ display:"flex", alignItems:"stretch", minWidth:2450, minHeight:900, padding:6 }}>
           {col("LBR1", "Round 1", "Dec 10 · Bo5")}
           <ElbowCol pairs={4} />
@@ -986,7 +1077,7 @@ function LowerBracketPage({ matches, predictions, results, playerId, onPredict, 
         </div>
       </div>
 
-      <div style={{ fontSize:10, color:C.dim, fontFamily:F.main, letterSpacing:1.2, margin:"16px 0 0", lineHeight:1.8 }}>
+      <div style={{ fontSize:13, color:C.dim, fontFamily:F.body, margin:"16px 0 0", lineHeight:1.7, maxWidth:900 }}>
         Teams dropping in: LB Round 1 ← UB Round 1 & 2 losers · LB Round 3 ← UB Quarter Final losers · LB Quarter Finals ← UB Semi Final losers · LB Final ← Upper Final loser
         <br />
         Eliminated: LB Round 1 17th–24th · LB Round 2 13th–16th · LB Round 3 9th–12th · LB Round 4 7th–8th · LB Quarter Finals 5th–6th · LB Semi Final 4th · LB Final 3rd
@@ -1002,9 +1093,7 @@ function KickoffSchedulePage({ matches, predictions, results, playerId, onPredic
   const { selected, setSelected, selectedMatch } = usePickState(matches, results, now);
   return (
     <div>
-      <div style={{ fontSize:10, color:C.dim, marginBottom:20, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
-        Full schedule · {matches.length} matches · Dec 9 times confirmed · Later times TBD · <span style={{color:C.gold}}>Click any open match to predict</span>
-      </div>
+      <PageHead title="Schedule" sub={`${matches.length} matches · Dec 9 times confirmed, later times TBD · All times KSA`} hint="Tap an open match to predict" />
       <ScheduleView matches={matches} results={results} predictions={predictions}
         playerId={playerId} now={now} selected={selected} onSelect={setSelected} />
       <PickPanelSlot selected={selected} selectedMatch={selectedMatch} playerId={playerId} results={results}
@@ -1025,10 +1114,10 @@ function ScheduleFixtureSide({ name, align, dimmed }) {
                     flexShrink:0, opacity: dimmed ? 0.6 : 1 }}>
         {t.logo && !imgErr
           ? <img src={t.logo} style={{ width:"88%", height:"88%", objectFit:"contain" }} onError={()=>setImgErr(true)} alt="" />
-          : <span style={{ fontSize:9, fontWeight:700, color:t.color, fontFamily:F.main }}>{t.abbr}</span>}
+          : <span style={{ fontSize:11, fontWeight:600, color:t.color, fontFamily:F.main }}>{t.abbr}</span>}
       </div>;
   const label = (
-    <span style={{ fontSize:13, fontWeight:700, fontFamily:F.main, letterSpacing:0.2,
+    <span style={{ fontSize:16, fontWeight:600, fontFamily:F.main, letterSpacing:0.2,
                    color: tbd ? C.dimmer : dimmed ? C.muted : C.white,
                    whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
       {tbd ? "TBD" : name}
@@ -1059,13 +1148,12 @@ function PredictionResultStrip({ pred, result, compact=false }) {
         ? `${pred.score1}–${pred.score2} · ${teamStyle(pred.winner).abbr}`
         : teamStyle(pred.winner).abbr;
     return (
-      <div style={{ padding:"7px 10px", borderTop:`1px solid ${C.lineSoft}`, background:"rgba(0,0,0,0.14)", fontFamily:F.main }}>
-        <div style={{ display:"flex", justifyContent:"space-between", gap:8, fontSize:9, color:C.dim,
-                      letterSpacing:0.7, textTransform:"uppercase" }}>
+      <div style={{ padding:"8px 12px", borderTop:`1px solid ${C.lineSoft}`, background:"rgba(0,0,0,0.14)", fontFamily:F.body }}>
+        <div style={{ display:"flex", justifyContent:"space-between", gap:8, fontSize:12, color:C.dim }}>
           <span>Prediction <b style={{ ...NUM, color:pred ? C.white : C.dimmer, marginLeft:3 }}>{compactPrediction}</b></span>
           <span>Final <b style={{ ...NUM, color:C.white, marginLeft:3 }}>{result.score1}–{result.score2}</b></span>
         </div>
-        <div style={{ marginTop:4, color, fontSize:9, fontWeight:700, letterSpacing:0.8, textTransform:"uppercase" }}>
+        <div style={{ ...NUM, marginTop:4, color, fontSize:12, fontWeight:600 }}>
           +{points} pts · {verdict}
         </div>
       </div>
@@ -1074,17 +1162,17 @@ function PredictionResultStrip({ pred, result, compact=false }) {
 
   return (
     <div style={{ display:"flex", alignItems:"center", gap:"7px 14px", flexWrap:"wrap", marginTop:10,
-                  paddingTop:9, borderTop:`1px solid ${C.lineSoft}`, fontFamily:F.main }}>
-      <div style={{ fontSize:10, color:C.dim, letterSpacing:0.8, textTransform:"uppercase" }}>
-        Your prediction <span style={{ ...NUM, color:pred ? C.white : C.dimmer, fontWeight:700, marginLeft:5 }}>{prediction}</span>
+                  paddingTop:8, borderTop:`1px solid ${C.lineSoft}`, fontFamily:F.body }}>
+      <div style={{ fontSize:13, color:C.dim }}>
+        Your prediction <span style={{ ...NUM, color:pred ? C.white : C.dimmer, fontWeight:600, marginLeft:5 }}>{prediction}</span>
       </div>
-      <div style={{ fontSize:10, color:C.dim, letterSpacing:0.8, textTransform:"uppercase" }}>
-        Final <span style={{ ...NUM, color:C.white, fontWeight:700, marginLeft:5 }}>{result.score1}–{result.score2} · {result.winner}</span>
+      <div style={{ fontSize:13, color:C.dim }}>
+        Final <span style={{ ...NUM, color:C.white, fontWeight:600, marginLeft:5 }}>{result.score1}–{result.score2} · {result.winner}</span>
       </div>
-      <div style={{ marginLeft:"auto", padding:"3px 8px", borderRadius:4,
-                    background:points === 3 ? "rgba(62,207,142,0.10)" : points === 1 ? "rgba(217,166,83,0.10)" : "rgba(255,255,255,0.04)",
-                    border:`1px solid ${points === 3 ? "rgba(62,207,142,0.25)" : points === 1 ? "rgba(217,166,83,0.25)" : C.lineSoft}`,
-                    color, fontSize:10, fontWeight:700, letterSpacing:0.8, textTransform:"uppercase", whiteSpace:"nowrap" }}>
+      <div style={{ ...NUM, marginLeft:"auto", padding:"2px 8px", borderRadius:6,
+                    background:points === 3 ? "rgba(76,195,138,0.10)" : points === 1 ? "rgba(224,118,43,0.10)" : "rgba(255,255,255,0.04)",
+                    border:`1px solid ${points === 3 ? "rgba(76,195,138,0.25)" : points === 1 ? "rgba(224,118,43,0.25)" : C.lineSoft}`,
+                    color, fontSize:12, fontWeight:600, whiteSpace:"nowrap" }}>
         +{points} pts · {verdict}
       </div>
     </div>
@@ -1106,12 +1194,12 @@ function ScheduleView({ matches, results, predictions, playerId, now, selected, 
   return (
     <div>
       {days.map(d => (
-        <div key={d.day} style={{ marginBottom:26 }}>
+        <div key={d.day} style={{ marginBottom:32 }}>
           <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:14 }}>
-            <span style={{ fontSize:12, fontWeight:700, color:C.white, fontFamily:F.main, letterSpacing:2, textTransform:"uppercase", flexShrink:0 }}>{d.day}</span>
+            <span style={{ fontSize:20, fontWeight:700, fontStyle:"italic", color:C.white, fontFamily:F.main, textTransform:"uppercase", flexShrink:0 }}>{d.day}</span>
             <div style={{ height:1, flex:1, background:C.lineSoft }} />
-            <span style={{ fontSize:9, color:C.dim, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase", flexShrink:0 }}>
-              {d.matches.length} matches · {d.matches.every(m=>m.timeTbd) ? "times TBD" : "KSA"}
+            <span style={{ fontSize:13, color:C.dim, fontFamily:F.body, flexShrink:0 }}>
+              {d.matches.length} matches{d.matches.every(m=>m.timeTbd) ? " · times TBD" : ""}
             </span>
           </div>
 
@@ -1131,31 +1219,32 @@ function ScheduleView({ matches, results, predictions, playerId, now, selected, 
             return (
               <div key={m.id}
                 onClick={()=>{ if(isPredictable(m, res, now)) onSelect(isSel ? null : m.id); }}
+                role={isPredictable(m, res, now) ? "button" : undefined} tabIndex={isPredictable(m, res, now) ? 0 : undefined}
+                onKeyDown={(e)=>{ if((e.key==="Enter"||e.key===" ") && isPredictable(m, res, now)){ e.preventDefault(); onSelect(isSel ? null : m.id); } }}
                 style={{ display:"flex", gap:12, padding:"12px 0", cursor: isPredictable(m, res, now) ? "pointer" : "default",
                          borderBottom: i === d.matches.length-1 ? "none" : `1px solid ${C.lineSoft}` }}>
                 <div style={{ width:64, flexShrink:0, textAlign:"right" }}>
-                  <div style={{ ...NUM, fontSize:16, fontWeight:700, fontFamily:F.main, color:timeColor, lineHeight:1.2 }}>
+                  <div style={{ ...NUM, fontSize:16, fontWeight:600, fontFamily:F.main, color:timeColor, lineHeight:1.2 }}>
                     {m.timeTbd ? "TBD" : fmtHour(m.startTime)}
                   </div>
-                  <div style={{ fontSize:9, fontWeight:700, fontFamily:F.main, letterSpacing:1,
-                                textTransform:"uppercase", color:statusColor, marginTop:3 }}>
+                  <div style={{ fontSize:12, fontWeight:500, fontFamily:F.body, color:statusColor, marginTop:2 }}>
                     {statusWord}
                   </div>
                 </div>
                 <div style={{ width:1, background:C.lineSoft, flexShrink:0 }} />
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontSize:9, fontFamily:F.main, fontWeight:700, letterSpacing:1,
-                                textTransform:"uppercase", color: isSel ? C.gold : C.dim, marginBottom:6 }}>
+                  <div style={{ fontSize:13, fontFamily:F.main, fontWeight:600, letterSpacing:0.3,
+                                textTransform:"uppercase", color: isSel ? C.goldLight : C.dim, marginBottom:6 }}>
                     {m.group?`Group ${m.group} · `:""}{m.label} · Bo{m.bo||5}{isSel?" · Selected":""}
                   </div>
                   <div style={{ display:"flex", alignItems:"center", gap:12, justifyContent:"space-between" }}>
                     <ScheduleFixtureSide name={m.team1} align="left" dimmed={!!res && res.winner!==m.team1} />
                     {res ? (
-                      <span style={{ ...NUM, fontSize:15, fontWeight:700, fontFamily:F.main, color:C.goldLight, flexShrink:0 }}>
+                      <span style={{ ...NUM, fontSize:18, fontWeight:600, fontFamily:F.main, color:C.white, flexShrink:0 }}>
                         {res.score1} – {res.score2}
                       </span>
                     ) : (
-                      <span style={{ fontSize:12, fontFamily:F.main, color:C.dim, flexShrink:0 }}>vs</span>
+                      <span style={{ fontSize:13, fontFamily:F.body, color:C.dim, flexShrink:0 }}>vs</span>
                     )}
                     <ScheduleFixtureSide name={m.team2} align="right" dimmed={!!res && res.winner!==m.team2} />
                   </div>
@@ -1170,46 +1259,41 @@ function ScheduleView({ matches, results, predictions, playerId, now, selected, 
   );
 }
 
-// ─── PLAYOFFS BRACKET PAGE ───────────────────────────────────────────────────
-// The Grand Final is the one card allowed extra weight: a gold top edge marks
-// the terminal match without resorting to glow.
-function FinalCard({ match, result, pred, onClick, isSelected, now, isAdmin, headerLabel, accent, nameSize, chip }) {
+// ─── GRAND FINAL CARD ────────────────────────────────────────────────────────
+// One of the three rich moments: the terminal match wears the event's copper
+// on its header band, everything below stays graphite.
+function FinalCard({ match, result, pred, onClick, isSelected, now, isAdmin, headerLabel, nameSize, chip }) {
   const res = result;
   const score = pred && res ? calcScore(pred, res) : null;
   const tbd = hasTBD(match);
+  const clickable = !tbd && !!onClick;
   return (
-    <div onClick={onClick} style={{
-      background: (() => { const w = teamWash(match.team1, match.team2, 0.14); return w ? `${w}, ${C.surfaceHi}` : C.surfaceHi; })(),
-      borderTop: `2px solid ${accent}`,
-      borderLeft:`1px solid ${isSelected ? C.gold : C.line}`,
-      borderRight:`1px solid ${isSelected ? C.gold : C.line}`,
-      borderBottom:`1px solid ${isSelected ? C.gold : C.line}`,
-      borderRadius:5, overflow:"hidden", width:"100%", cursor: tbd ? "default" : "pointer",
-      boxShadow: "0 6px 20px rgba(0,0,0,0.4)",
-      transition:"border-color 0.12s",
+    <div onClick={onClick} role={clickable ? "button" : undefined} tabIndex={clickable ? 0 : undefined}
+      onKeyDown={clickable ? (e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); onClick(); } } : undefined}
+      style={{
+      background: C.surfaceHi,
+      border:`1px solid ${isSelected ? C.goldLight : "rgba(224,118,43,0.45)"}`,
+      borderRadius:12, overflow:"hidden", width:"100%", cursor: clickable ? "pointer" : "default",
+      transition:`border-color 0.15s ${EASE}`,
     }}>
-      <div style={{ padding:"8px 14px", background:"rgba(217,166,83,0.08)", borderBottom:`1px solid ${C.lineSoft}`,
-                    display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
-        <span style={{ fontSize:10, fontWeight:700, fontFamily:F.main, color:accent, letterSpacing:1.5, textTransform:"uppercase" }}>
+      <div style={{ padding:"8px 14px", background:PLATE, color:PLATE_INK,
+                    display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, minHeight:40 }}>
+        <span style={{ fontSize:17, fontWeight:700, fontStyle:"italic", fontFamily:F.main, textTransform:"uppercase" }}>
           {headerLabel}
         </span>
-        {score !== null && <ScoreChip score={score} />}
-        {score === null && !res && !tbd && !match.timeTbd && (
-          <CountdownPill lockTime={getLockTime(match).toISOString()} now={now} startTime={match.startTime} />
-        )}
+        {score !== null && <span style={{ ...NUM, fontSize:13, fontWeight:600, fontFamily:F.body }}>+{score} {score===1?"pt":"pts"}</span>}
         {score === null && !res && !tbd && match.timeTbd && (
-          <span style={{ fontSize:9.5, fontWeight:700, fontFamily:F.main, letterSpacing:1, textTransform:"uppercase", color:C.blue }}>Time TBD</span>
+          <span style={{ fontSize:13, fontWeight:500, fontFamily:F.body, opacity:0.75 }}>Time TBD</span>
         )}
       </div>
-      <div style={{ padding:"3px 0" }}>
-        <div style={{ padding:"9px 14px" }}>
-          <BracketTeamRow name={match.team1} score={res?.score1} isWinner={res?.winner===match.team1}
-            isPick={pred?.winner===match.team1} hasResult={!!res} tbdCard={tbd} chip={chip} nameSize={nameSize} />
-        </div>
-        <div style={{ padding:"9px 14px" }}>
-          <BracketTeamRow name={match.team2} score={res?.score2} isWinner={res?.winner===match.team2}
-            isPick={pred?.winner===match.team2} hasResult={!!res} tbdCard={tbd} chip={chip} nameSize={nameSize} last />
-        </div>
+      {score === null && !res && !tbd && !match.timeTbd && (
+        <div style={{ padding:"8px 14px 0" }}><CountdownPill lockTime={getLockTime(match).toISOString()} now={now} startTime={match.startTime} /></div>
+      )}
+      <div style={{ padding:"4px 0" }}>
+        <BracketTeamRow name={match.team1} score={res?.score1} isWinner={res?.winner===match.team1}
+          isPick={pred?.winner===match.team1} hasResult={!!res} tbdCard={tbd} chip={chip} nameSize={nameSize} />
+        <BracketTeamRow name={match.team2} score={res?.score2} isWinner={res?.winner===match.team2}
+          isPick={pred?.winner===match.team2} hasResult={!!res} tbdCard={tbd} chip={chip} nameSize={nameSize} last />
       </div>
       {res && !isAdmin && <PredictionResultStrip pred={pred} result={res} compact />}
     </div>
@@ -1258,48 +1342,47 @@ function MatchCard({ match, playerId, predictions, results, onPredict, onSetResu
 
   const liveWinner = impliedWinner(match, s1, s2) || pred?.winner || null;
 
-  const borderColor = score===3 ? "rgba(19,196,111,0.4)" : score===1 ? "rgba(217,166,83,0.4)" : score===0&&result ? "rgba(140,140,140,0.3)" : hovered ? "rgba(61,107,255,0.4)" : "rgba(255,255,255,0.08)";
-  const glowShadow  = score===3 ? "0 0 15px rgba(19,196,111,0.2)" : score===1 ? "0 0 15px rgba(217,166,83,0.15)" : hovered && !result ? "0 0 20px rgba(61,107,255,0.15)" : "none";
+  const borderColor = score===3 ? "rgba(76,195,138,0.4)" : score===1 ? "rgba(224,118,43,0.4)" : hovered && !result ? C.lineStrong : C.line;
 
   return (
     <div
       onMouseEnter={()=>setHovered(true)}
       onMouseLeave={()=>setHovered(false)}
-      style={{ background:C.surface, border:`1px solid ${borderColor}`, borderRadius:8, padding:"14px 16px", position:"relative", transition:"all 0.2s", boxShadow:glowShadow }}
+      style={{ background:C.surface, border:`1px solid ${borderColor}`, borderRadius:12, padding:16, position:"relative", transition:`border-color 0.15s ${EASE}` }}
     >
       {/* Score badge / countdown pill */}
-      {score!==null&&<div style={{ position:"absolute",top:10,right:10,borderRadius:5,padding:"2px 9px",background:score===3?C.green:score===1?C.red:"rgba(140,140,140,0.4)",color:score===1?C.white:"#000",fontWeight:700,fontSize:11,fontFamily:F.main,letterSpacing:1 }}>+{score} PTS</div>}
-      {score===null&&!result&&!isAdmin&&!readOnly&&!tbd&&!match.timeTbd&&<div style={{ position:"absolute",top:10,right:10 }}><CountdownPill lockTime={getLockTime(match).toISOString()} now={now} startTime={match.startTime} /></div>}
+      {score!==null&&<div style={{ position:"absolute",top:12,right:12 }}><ScoreChip score={score} /></div>}
+      {score===null&&!result&&!isAdmin&&!readOnly&&!tbd&&!match.timeTbd&&<div style={{ position:"absolute",top:12,right:12 }}><CountdownPill lockTime={getLockTime(match).toISOString()} now={now} startTime={match.startTime} /></div>}
 
       {/* Match info */}
-      <div style={{ fontSize:10,color:C.muted,marginBottom:2,fontFamily:F.main,letterSpacing:2,textTransform:"uppercase" }}>
-        {match.group?`Group ${match.group} · `:""}{match.label?`${match.label} · `:""}Bo{match.bo||5} · {match.timeTbd ? "Time TBD · Predictions remain open" : `Starts ${fmtTime(match.startTime)} KSA · Locks ${fmtTime(getLockTime(match).toISOString())} KSA`}
+      <div style={{ ...NUM,fontSize:13,color:C.dim,marginBottom:8,fontFamily:F.body,paddingRight:120 }}>
+        <span style={{ fontFamily:F.main,fontWeight:600,fontSize:14,color:C.muted,textTransform:"uppercase",letterSpacing:0.3 }}>{match.label}</span> · Bo{match.bo||5} · {match.timeTbd ? "Time TBD, open for predictions" : `Starts ${fmtTime(match.startTime)} KSA · locks ${fmtTime(getLockTime(match).toISOString())}`}
       </div>
-      {isAdmin&&<div style={{ fontSize:9,color:"rgba(255,100,0,0.6)",fontFamily:"monospace",letterSpacing:0,marginBottom:8 }}>⚙ {match.timeTbd ? `Date anchor: ${match.startTime.slice(0,10)} · time TBD` : `UTC: ${match.startTime}`}</div>}
+      {isAdmin&&<div style={{ fontSize:11,color:C.dim,fontFamily:"ui-monospace, monospace",marginBottom:8 }}>{match.timeTbd ? `Date anchor: ${match.startTime.slice(0,10)} · time TBD` : `UTC: ${match.startTime}`}</div>}
 
       {/* Teams row */}
       <div style={{ display:"flex",alignItems:"center",gap:8 }}>
         <div style={{ flex:1 }}><TeamBadge name={match.team1} /></div>
         {result?(
-          <div style={{ display:"flex",alignItems:"center",gap:6,background:"rgba(0,0,0,0.25)",border:"1px solid rgba(255,255,255,0.06)",borderRadius:8,padding:"4px 14px",flexShrink:0 }}>
-            <span style={{ fontSize:22,fontWeight:700,fontFamily:F.main,color:result.winner===match.team1?C.green:C.dim }}>{result.score1}</span>
-            <span style={{ color:"rgba(255,255,255,0.08)" }}>:</span>
-            <span style={{ fontSize:22,fontWeight:700,fontFamily:F.main,color:result.winner===match.team2?C.green:C.dim }}>{result.score2}</span>
+          <div style={{ ...NUM,display:"flex",alignItems:"center",gap:6,background:C.bgDeep,border:`1px solid ${C.lineSoft}`,borderRadius:8,padding:"4px 14px",flexShrink:0 }}>
+            <span style={{ fontSize:24,fontWeight:600,fontFamily:F.main,color:result.winner===match.team1?C.goldLight:C.dim }}>{result.score1}</span>
+            <span style={{ color:C.dimmer }}>:</span>
+            <span style={{ fontSize:24,fontWeight:600,fontFamily:F.main,color:result.winner===match.team2?C.goldLight:C.dim }}>{result.score2}</span>
           </div>
         ):(
           <div style={{ display:"flex",alignItems:"center",gap:4,flexShrink:0 }}>
             {!locked&&playerId&&!readOnly&&!tbd?(
               <>
                 <input type="number" min={0} max={cap} value={s1} onChange={e=>onScore(1, e.target.value)} placeholder="–"
-                  style={{ ...inputStyle({ ...NUM, width:38, textAlign:"center", fontSize:16, fontWeight:700, padding:"4px 0",
-                    border:`1px solid ${liveWinner===match.team1?C.gold:"rgba(255,255,255,0.1)"}` }) }} />
+                  style={{ ...inputStyle({ ...NUM, width:38, textAlign:"center", fontSize:16, fontWeight:600, padding:"4px 0",
+                    border:`1px solid ${liveWinner===match.team1?C.blue:C.line}` }) }} />
                 <span style={{ color:"rgba(255,255,255,0.08)" }}>:</span>
                 <input type="number" min={0} max={cap} value={s2} onChange={e=>onScore(2, e.target.value)} placeholder="–"
-                  style={{ ...inputStyle({ ...NUM, width:38, textAlign:"center", fontSize:16, fontWeight:700, padding:"4px 0",
-                    border:`1px solid ${liveWinner===match.team2?C.gold:"rgba(255,255,255,0.1)"}` }) }} />
+                  style={{ ...inputStyle({ ...NUM, width:38, textAlign:"center", fontSize:16, fontWeight:600, padding:"4px 0",
+                    border:`1px solid ${liveWinner===match.team2?C.blue:C.line}` }) }} />
               </>
             ):(
-              <span style={{ color:"rgba(255,255,255,0.08)",fontFamily:F.main,fontSize:14,padding:"0 8px" }}>vs</span>
+              <span style={{ color:C.dim,fontFamily:F.body,fontSize:13,padding:"0 8px" }}>vs</span>
             )}
           </div>
         )}
@@ -1308,8 +1391,8 @@ function MatchCard({ match, playerId, predictions, results, onPredict, onSetResu
 
       {/* TBD note */}
       {tbd&&!result&&(
-        <div style={{ marginTop:8,fontSize:10,color:C.dim,fontFamily:F.main,letterSpacing:1 }}>
-          TEAMS TBD — PREDICTIONS OPEN ONCE THE BRACKET FILLS IN
+        <div style={{ marginTop:8,fontSize:13,color:C.dim,fontFamily:F.body }}>
+          Predictions open once both teams are known
         </div>
       )}
 
@@ -1318,43 +1401,43 @@ function MatchCard({ match, playerId, predictions, results, onPredict, onSetResu
         <div style={{ display:"flex",gap:6,marginTop:10 }}>
           {[match.team1, match.team2].map((team)=>(
             <button key={team} onClick={()=>submitPred(team)} style={{
-              flex:1, padding:"7px 0", borderRadius:7, cursor:"pointer", fontFamily:F.main, fontWeight:700, fontSize:11, letterSpacing:1, textTransform:"uppercase", transition:"all 0.15s",
-              background:liveWinner===team?C.gold:"rgba(255,255,255,0.04)",
-              border:`1px solid ${liveWinner===team?C.gold:"rgba(255,255,255,0.1)"}`,
-              color:liveWinner===team?"#151515":C.muted,
+              flex:1, minHeight:40, padding:"8px 0", borderRadius:8, cursor:"pointer", fontFamily:F.main, fontWeight:600, fontSize:14, letterSpacing:0.3, textTransform:"uppercase", transition:`background-color 0.15s ${EASE}, border-color 0.15s ${EASE}`,
+              background:liveWinner===team?C.blue:C.surfaceHi,
+              border:`1px solid ${liveWinner===team?C.blue:C.line}`,
+              color:liveWinner===team?"#06151F":C.white,
             }}>{team} wins</button>
           ))}
         </div>
       )}
 
       {pred&&!result&&!readOnly&&(
-        <div style={{ marginTop:8,fontSize:10,color:C.dim,fontFamily:F.main,letterSpacing:1 }}>
-          YOUR PICK: <span style={{ color:C.muted }}>{pred.winner}{pred.score1!=null?` (${pred.score1}–${pred.score2})`:""}</span>
+        <div style={{ marginTop:8,fontSize:13,color:C.dim,fontFamily:F.body }}>
+          Your pick: <span style={{ color:C.blue }}>{pred.winner}{pred.score1!=null?` (${pred.score1}–${pred.score2})`:""}</span>
         </div>
       )}
 
       {readOnly&&pred&&(
         <div style={{ marginTop:10,display:"flex",alignItems:"center",gap:8 }}>
-          <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1 }}>PREDICTION:</div>
-          <div style={{ background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:6,padding:"3px 10px",fontSize:12,fontFamily:F.main,fontWeight:700,
-            color:result?(calcScore(pred,result)===3?C.green:calcScore(pred,result)===1?C.red:"rgba(255,255,255,0.3)"):C.muted }}>
+          <div style={{ fontSize:13,color:C.dim,fontFamily:F.body }}>Prediction</div>
+          <div style={{ background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:6,padding:"3px 10px",fontSize:12,fontFamily:F.main,fontWeight:600,
+            color:result?(calcScore(pred,result)===3?C.green:calcScore(pred,result)===1?C.goldLight:C.dim):C.muted }}>
             {pred.winner}{pred.score1!=null?` · ${pred.score1}–${pred.score2}`:""}
           </div>
-          {result&&<div style={{ fontSize:10,fontFamily:F.main,color:C.dim,letterSpacing:1 }}>{calcScore(pred,result)===3?"✓ EXACT":calcScore(pred,result)===1?"✓ WINNER":"✗ WRONG"}</div>}
+          {result&&<div style={{ fontSize:13,fontFamily:F.body,color:C.dim }}>{calcScore(pred,result)===3?"Exact score":calcScore(pred,result)===1?"Correct winner":"Wrong pick"}</div>}
         </div>
       )}
 
       {/* Admin result setter */}
       {isAdmin&&!tbd&&(
         <div style={{ marginTop:10,paddingTop:10,borderTop:"1px solid rgba(255,255,255,0.06)",display:"flex",alignItems:"center",gap:6,flexWrap:"wrap" }}>
-          <span style={{ fontSize:10,color:result?C.red:C.muted,fontFamily:F.main,letterSpacing:1 }}>{result?"✎ EDIT:":"SET:"}</span>
+          <span style={{ fontSize:13,color:C.muted,fontFamily:F.body,display:"inline-flex",alignItems:"center",gap:6 }}>{result?<><Icon name="pencil" size={14} />Edit result</>:"Set result"}</span>
           <input type="number" min={0} max={cap} value={as1} onChange={e=>onAdminScore(1, e.target.value)} placeholder="T1"
-            style={{ ...inputStyle({ width:42, fontSize:13, padding:"4px 6px", border:`1px solid ${result?"rgba(217,166,83,0.4)":"rgba(255,255,255,0.1)"}` }) }} />
+            style={{ ...inputStyle({ width:42, fontSize:13, padding:"4px 6px", border:`1px solid ${result?"rgba(224,118,43,0.4)":"rgba(255,255,255,0.1)"}` }) }} />
           <span style={{ color:"rgba(255,255,255,0.1)" }}>–</span>
           <input type="number" min={0} max={cap} value={as2} onChange={e=>onAdminScore(2, e.target.value)} placeholder="T2"
-            style={{ ...inputStyle({ width:42, fontSize:13, padding:"4px 6px", border:`1px solid ${result?"rgba(217,166,83,0.4)":"rgba(255,255,255,0.1)"}` }) }} />
-          <button onClick={submitResult} style={{ padding:"5px 12px",borderRadius:5,border:"none",cursor:"pointer",background:GOLD_GRAD,color:"#151515",fontFamily:F.main,fontWeight:700,fontSize:11,letterSpacing:1 }}>{result?"UPDATE ✓":"SET ✓"}</button>
-          {result&&<button onClick={()=>onSetResult(match.id,null)} style={{ padding:"5px 10px",borderRadius:5,border:`1px solid rgba(244,15,48,0.35)`,cursor:"pointer",background:"rgba(244,15,48,0.1)",color:C.red,fontFamily:F.main,fontWeight:700,fontSize:11 }}>CLEAR ✕</button>}
+            style={{ ...inputStyle({ width:42, fontSize:13, padding:"4px 6px", border:`1px solid ${result?"rgba(224,118,43,0.4)":"rgba(255,255,255,0.1)"}` }) }} />
+          <button onClick={submitResult} style={BTN.primarySm}>{result?"Update":"Save"}</button>
+          {result&&<button onClick={()=>onSetResult(match.id,null)} style={BTN.dangerSm}>Clear</button>}
         </div>
       )}
     </div>
@@ -1376,31 +1459,31 @@ function BonusPointsPanel({ players, bonusPoints, onAdd, onDelete }) {
   };
   return (
     <div>
-      <div style={{ fontSize:14,fontWeight:700,fontFamily:F.main,color:C.gold,letterSpacing:2,marginBottom:6,textTransform:"uppercase" }}>⭐ Bonus / Penalty Points</div>
-      <div style={{ fontSize:11,color:C.muted,fontFamily:F.body,marginBottom:16 }}>Use negative numbers to deduct points (e.g. -5).</div>
+      <h3 style={SECTION_TITLE}>Bonus and penalty points</h3>
+      <div style={{ fontSize:14,color:C.dim,fontFamily:F.body,marginBottom:16 }}>Use a negative number to deduct points, for example -5.</div>
       <div style={{ background:C.surface,border:"1px solid rgba(255,255,255,0.08)",borderRadius:12,padding:"16px 18px",marginBottom:20 }}>
         <div style={{ display:"flex",gap:8,flexWrap:"wrap",alignItems:"flex-end" }}>
           <div style={{ flex:1,minWidth:130 }}>
-            <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,marginBottom:4,letterSpacing:1 }}>PLAYER</div>
+            <div style={FIELD_LABEL}>Player</div>
             <select value={sel} onChange={e=>setSel(e.target.value)}
               style={{ ...inputStyle({ width:"100%", padding:"9px 10px", fontSize:13, cursor:"pointer", appearance:"none" }) }}>
-              <option value="">— Select —</option>
+              <option value="">Select a player</option>
               {players.map(p=><option key={p.id} value={p.id}>{p.nickname}</option>)}
             </select>
           </div>
           <div style={{ width:90 }}>
-            <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,marginBottom:4,letterSpacing:1 }}>POINTS</div>
+            <div style={FIELD_LABEL}>Points</div>
             <input type="number" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="+5 or -3"
-              style={{ ...inputStyle({ width:"100%", padding:"9px 10px", fontSize:14, fontWeight:700, boxSizing:"border-box", color:parseInt(amount)<0?C.red:parseInt(amount)>0?C.green:C.white }) }} />
+              style={{ ...inputStyle({ width:"100%", padding:"9px 10px", fontSize:14, fontWeight:600, boxSizing:"border-box", color:parseInt(amount)<0?C.red:parseInt(amount)>0?C.green:C.white }) }} />
           </div>
           <div style={{ flex:2,minWidth:150 }}>
-            <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,marginBottom:4,letterSpacing:1 }}>REASON (optional)</div>
+            <div style={FIELD_LABEL}>Reason (optional)</div>
             <input value={reason} onChange={e=>setReason(e.target.value)} placeholder="e.g. Tiebreaker bonus" onKeyDown={e=>e.key==="Enter"&&handleAdd()}
               style={{ ...inputStyle({ width:"100%", padding:"9px 10px", fontSize:13, boxSizing:"border-box" }) }} />
           </div>
-          <button onClick={handleAdd} style={{ padding:"9px 18px",background:GOLD_GRAD,border:"none",borderRadius:7,cursor:"pointer",color:"#151515",fontFamily:F.main,fontWeight:700,fontSize:13,letterSpacing:1 }}>ADD ✓</button>
+          <button onClick={handleAdd} style={BTN.primary}>Add</button>
         </div>
-        {error&&<div style={{ color:C.red,fontSize:11,fontFamily:F.main,marginTop:8,letterSpacing:1 }}>⚠ {error}</div>}
+        {error&&<div style={{ color:C.red,fontSize:11,fontFamily:F.main,marginTop:8,letterSpacing:1 }}><Icon name="alert" size={14} /> {error}</div>}
       </div>
       {players.map(p=>{
         const myBonus=bonusPoints.filter(b=>b.player_id===p.id); const total=getBonusTotal(p.id);
@@ -1408,20 +1491,20 @@ function BonusPointsPanel({ players, bonusPoints, onAdd, onDelete }) {
         return (
           <div key={p.id} style={{ background:C.surface,border:"1px solid rgba(255,255,255,0.08)",borderRadius:12,padding:"14px 16px",marginBottom:10 }}>
             <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10 }}>
-              <div style={{ fontSize:13,fontWeight:700,fontFamily:F.main,color:C.white }}>{p.nickname}</div>
-              <div style={{ fontSize:13,fontWeight:700,fontFamily:F.main,color:total>0?C.green:total<0?C.red:C.muted }}>{total>0?"+":""}{total} bonus pts</div>
+              <div style={{ fontSize:13,fontWeight:600,fontFamily:F.main,color:C.white }}>{p.nickname}</div>
+              <div style={{ fontSize:13,fontWeight:600,fontFamily:F.main,color:total>0?C.green:total<0?C.red:C.muted }}>{total>0?"+":""}{total} bonus pts</div>
             </div>
             {myBonus.map(b=>(
               <div key={b.id} style={{ display:"flex",alignItems:"center",gap:10,paddingTop:6,borderTop:"1px solid rgba(255,255,255,0.05)" }}>
-                <div style={{ fontSize:14,fontWeight:700,fontFamily:F.main,width:42,textAlign:"center",color:b.amount>0?C.green:C.red }}>{b.amount>0?"+":""}{b.amount}</div>
+                <div style={{ fontSize:14,fontWeight:600,fontFamily:F.main,width:42,textAlign:"center",color:b.amount>0?C.green:C.red }}>{b.amount>0?"+":""}{b.amount}</div>
                 <div style={{ flex:1,fontSize:12,color:C.muted,fontFamily:F.body }}>{b.reason||<span style={{ color:C.dim,fontStyle:"italic" }}>No reason</span>}</div>
-                <button onClick={()=>onDelete(b.id)} style={{ background:"rgba(244,15,48,0.1)",border:"1px solid rgba(244,15,48,0.35)",borderRadius:5,color:C.red,fontFamily:F.main,fontWeight:700,fontSize:10,padding:"3px 8px",cursor:"pointer" }}>✕</button>
+                <button onClick={()=>onDelete(b.id)} aria-label="Delete adjustment" style={{ ...BTN.dangerSm, padding:"4px 6px", lineHeight:0 }}><Icon name="x" size={14} /></button>
               </div>
             ))}
           </div>
         );
       })}
-      {bonusPoints.length===0&&<div style={{ textAlign:"center",color:C.dim,padding:30,fontFamily:F.main,fontSize:12,letterSpacing:1 }}>No adjustments yet</div>}
+      {bonusPoints.length===0&&<div style={{ textAlign:"center",color:C.dim,padding:32,fontFamily:F.body,fontSize:14 }}>No adjustments yet</div>}
     </div>
   );
 }
@@ -1457,9 +1540,9 @@ function BracketEditor({ matches, results, onUpdateTeams, onSaved }) {
 
   return (
     <div>
-      <div style={{ fontSize:14,fontWeight:700,fontFamily:F.main,color:C.gold,letterSpacing:2,marginBottom:6,textTransform:"uppercase" }}>🏆 Set Bracket Team Names</div>
-      <div style={{ fontSize:11,color:C.muted,fontFamily:F.body,marginBottom:16 }}>
-        Fill in team names as the brackets progress (start typing for suggestions). Leave as TBD if not yet decided. Hit SAVE ALL when done.
+      <h3 style={SECTION_TITLE}>Bracket team names</h3>
+      <div style={{ fontSize:14,color:C.dim,fontFamily:F.body,marginBottom:16,lineHeight:1.5 }}>
+        Fill in team names as the bracket progresses (start typing for suggestions). Leave a slot as TBD until it is decided, then save.
       </div>
       <datalist id="ewc-teams">
         {Object.keys(TEAMS).map(t=><option key={t} value={t} />)}
@@ -1470,8 +1553,8 @@ function BracketEditor({ matches, results, onUpdateTeams, onSaved }) {
         <div key={m.id}>
           {header&&(
             <div style={{ display:"flex",alignItems:"center",gap:10,margin:"18px 0 10px" }}>
-              <span style={{ fontSize:11,fontWeight:700,color:C.blue,fontFamily:F.main,letterSpacing:2,textTransform:"uppercase",flexShrink:0 }}>{header}</span>
-              <div style={{ height:1,flex:1,background:"rgba(61,107,255,0.2)" }} />
+              <span style={{ fontSize:16,fontWeight:600,color:C.white,fontFamily:F.main,letterSpacing:0.3,textTransform:"uppercase",flexShrink:0 }}>{header}</span>
+              <div style={{ height:1,flex:1,background:C.lineSoft }} />
             </div>
           )}
           {(() => {
@@ -1487,30 +1570,29 @@ function BracketEditor({ matches, results, onUpdateTeams, onSaved }) {
                 onChange={e=>{ if(auto) return; setTeams(t=>({...t,[m.id]:{...t[m.id],[`team${n}`]:e.target.value}})); }}
                 placeholder={`Team ${n} (or TBD)`} list={auto?undefined:"ewc-teams"}
                 style={{ ...inputStyle({ flex:1, minWidth:140, padding:"8px 12px", fontSize:13,
-                  background: auto ? "rgba(217,166,83,0.07)" : "rgba(255,255,255,0.05)",
-                  border: `1px solid ${auto ? "rgba(217,166,83,0.3)" : "rgba(255,255,255,0.1)"}`,
-                  color: auto ? C.goldLight : C.white,
+                  background: auto ? C.surfaceHi : C.bgDeep,
+                  border: `1px solid ${auto ? C.lineSoft : C.line}`,
+                  color: auto ? C.muted : C.white,
                   cursor: auto ? "not-allowed" : "text" }) }} />
             );
             return (
-              <div style={{ background:C.surface,border:"1px solid rgba(255,255,255,0.08)",borderRadius:10,padding:"12px 16px",marginBottom:10 }}>
+              <div style={{ background:C.surface,border:`1px solid ${C.line}`,borderRadius:12,padding:"12px 16px",marginBottom:8 }}>
                 <div style={{ display:"flex",alignItems:"center",gap:8,marginBottom:8,flexWrap:"wrap" }}>
-                  <span style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:2,textTransform:"uppercase" }}>{m.label} · {fmtMatchTime(m)}</span>
+                  <span style={{ ...NUM,fontSize:13,color:C.dim,fontFamily:F.body }}><span style={{ fontFamily:F.main,fontWeight:600,fontSize:14,color:C.muted,textTransform:"uppercase",letterSpacing:0.3 }}>{m.label}</span> · {fmtMatchTime(m)}</span>
                   {(auto1||auto2) && (
-                    <span style={{ fontSize:9,fontWeight:700,fontFamily:F.main,color:C.gold,letterSpacing:1,
-                                   border:"1px solid rgba(217,166,83,0.35)",borderRadius:3,padding:"2px 6px",textTransform:"uppercase" }}>
-                      {auto1&&auto2 ? "Auto" : "Part auto"}
+                    <span style={chip(C.muted, "transparent", C.line)}>
+                      {auto1&&auto2 ? "Filled from results" : "One slot from results"}
                     </span>
                   )}
                 </div>
                 <div style={{ display:"flex",gap:8,alignItems:"center",flexWrap:"wrap" }}>
                   {field(1, auto1)}
-                  <span style={{ color:C.dim,fontFamily:F.main,fontWeight:700 }}>vs</span>
+                  <span style={{ color:C.dim,fontFamily:F.body,fontSize:13 }}>vs</span>
                   {field(2, auto2)}
                 </div>
                 {(auto1||auto2) && (
-                  <div style={{ fontSize:10,color:C.dim,fontFamily:F.body,marginTop:8 }}>
-                    Filled from results — change the feeding match's score to change this.
+                  <div style={{ fontSize:11,color:C.dim,fontFamily:F.body,marginTop:8 }}>
+                    Change the feeding match's result to change this.
                   </div>
                 )}
               </div>
@@ -1519,8 +1601,8 @@ function BracketEditor({ matches, results, onUpdateTeams, onSaved }) {
         </div>
         );
       })}
-      <button onClick={save} style={{ width:"100%",padding:12,background:GOLD_GRAD,border:"none",borderRadius:10,cursor:"pointer",color:"#151515",fontFamily:F.main,fontWeight:700,fontSize:14,marginTop:8,letterSpacing:2,textTransform:"uppercase" }}>
-        Save All Team Names ✓
+      <button onClick={save} style={{ ...BTN.primary, width:"100%", height:44, marginTop:8 }}>
+        Save all team names
       </button>
     </div>
   );
@@ -1533,18 +1615,18 @@ const pwStrength = (pw) => {
   if (!pw || pw.length < 8) return { label:"Weak",   color:C.red,     pct:"33%" };
   const complex = /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /[0-9!@#$%^&*_\-]/.test(pw);
   if (pw.length >= 12 && complex)  return { label:"Strong", color:C.green,   pct:"100%" };
-  return                                  { label:"Medium", color:"#FF8C00", pct:"66%" };
+  return                                  { label:"Medium", color:C.gold, pct:"66%" };
 };
 
 function FieldErr({ msg }) {
   if (!msg) return null;
-  return <div style={{ color:C.red, fontSize:11, fontFamily:F.main, marginTop:3, letterSpacing:0.5 }}>⚠ {msg}</div>;
+  return <div style={{ color:C.red, fontSize:12, fontFamily:F.body, marginTop:6, display:"flex", alignItems:"center", gap:6 }}><Icon name="alert" size={14} />{msg}</div>;
 }
 
 function PwToggle({ show, onToggle }) {
   return (
-    <button type="button" onClick={onToggle} style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", color:C.muted, cursor:"pointer", fontSize:14, padding:0, lineHeight:1 }}>
-      {show ? "🙈" : "👁"}
+    <button type="button" onClick={onToggle} aria-label={show ? "Hide password" : "Show password"} style={{ position:"absolute", right:8, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", color:C.dim, cursor:"pointer", padding:4, lineHeight:0, borderRadius:6 }}>
+      <Icon name={show ? "eyeOff" : "eye"} size={18} />
     </button>
   );
 }
@@ -1712,33 +1794,32 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
 
   const str  = pwStrength(regPass);
   const TABS = [
-    { id:"register", label:"📝 Register" },
-    { id:"login",    label:"🎮 Login" },
-    { id:"admin",    label:"⚙️ Admin" },
+    { id:"register", label:"Register", icon:"userPlus" },
+    { id:"login",    label:"Log in",   icon:"login" },
+    { id:"admin",    label:"Admin",    icon:"shield" },
   ];
 
   return (
-    <div style={{ minHeight:"100vh", background:PAGE_BG, backgroundAttachment:"fixed", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:20, position:"relative" }}>
-      <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
-      <style>{`::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#0A0F1C}::-webkit-scrollbar-thumb{background:#4A3D24;border-radius:4px}@keyframes ewcPulse{0%,100%{opacity:1}50%{opacity:0.35}}`}</style>
-      {/* Streaks */}
-      <div style={{ position:"fixed",pointerEvents:"none",zIndex:0,top:"15%",left:"-10%",width:600,height:3,background:"linear-gradient(90deg,transparent,rgba(217,166,83,0.45),transparent)",transform:"rotate(-35deg)",filter:"blur(8px)" }} />
-      <div style={{ position:"fixed",pointerEvents:"none",zIndex:0,top:"10%",right:"-5%",width:500,height:2,background:"linear-gradient(90deg,transparent,rgba(255,54,0,0.35),transparent)",transform:"rotate(35deg)",filter:"blur(6px)" }} />
-      <div style={{ position:"fixed",pointerEvents:"none",zIndex:0,top:"55%",left:"5%",width:400,height:2,background:"linear-gradient(90deg,transparent,rgba(217,166,83,0.45),transparent)",transform:"rotate(-20deg)",filter:"blur(6px)" }} />
-
-      <div style={{ position:"relative",zIndex:1,textAlign:"center",marginBottom:32,maxWidth:440 }}>
-        <div style={{ fontSize:24,fontWeight:700,fontFamily:F.main,background:`linear-gradient(90deg, ${C.white} 0%, ${C.goldLight} 55%, ${C.gold} 100%)`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",letterSpacing:1,lineHeight:1.25 }}>Next up: the RLCS Club Championship Kick-Off in London</div>
-        <div style={{ fontSize:16,fontWeight:700,fontFamily:F.main,color:"rgba(255,255,255,0.4)",letterSpacing:4,marginTop:10,textTransform:"uppercase" }}>Rocket League Predictor</div>
-        <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:3,marginTop:8,textTransform:"uppercase" }}>Dec 9–13 · London · Copper Box Arena</div>
+    <div style={{ minHeight:"100vh", background:PAGE_BG, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"40px 20px" }}>
+      <div style={{ width:"100%", maxWidth:400, marginBottom:24 }}>
+        <div style={{ fontSize:13, color:C.gold, fontFamily:F.main, fontWeight:600, letterSpacing:0.6, textTransform:"uppercase" }}>Rocket League predictor</div>
+        <h1 style={{ fontSize:40, lineHeight:0.95, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color:C.white, textTransform:"uppercase", marginTop:8 }}>
+          RLCS Club Championship <span style={{ color:C.gold }}>Kick-Off</span>
+        </h1>
+        <p style={{ fontSize:15, lineHeight:1.5, color:C.muted, fontFamily:F.body, marginTop:12 }}>
+          Call the winner and the score of all 46 series with your friends. 3 points for an exact score, 1 for the winner.
+        </p>
+        <div style={{ ...NUM, fontSize:13, color:C.dim, fontFamily:F.body, marginTop:8 }}>Dec 9–13 · Copper Box Arena, London</div>
       </div>
 
-      <div style={{ position:"relative",zIndex:1,background:C.surface,border:"1px solid rgba(255,255,255,0.08)",borderRadius:16,padding:32,width:"100%",maxWidth:400,boxShadow:"0 0 60px rgba(0,0,0,0.25)" }}>
+      <div style={{ background:C.surface,border:`1px solid ${C.line}`,borderRadius:16,padding:24,width:"100%",maxWidth:400 }}>
         {/* Tabs */}
-        <div style={{ display:"flex",marginBottom:24,background:"rgba(255,255,255,0.04)",borderRadius:10,padding:4 }}>
+        <div role="tablist" style={{ display:"flex",marginBottom:24,background:C.bgDeep,border:`1px solid ${C.lineSoft}`,borderRadius:10,padding:4,gap:4 }}>
           {TABS.map(t=>(
             <button key={t.id} onClick={()=>{ setTab(t.id); setRegErrs({}); setRegMsg(null); setLoginErr(""); setAdminErr(""); }}
-              style={{ flex:1,padding:"8px 0",borderRadius:7,border:"none",cursor:"pointer",background:tab===t.id?"rgba(217,166,83,0.15)":"transparent",color:tab===t.id?C.gold:C.muted,fontFamily:F.main,fontWeight:700,fontSize:12,letterSpacing:0.5,transition:"all 0.15s" }}>
-              {t.label}
+              role="tab" aria-selected={tab===t.id}
+              style={{ flex:1,padding:"8px 0",borderRadius:6,border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:6,background:tab===t.id?C.surfaceHi:"transparent",boxShadow:tab===t.id?`inset 0 0 0 1px ${C.line}`:"none",color:tab===t.id?C.white:C.muted,fontFamily:F.body,fontWeight:500,fontSize:14,transition:`background-color 0.15s ${EASE}, color 0.15s ${EASE}` }}>
+              <Icon name={t.icon} />{t.label}
             </button>
           ))}
         </div>
@@ -1748,14 +1829,14 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
           <div style={{ display:"flex",flexDirection:"column",gap:14 }}>
             {/* Username */}
             <div>
-              <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Username</div>
+              <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Username</div>
               <div style={{ position:"relative" }}>
                 <input value={regUser} onChange={e=>{ setRegUser(e.target.value); setRegErrs(v=>({...v,user:null})); }}
                   placeholder="e.g. rocketlord_99" maxLength={20}
-                  style={{ ...inputStyle({ width:"100%", padding:"11px 100px 11px 14px", fontSize:14, boxSizing:"border-box", border:`1px solid ${regErrs.user?"rgba(217,166,83,0.5)":"rgba(255,255,255,0.1)"}` }) }} autoFocus />
-                <div style={{ position:"absolute",right:10,top:"50%",transform:"translateY(-50%)",fontSize:11,fontFamily:F.main,fontWeight:700,pointerEvents:"none",
+                  style={{ ...inputStyle({ width:"100%", padding:"11px 100px 11px 14px", fontSize:14, boxSizing:"border-box", border:`1px solid ${regErrs.user?"rgba(224,118,43,0.5)":"rgba(255,255,255,0.1)"}` }) }} autoFocus />
+                <div style={{ position:"absolute",right:10,top:"50%",transform:"translateY(-50%)",fontSize:11,fontFamily:F.main,fontWeight:600,pointerEvents:"none",
                   color:avail==="available"?C.green:avail==="taken"?C.red:C.dim }}>
-                  {avail==="checking"?"…":avail==="available"?"✓ Available":avail==="taken"?"✗ Taken":""}
+                  {avail==="checking"?"Checking…":avail==="available"?"Available":avail==="taken"?"Taken":""}
                 </div>
               </div>
               <FieldErr msg={regErrs.user} />
@@ -1763,19 +1844,19 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
 
             {/* Password */}
             <div>
-              <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Password</div>
+              <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Password</div>
               <div style={{ position:"relative" }}>
                 <input type={regShowP?"text":"password"} value={regPass} onChange={e=>{ setRegPass(e.target.value); setRegErrs(v=>({...v,pass:null})); }}
                   placeholder="Min 8 characters"
-                  style={{ ...inputStyle({ width:"100%", padding:"11px 40px 11px 14px", fontSize:14, boxSizing:"border-box", border:`1px solid ${regErrs.pass?"rgba(217,166,83,0.5)":"rgba(255,255,255,0.1)"}` }) }} />
+                  style={{ ...inputStyle({ width:"100%", padding:"11px 40px 11px 14px", fontSize:14, boxSizing:"border-box", border:`1px solid ${regErrs.pass?"rgba(224,118,43,0.5)":"rgba(255,255,255,0.1)"}` }) }} />
                 <PwToggle show={regShowP} onToggle={()=>setRegShowP(v=>!v)} />
               </div>
               {regPass&&(
                 <div style={{ marginTop:5 }}>
                   <div style={{ height:3,borderRadius:2,background:"rgba(255,255,255,0.08)",overflow:"hidden" }}>
-                    <div style={{ height:"100%",width:str.pct,background:str.color,transition:"all 0.3s",borderRadius:2 }} />
+                    <div style={{ height:"100%",width:str.pct,background:str.color,transition:"background-color 0.3s",borderRadius:2 }} />
                   </div>
-                  <div style={{ fontSize:10,color:str.color,fontFamily:F.main,marginTop:3,letterSpacing:0.5 }}>{str.label}</div>
+                  <div style={{ fontSize:11,color:str.color,fontFamily:F.main,marginTop:3,letterSpacing:0.5 }}>{str.label}</div>
                 </div>
               )}
               <FieldErr msg={regErrs.pass} />
@@ -1783,11 +1864,11 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
 
             {/* Confirm password */}
             <div>
-              <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Confirm Password</div>
+              <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Confirm password</div>
               <div style={{ position:"relative" }}>
                 <input type={regShowC?"text":"password"} value={regConfirm} onChange={e=>{ setRegConfirm(e.target.value); setRegErrs(v=>({...v,confirm:null})); }}
                   placeholder="Re-enter password"
-                  style={{ ...inputStyle({ width:"100%", padding:"11px 40px 11px 14px", fontSize:14, boxSizing:"border-box", border:`1px solid ${regErrs.confirm?"rgba(217,166,83,0.5)":"rgba(255,255,255,0.1)"}` }) }} />
+                  style={{ ...inputStyle({ width:"100%", padding:"11px 40px 11px 14px", fontSize:14, boxSizing:"border-box", border:`1px solid ${regErrs.confirm?"rgba(224,118,43,0.5)":"rgba(255,255,255,0.1)"}` }) }} />
                 <PwToggle show={regShowC} onToggle={()=>setRegShowC(v=>!v)} />
               </div>
               <FieldErr msg={regErrs.confirm} />
@@ -1795,10 +1876,10 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
 
             {/* Private group toggle */}
             <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between" }}>
-              <span style={{ fontSize:12,color:C.muted,fontFamily:F.main,letterSpacing:0.5 }}>Join a private group?</span>
-              <div onClick={()=>setRegGroup(v=>!v)}
-                style={{ width:40,height:22,borderRadius:11,background:regGroup?"rgba(217,166,83,0.3)":"rgba(255,255,255,0.08)",border:`1px solid ${regGroup?"rgba(217,166,83,0.5)":"rgba(255,255,255,0.12)"}`,cursor:"pointer",position:"relative",transition:"all 0.2s",flexShrink:0 }}>
-                <div style={{ position:"absolute",top:2,left:regGroup?18:2,width:16,height:16,borderRadius:8,background:regGroup?C.red:"rgba(255,255,255,0.35)",transition:"all 0.2s",boxShadow:regGroup?`0 0 6px ${C.red}80`:"none" }} />
+              <span style={{ fontSize:14,color:C.muted,fontFamily:F.body }}>Join a private group</span>
+              <div onClick={()=>setRegGroup(v=>!v)} role="switch" aria-checked={regGroup} tabIndex={0} onKeyDown={e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); setRegGroup(v=>!v); } }}
+                style={{ width:40,height:22,borderRadius:11,background:regGroup?"rgba(224,118,43,0.24)":"rgba(255,255,255,0.08)",border:`1px solid ${regGroup?"rgba(224,118,43,0.5)":"rgba(255,255,255,0.12)"}`,cursor:"pointer",position:"relative",transition:`background-color 0.18s ${EASE}`,flexShrink:0 }}>
+                <div style={{ position:"absolute",top:2,left:regGroup?18:2,width:16,height:16,borderRadius:8,background:regGroup?C.gold:"rgba(255,255,255,0.35)",transition:`left 0.18s ${EASE}, background-color 0.18s ${EASE}` }} />
               </div>
             </div>
 
@@ -1806,27 +1887,27 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
             {regGroup&&(
               <>
                 <div>
-                  <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Group Code</div>
+                  <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Group code</div>
                   <input value={regGCode} onChange={e=>{ setRegGCode(e.target.value); setRegErrs(v=>({...v,gcode:null})); }}
                     placeholder="e.g. squad2026"
-                    style={{ ...inputStyle({ width:"100%", padding:"11px 14px", fontSize:14, boxSizing:"border-box", border:`1px solid ${regErrs.gcode?"rgba(217,166,83,0.5)":"rgba(255,255,255,0.1)"}` }) }} />
+                    style={{ ...inputStyle({ width:"100%", padding:"11px 14px", fontSize:14, boxSizing:"border-box", border:`1px solid ${regErrs.gcode?"rgba(224,118,43,0.5)":"rgba(255,255,255,0.1)"}` }) }} />
                   <FieldErr msg={regErrs.gcode} />
                 </div>
                 <div>
-                  <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Group Password</div>
+                  <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Group password</div>
                   <input type="password" value={regGPass} onChange={e=>{ setRegGPass(e.target.value); setRegErrs(v=>({...v,gpass:null})); }}
                     placeholder="Group password"
-                    style={{ ...inputStyle({ width:"100%", padding:"11px 14px", fontSize:14, boxSizing:"border-box", border:`1px solid ${regErrs.gpass?"rgba(217,166,83,0.5)":"rgba(255,255,255,0.1)"}` }) }} />
+                    style={{ ...inputStyle({ width:"100%", padding:"11px 14px", fontSize:14, boxSizing:"border-box", border:`1px solid ${regErrs.gpass?"rgba(224,118,43,0.5)":"rgba(255,255,255,0.1)"}` }) }} />
                   <FieldErr msg={regErrs.gpass} />
                 </div>
               </>
             )}
 
-            {regMsg&&<div style={{ fontSize:12,fontFamily:F.main,letterSpacing:0.5,color:regMsg.ok?C.green:C.red }}>{regMsg.ok?"✓":"⚠"} {regMsg.text}</div>}
+            {regMsg&&<div style={{ fontSize:14,fontFamily:F.body,color:regMsg.ok?C.green:C.red,display:"flex",alignItems:"center",gap:6 }}><Icon name={regMsg.ok?"check":"alert"} size={14} /> {regMsg.text}</div>}
 
             <button onClick={handleRegister} disabled={regLoading||rlCountdown>0}
-              style={{ padding:"13px 0",background:(regLoading||rlCountdown>0)?"rgba(217,166,83,0.4)":GOLD_GRAD,border:"none",borderRadius:8,color:"#151515",fontWeight:700,fontFamily:F.main,fontSize:14,cursor:(regLoading||rlCountdown>0)?"default":"pointer",letterSpacing:2,textTransform:"uppercase",marginTop:2 }}>
-              {regLoading?"Creating account…":rlCountdown>0?`Wait ${Math.ceil(rlCountdown/60)}m ${rlCountdown%60}s`:"Create Account →"}
+              style={{ padding:"13px 0",background:(regLoading||rlCountdown>0)?"rgba(224,118,43,0.4)":GOLD_GRAD,border:"none",borderRadius:8,color:"#151515",fontWeight:600,fontFamily:F.main,fontSize:14,cursor:(regLoading||rlCountdown>0)?"default":"pointer",letterSpacing:0.6,textTransform:"uppercase",marginTop:2 }}>
+              {regLoading?"Creating account…":rlCountdown>0?`Wait ${Math.ceil(rlCountdown/60)}m ${rlCountdown%60}s`:"Create account"}
             </button>
           </div>
         )}
@@ -1835,14 +1916,14 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
         {tab==="login"&&(
           <div style={{ display:"flex",flexDirection:"column",gap:14 }}>
             <div>
-              <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Username</div>
+              <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Username</div>
               <input value={loginUser} onChange={e=>{ setLoginUser(e.target.value); setLoginErr(""); }}
                 onKeyDown={e=>e.key==="Enter"&&handleLogin()} placeholder="Your username…"
                 style={{ ...inputStyle({ width:"100%", padding:"11px 14px", fontSize:14, boxSizing:"border-box" }) }} autoFocus />
             </div>
 
             <div>
-              <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Password</div>
+              <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Password</div>
               <div style={{ position:"relative" }}>
                 <input type={loginShowP?"text":"password"} value={loginPass} onChange={e=>{ setLoginPass(e.target.value); setLoginErr(""); }}
                   onKeyDown={e=>e.key==="Enter"&&handleLogin()} placeholder="Password…"
@@ -1851,11 +1932,11 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
               </div>
             </div>
 
-            {loginErr&&<div style={{ color:C.red,fontSize:12,fontFamily:F.main,letterSpacing:0.5 }}>⚠ {loginErr}</div>}
+            {loginErr&&<div style={{ color:C.red,fontSize:14,fontFamily:F.body,display:"flex",alignItems:"center",gap:6 }}><Icon name="alert" size={14} /> {loginErr}</div>}
 
             <button onClick={handleLogin} disabled={loginLoading}
-              style={{ padding:"13px 0",background:loginLoading?"rgba(217,166,83,0.4)":GOLD_GRAD,border:"none",borderRadius:8,color:"#151515",fontWeight:700,fontFamily:F.main,fontSize:14,cursor:loginLoading?"default":"pointer",letterSpacing:2,textTransform:"uppercase" }}>
-              {loginLoading?"Logging in…":"Let's Predict →"}
+              style={{ padding:"13px 0",background:loginLoading?"rgba(224,118,43,0.4)":GOLD_GRAD,border:"none",borderRadius:8,color:"#151515",fontWeight:600,fontFamily:F.main,fontSize:14,cursor:loginLoading?"default":"pointer",letterSpacing:0.6,textTransform:"uppercase" }}>
+              {loginLoading?"Logging in…":"Log in"}
             </button>
           </div>
         )}
@@ -1864,7 +1945,7 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
         {tab==="admin"&&(
           <div style={{ display:"flex",flexDirection:"column",gap:14 }}>
             <div>
-              <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Admin Password</div>
+              <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Admin password</div>
               <div style={{ position:"relative" }}>
                 <input type={adminShowP?"text":"password"} value={adminPass} onChange={e=>{ setAdminPass(e.target.value); setAdminErr(""); }}
                   onKeyDown={e=>e.key==="Enter"&&handleAdminLogin()} placeholder="Password…"
@@ -1872,10 +1953,10 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
                 <PwToggle show={adminShowP} onToggle={()=>setAdminShowP(v=>!v)} />
               </div>
             </div>
-            {adminErr&&<div style={{ color:C.red,fontSize:12,fontFamily:F.main,letterSpacing:0.5 }}>⚠ {adminErr}</div>}
+            {adminErr&&<div style={{ color:C.red,fontSize:14,fontFamily:F.body,display:"flex",alignItems:"center",gap:6 }}><Icon name="alert" size={14} /> {adminErr}</div>}
             <button onClick={handleAdminLogin}
-              style={{ padding:"13px 0",background:GOLD_GRAD,border:"none",borderRadius:8,color:"#151515",fontWeight:700,fontFamily:F.main,fontSize:14,cursor:"pointer",letterSpacing:2,textTransform:"uppercase" }}>
-              Login as Admin →
+              style={{ padding:"13px 0",background:GOLD_GRAD,border:"none",borderRadius:8,color:"#151515",fontWeight:600,fontFamily:F.main,fontSize:14,cursor:"pointer",letterSpacing:0.6,textTransform:"uppercase" }}>
+              Log in as admin
             </button>
           </div>
         )}
@@ -1886,12 +1967,11 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
 
 function LoadingScreen() {
   return (
-    <div style={{ minHeight:"100vh", background:PAGE_BG, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:20 }}>
-      <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
-      <div style={{ fontSize:22,fontWeight:700,fontFamily:F.main,background:`linear-gradient(90deg, ${C.white} 0%, ${C.goldLight} 55%, ${C.gold} 100%)`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",letterSpacing:2,textTransform:"uppercase" }}>RLCS Club Championship · Kick-Off</div>
-      <div style={{ width:36,height:36,border:`3px solid rgba(255,255,255,0.08)`,borderTop:`3px solid ${C.red}`,borderRadius:"50%",animation:"spin 0.8s linear infinite" }} />
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-      <div style={{ color:C.muted,fontSize:11,fontFamily:F.main,letterSpacing:3,textTransform:"uppercase" }}>Loading…</div>
+    <div style={{ minHeight:"100vh", background:PAGE_BG, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:16 }}>
+      <div style={{ fontSize:28,lineHeight:1,fontWeight:700,fontStyle:"italic",fontFamily:F.main,color:C.white,textTransform:"uppercase" }}>
+        RLCS <span style={{ color:C.gold }}>Kick-Off</span>
+      </div>
+      <div role="status" aria-label="Loading" style={{ width:28,height:28,border:`2px solid ${C.line}`,borderTopColor:C.gold,borderRadius:"50%",animation:"spin 0.8s linear infinite" }} />
     </div>
   );
 }
@@ -1903,28 +1983,28 @@ function StandingsRow({ p, rank=0, isMe, groupLabel, predCount, totalMatches, ti
       display:"flex", alignItems:"center", gap:18,
       padding: rank===0 ? "18px 20px" : "16px 20px",
       borderTop: rank===0 ? "none" : `1px solid ${C.lineSoft}`,
-      background: rank===0 ? "linear-gradient(90deg, rgba(217,166,83,0.10), transparent)"
-                : (isMe && tintMe) ? "rgba(61,107,255,0.05)" : "transparent",
+      background: rank===0 ? "rgba(224,118,43,0.06)"
+                : (isMe && tintMe) ? "rgba(59,164,232,0.05)" : "transparent",
       borderLeft: (isMe && tintMe) ? `2px solid ${C.blue}` : "2px solid transparent",
     }}>
-      <span style={{ ...NUM, width:34, textAlign:"center", fontFamily:F.main, fontWeight:700,
+      <span style={{ ...NUM, width:34, textAlign:"center", fontFamily:F.main, fontWeight:600,
                      fontSize: rank===0?26:22, color: rank===0?C.gold : rank<3?C.muted : C.dim }}>
         {String(rank+1).padStart(2,"0")}
       </span>
       <div style={{ flex:1, minWidth:0 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
-          <span style={{ fontFamily:F.main, fontWeight:700, fontSize: rank===0?16:15, color:C.white }}>{p.nickname}</span>
-          {isMe && <Badge text="You" color={C.blue} fill="rgba(61,107,255,0.15)" line="rgba(61,107,255,0.35)" />}
-          {groupLabel && <Badge text={groupLabel} color={C.gold} fill="rgba(217,166,83,0.15)" line="rgba(217,166,83,0.3)" />}
+          <span style={{ fontFamily:F.main, fontWeight:600, fontSize: rank===0?16:15, color:C.white }}>{p.nickname}</span>
+          {isMe && <Badge text="You" color={C.blue} fill="rgba(59,164,232,0.15)" line="rgba(59,164,232,0.35)" />}
+          {groupLabel && <Badge text={groupLabel} color={C.gold} fill="rgba(224,118,43,0.15)" line="rgba(224,118,43,0.3)" />}
         </div>
         <div style={{ fontSize:11.5, fontFamily:F.body, color:C.muted, marginTop:3 }}>
           {predCount}/{totalMatches} predicted
           {p.bonus !== 0 && <span> · {p.bonus > 0 ? "+" : "−"}{Math.abs(p.bonus)} bonus</span>}
         </div>
       </div>
-      <div style={{ ...NUM, fontFamily:F.main, fontWeight:700, fontSize: rank===0?28:24,
+      <div style={{ ...NUM, fontFamily:F.main, fontWeight:600, fontSize: rank===0?28:24,
                     color: rank===0?C.gold:C.white, flexShrink:0 }}>
-        {p.score}<span style={{ fontSize:11, color:C.dim, marginLeft:4, letterSpacing:1 }}>PTS</span>
+        {p.score}<span style={{ fontSize:13, color:C.dim, marginLeft:4, fontFamily:F.body, fontWeight:500 }}>pts</span>
       </div>
     </div>
   );
@@ -1932,41 +2012,45 @@ function StandingsRow({ p, rank=0, isMe, groupLabel, predCount, totalMatches, ti
 
 function Badge({ text, color, fill, line }) {
   return (
-    <span style={{ fontSize:9, fontWeight:700, fontFamily:F.main, letterSpacing:1, padding:"2px 7px",
-                   borderRadius:3, color, background:fill, border:`1px solid ${line}`,
-                   textTransform:"uppercase", whiteSpace:"nowrap" }}>{text}</span>
+    <span style={{ fontSize:12, fontWeight:500, fontFamily:F.body, padding:"1px 8px",
+                   borderRadius:6, color, background:fill, border:`1px solid ${line}`,
+                   whiteSpace:"nowrap" }}>{text}</span>
   );
 }
 
+// One of the three rich moments: a copper first step, brushed steel second,
+// bronze third — the metals of the Kick-Off trophy art, set as solid plates.
+const PODIUM_METAL = {
+  1: { plate:"#E0762B", ink:"#1A0F07", edge:"#F2A36B", label:"Leader" },
+  2: { plate:"#3A3B3F", ink:"#E4E6EA", edge:"#8E929A", label:"Second" },
+  3: { plate:"#3A2A20", ink:"#E8B993", edge:"#9A6A4A", label:"Third"  },
+};
 function StandingsPodium({ rows, authId }) {
   const ordered = [rows[1], rows[0], rows[2]].filter(Boolean);
   const rankFor = (player) => rows.findIndex(p => p.id === player.id) + 1;
-  const heightFor = (rank) => rank === 1 ? 148 : rank === 2 ? 118 : 98;
-  const colorFor = (rank) => rank === 1 ? C.goldLight : rank === 2 ? "#c7cedb" : "#c48a5a";
+  const heightFor = (rank) => rank === 1 ? 140 : rank === 2 ? 108 : 88;
 
   return (
     <div style={{ display:"grid", gridTemplateColumns:`repeat(${ordered.length}, minmax(0, 1fr))`, alignItems:"end",
-                  gap:8, padding:"18px 12px 0", background:"linear-gradient(180deg, rgba(217,166,83,0.06), transparent)" }}>
+                  gap:8, padding:"24px 16px 0", background:C.bgDeep, borderBottom:`1px solid ${C.line}` }}>
       {ordered.map(player => {
         const rank = rankFor(player);
         const isMe = player.id === authId;
-        const color = colorFor(rank);
+        const m = PODIUM_METAL[rank];
         return (
           <div key={player.id} style={{ minWidth:0, textAlign:"center" }}>
-            <div style={{ fontSize:13, fontWeight:700, fontFamily:F.main, color:C.white,
+            <div style={{ fontSize:16, fontWeight:600, fontFamily:F.main, color: isMe ? C.blue : C.white,
                           whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", padding:"0 4px" }}>
-              {player.nickname}
+              {player.nickname}{isMe && <span style={{ fontSize:12, fontFamily:F.body, fontWeight:500, marginLeft:6 }}>you</span>}
             </div>
-            {isMe && <div style={{ fontSize:8, color:C.blue, fontFamily:F.main, fontWeight:700, letterSpacing:1, textTransform:"uppercase", marginTop:2 }}>You</div>}
-            <div style={{ ...NUM, fontSize:18, fontWeight:700, fontFamily:F.main, color, margin:"5px 0 8px" }}>
-              {player.score}<span style={{ fontSize:8, color:C.dim, marginLeft:3, letterSpacing:1 }}>PTS</span>
+            <div style={{ ...NUM, fontSize:15, fontWeight:500, fontFamily:F.body, color:C.muted, margin:"4px 0 10px" }}>
+              {player.score} pts
             </div>
             <div style={{ height:heightFor(rank), display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"flex-start",
-                          paddingTop:12, border:`1px solid ${color}55`, borderBottom:"none", borderRadius:"6px 6px 0 0",
-                          background:`linear-gradient(180deg, ${color}1f, rgba(255,255,255,0.025))` }}>
-              <span style={{ ...NUM, fontSize:rank===1?34:28, lineHeight:1, fontWeight:700, fontFamily:F.main, color }}>#{rank}</span>
-              <span style={{ fontSize:8, color:C.dim, fontFamily:F.main, fontWeight:700, letterSpacing:1.2, textTransform:"uppercase", marginTop:7 }}>
-                {rank===1?"Leader":rank===2?"Second":"Third"}
+                          paddingTop:12, background:m.plate, borderTop:`2px solid ${m.edge}`, borderRadius:"8px 8px 0 0" }}>
+              <span style={{ ...NUM, fontSize:rank===1?44:34, lineHeight:1, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color:m.ink }}>{rank}</span>
+              <span style={{ fontSize:12, color:m.ink, opacity:0.75, fontFamily:F.main, fontWeight:600, letterSpacing:0.6, textTransform:"uppercase", marginTop:6 }}>
+                {m.label}
               </span>
             </div>
           </div>
@@ -1986,25 +2070,25 @@ function DayPodiumModal({ rows, authId, onClose, onViewStandings }) {
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="day-podium-title" onClick={onClose}
       style={{ position:"fixed", inset:0, zIndex:10020, display:"flex", alignItems:"center", justifyContent:"center",
-               padding:18, background:"rgba(4,8,18,0.84)", animation:"toastIn 0.2s ease" }}>
+               padding:18, background:"rgba(8,8,9,0.84)", animation:"toastIn 0.2s ease" }}>
       <div onClick={event=>event.stopPropagation()} style={{ width:"min(560px, 100%)", background:C.surfaceHi,
-            border:`1px solid rgba(217,166,83,0.38)`, borderRadius:10, overflow:"hidden",
+            border:`1px solid ${C.line}`, borderRadius:16, overflow:"hidden",
             boxShadow:"0 18px 60px rgba(0,0,0,0.55)" }}>
         <div style={{ padding:"22px 22px 8px", textAlign:"center" }}>
-          <div id="day-podium-title" style={{ fontSize:22, fontWeight:700, color:C.white, fontFamily:F.main, letterSpacing:1, textTransform:"uppercase" }}>
-            Day complete
+          <div id="day-podium-title" style={{ fontSize:28, lineHeight:1, fontWeight:700, fontStyle:"italic", color:C.white, fontFamily:F.main, textTransform:"uppercase" }}>
+            Kick-Off complete
           </div>
-          <div style={{ marginTop:5, fontSize:11, color:C.goldLight, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
-            Top three after the final 2v2 match
+          <div style={{ marginTop:8, fontSize:14, color:C.muted, fontFamily:F.body }}>
+            Top three after the Grand Final
           </div>
         </div>
         <StandingsPodium rows={rows.slice(0,3)} authId={authId} />
         <div style={{ display:"flex", gap:8, padding:14, borderTop:`1px solid ${C.lineSoft}` }}>
           <button onClick={onClose} style={{ flex:1, padding:"10px 12px", borderRadius:6, border:`1px solid ${C.line}`,
-                    background:"rgba(255,255,255,0.03)", color:C.muted, fontFamily:F.main, fontWeight:700,
+                    background:"rgba(255,255,255,0.03)", color:C.muted, fontFamily:F.main, fontWeight:600,
                     fontSize:11, letterSpacing:1, textTransform:"uppercase", cursor:"pointer" }}>Close</button>
           <button onClick={onViewStandings} style={{ flex:2, padding:"10px 12px", borderRadius:6, border:"none",
-                    background:GOLD_GRAD, color:"#151515", fontFamily:F.main, fontWeight:700,
+                    background:GOLD_GRAD, color:"#151515", fontFamily:F.main, fontWeight:600,
                     fontSize:11, letterSpacing:1, textTransform:"uppercase", cursor:"pointer" }}>View full standings</button>
         </div>
       </div>
@@ -2015,7 +2099,7 @@ function DayPodiumModal({ rows, authId, onClose, onViewStandings }) {
 function StandingsList({ rows, authId, groupLabelFor, predCountFor, totalMatches, tintMe, showPodium=false }) {
   const listRows = showPodium ? rows.slice(3) : rows;
   return (
-    <div style={{ background:C.surface, border:`1px solid ${C.line}`, borderRadius:8, overflow:"hidden" }}>
+    <div style={{ background:C.surface, border:`1px solid ${C.line}`, borderRadius:12, overflow:"hidden" }}>
       {showPodium && rows.length>0 && <StandingsPodium rows={rows.slice(0,3)} authId={authId} />}
       {listRows.map((p,i) => (
         <StandingsRow key={p.id} p={p} rank={showPodium?i+3:i} isMe={p.id===authId} tintMe={tintMe}
@@ -2033,9 +2117,8 @@ function StandingsList({ rows, authId, groupLabelFor, predCountFor, totalMatches
 function StatBlock({ n, label, color }) {
   return (
     <div>
-      <div style={{ ...NUM, fontSize:30, fontWeight:700, fontFamily:F.main, color, lineHeight:1 }}>{n}</div>
-      <div style={{ fontSize:9, color:C.dim, fontFamily:F.main, fontWeight:700, letterSpacing:1.3,
-                    textTransform:"uppercase", marginTop:6 }}>{label}</div>
+      <div style={{ ...NUM, fontSize:30, fontWeight:600, fontFamily:F.main, color, lineHeight:1 }}>{n}</div>
+      <div style={{ fontSize:13, color:C.dim, fontFamily:F.body, fontWeight:500, marginTop:6 }}>{label}</div>
     </div>
   );
 }
@@ -2077,59 +2160,51 @@ function MyGroupPage({ myGroup, members, rows, authId, predictions, results, all
 
   return (
     <div>
-      <div style={{ fontSize:10, color:C.dim, marginBottom:20, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
-        Private group · {members.length} member{members.length!==1?"s":""} · {gridRows.length} of {allMatches.length} matches played
-      </div>
+      <PageHead title={myGroup.name} sub={`Private group · ${members.length} member${members.length!==1?"s":""} · ${gridRows.length} of ${allMatches.length} matches played`} />
 
       {/* Top row */}
-      <div style={{ display:"flex", gap:18, flexWrap:"wrap", marginBottom:22 }}>
+      <div style={{ display:"flex", gap:16, flexWrap:"wrap", marginBottom:32 }}>
         {/* Group identity */}
-        <div style={{ flex:"1 1 300px", minWidth:280, background:C.surface, borderRadius:8, padding:"18px 20px",
-                      border:`1px solid ${C.line}`, borderTop:`2px solid ${C.gold}`, boxShadow:"0 1px 2px rgba(0,0,0,0.3)" }}>
-          <div style={{ fontSize:9, fontWeight:700, fontFamily:F.main, color:C.gold, letterSpacing:1.8, textTransform:"uppercase" }}>Your Group</div>
-          <div style={{ fontSize:26, fontWeight:700, fontFamily:F.main, color:C.white, letterSpacing:1, textTransform:"uppercase", marginTop:6 }}>{myGroup.name}</div>
-          <div style={{ fontSize:12, fontFamily:F.body, color:C.muted, marginTop:6 }}>
+        <div style={{ flex:"1 1 300px", minWidth:280, background:C.surface, borderRadius:16, padding:20,
+                      border:`1px solid ${C.line}` }}>
+          <div style={{ fontSize:13, fontWeight:500, fontFamily:F.body, color:C.dim }}>Your position</div>
+          <div style={{ ...NUM, fontSize:40, lineHeight:1, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color:C.white, marginTop:8 }}>{me ? ord(myIdx+1) : "—"}</div>
+          <div style={{ fontSize:14, fontFamily:F.body, color:C.muted, marginTop:8 }}>
             {me
               ? <>You're {ord(myIdx+1)} of {rows.length}{behind > 0 ? ` · ${behind} point${behind!==1?"s":""} behind the lead` : myIdx===0 ? " · leading" : ""}</>
               : <>{rows.length} member{rows.length!==1?"s":""}</>}
           </div>
           <div style={{ height:1, background:C.lineSoft, margin:"16px 0" }} />
-          <div style={{ fontSize:9, fontWeight:700, fontFamily:F.main, color:C.dim, letterSpacing:1.3, textTransform:"uppercase", marginBottom:8 }}>Invite Link</div>
+          <div style={{ fontSize:13, fontWeight:500, fontFamily:F.body, color:C.dim, marginBottom:8 }}>Invite link</div>
           <div style={{ display:"flex", gap:8 }}>
-            <div style={{ flex:1, minWidth:0, background:"rgba(0,0,0,0.28)", border:`1px solid ${C.line}`, borderRadius:5,
-                          padding:"8px 11px", fontSize:11.5, fontFamily:F.body, color:C.muted,
+            <div style={{ flex:1, minWidth:0, background:C.bgDeep, border:`1px solid ${C.line}`, borderRadius:8,
+                          padding:"0 12px", height:40, lineHeight:"40px", fontSize:13, fontFamily:"ui-monospace, monospace", color:C.muted,
                           overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
-              {link || "No token yet — run the invite-token migration"}
+              {link || "No invite token yet. Run the invite-token migration"}
             </div>
             <button disabled={!link}
               onMouseEnter={()=>setHoverCopy(true)} onMouseLeave={()=>setHoverCopy(false)}
               onClick={()=>{ if(!link) return; navigator.clipboard.writeText(link); setCopied(true); setTimeout(()=>setCopied(false),2000); }}
-              style={{ flexShrink:0, padding:"8px 14px", borderRadius:5, cursor: link?"pointer":"default",
-                       border:`1px solid ${C.gold}`,
-                       background: hoverCopy && link ? C.gold : "rgba(217,166,83,0.14)",
-                       color: hoverCopy && link ? "#151515" : C.goldLight,
-                       fontFamily:F.main, fontWeight:700, fontSize:11, letterSpacing:1,
-                       textTransform:"uppercase", opacity: link?1:0.4,
-                       transition:"background-color 0.12s ease, color 0.12s ease" }}>
-              {copied ? "Copied" : "Copy"}
+              style={{ ...BTN.primary, background: hoverCopy && link ? C.goldLight : C.gold, cursor: link?"pointer":"default", opacity: link?1:0.4 }}>
+              {copied ? <><Icon name="check" />Copied</> : <><Icon name="link" />Copy</>}
             </button>
           </div>
         </div>
 
         {/* Your run so far */}
-        <div style={{ flex:"1 1 300px", minWidth:280, background:C.surface, borderRadius:8, padding:"18px 20px",
-                      border:`1px solid ${C.line}`, boxShadow:"0 1px 2px rgba(0,0,0,0.3)" }}>
-          <div style={{ fontSize:9, fontWeight:700, fontFamily:F.main, color:C.dim, letterSpacing:1.8, textTransform:"uppercase" }}>Your run so far</div>
+        <div style={{ flex:"1 1 300px", minWidth:280, background:C.surface, borderRadius:16, padding:20,
+                      border:`1px solid ${C.line}` }}>
+          <div style={{ fontSize:13, fontWeight:500, fontFamily:F.body, color:C.dim }}>Your run so far</div>
           <div style={{ display:"flex", gap:26, marginTop:14, flexWrap:"wrap" }}>
-            <StatBlock n={exact}  label="Exact · +3"  color={C.green} />
-            <StatBlock n={winner} label="Winner · +1" color={C.gold} />
-            <StatBlock n={missed} label="Missed · 0"  color={C.muted} />
+            <StatBlock n={exact}  label="Exact, +3"  color={C.green} />
+            <StatBlock n={winner} label="Winner, +1" color={C.goldLight} />
+            <StatBlock n={missed} label="Missed"  color={C.muted} />
           </div>
           <div style={{ height:1, background:C.lineSoft, margin:"16px 0" }} />
-          <div style={{ fontSize:9, fontWeight:700, fontFamily:F.main, color:C.dim, letterSpacing:1.3, textTransform:"uppercase", marginBottom:8 }}>
+          <div style={{ ...NUM, fontSize:13, fontWeight:500, fontFamily:F.body, color:C.dim, marginBottom:8 }}>
             Hit rate · {predCount} of {allMatches.length} predicted
           </div>
-          <div style={{ height:7, borderRadius:4, overflow:"hidden", display:"flex", background:"rgba(255,255,255,0.05)" }}>
+          <div style={{ height:8, borderRadius:4, overflow:"hidden", display:"flex", gap:2, background:"rgba(255,255,255,0.05)" }}>
             <div style={{ width:`${pct(exact)}%`,  background:C.green }} />
             <div style={{ width:`${pct(winner)}%`, background:C.gold }} />
             <div style={{ width:`${pct(missed)}%`, background:"rgba(255,255,255,0.10)" }} />
@@ -2138,38 +2213,38 @@ function MyGroupPage({ myGroup, members, rows, authId, predictions, results, all
       </div>
 
       {/* Group standings */}
-      <div style={{ fontSize:9, fontWeight:700, fontFamily:F.main, color:C.dim, letterSpacing:1.8, textTransform:"uppercase", marginBottom:10 }}>Group Standings</div>
-      <div style={{ marginBottom:26 }}>
+      <h3 style={{ ...SECTION_TITLE, marginBottom:12 }}>Group standings</h3>
+      <div style={{ marginBottom:32 }}>
         <StandingsList rows={rows} authId={authId} tintMe
           predCountFor={(p)=>allMatches.filter(m=>predictions[p.id]?.[m.id]).length} totalMatches={allMatches.length} />
       </div>
 
       {/* Per-match breakdown */}
-      <div style={{ fontSize:9, fontWeight:700, fontFamily:F.main, color:C.dim, letterSpacing:1.8, textTransform:"uppercase", marginBottom:8 }}>Per-match breakdown · Latest result first</div>
-      <div style={{ fontSize:11.5, fontFamily:F.body, color:C.dim, marginBottom:12 }}>
+      <h3 style={SECTION_TITLE}>Per-match breakdown</h3>
+      <div style={{ ...NUM, fontSize:13, fontFamily:F.body, color:C.dim, marginBottom:12 }}>Latest result first ·{" "}
         <span style={{ color:C.green, fontWeight:600 }}>+3</span> exact ·{" "}
-        <span style={{ color:C.gold, fontWeight:600 }}>+1</span> winner ·{" "}
+        <span style={{ color:C.goldLight, fontWeight:600 }}>+1</span> winner ·{" "}
         <span style={{ color:C.muted, fontWeight:600 }}>0</span> missed ·{" "}
         <span style={{ color:C.dimmer, fontWeight:600 }}>—</span> no pick
       </div>
 
       {gridRows.length === 0 ? (
-        <div style={{ background:C.surface, border:`1px solid ${C.line}`, borderRadius:8, padding:30,
-                      textAlign:"center", color:C.dim, fontFamily:F.main, fontSize:12, letterSpacing:1 }}>
+        <div style={{ background:C.surface, border:`1px solid ${C.line}`, borderRadius:12, padding:32,
+                      textAlign:"center", color:C.dim, fontFamily:F.body, fontSize:14 }}>
           No matches played yet
         </div>
       ) : (
-        <div style={{ overflowX:"auto", border:`1px solid ${C.line}`, borderRadius:8, background:C.surface }}>
+        <div style={{ overflowX:"auto", border:`1px solid ${C.line}`, borderRadius:12, background:C.surface }}>
           <div style={{ minWidth:660, display:"grid",
                         gridTemplateColumns:`1fr repeat(${members.length}, 74px)`, alignItems:"center" }}>
             {/* header */}
             <div style={{ background:"rgba(0,0,0,0.28)", borderBottom:`1px solid ${C.line}`, padding:"10px 14px" }}>
-              <span style={{ fontSize:9.5, fontWeight:700, fontFamily:F.main, color:C.muted, letterSpacing:0.8, textTransform:"uppercase" }}>Match</span>
+              <span style={{ fontSize:13, fontWeight:500, fontFamily:F.body, color:C.dim }}>Match</span>
             </div>
             {members.map(mem => (
               <div key={mem.id} style={{ background:"rgba(0,0,0,0.28)", borderBottom:`1px solid ${C.line}`, padding:"10px 0", textAlign:"center" }}>
-                <span style={{ fontSize:9.5, fontWeight:700, fontFamily:F.main, letterSpacing:0.8, textTransform:"uppercase",
-                               color: mem.id===authId ? C.blue : C.muted }}>
+                <span style={{ fontSize:13, fontWeight:500, fontFamily:F.body,
+                               color: mem.id===authId ? C.blue : C.dim }}>
                   {mem.id===authId ? "You" : mem.nickname}
                 </span>
               </div>
@@ -2184,24 +2259,20 @@ function MyGroupPage({ myGroup, members, rows, authId, predictions, results, all
                 <Fragment key={m.id}>
                   <div style={{ padding:"11px 14px", minWidth:0,
                                 borderBottom: last ? "none" : `1px solid ${C.lineSoft}`,
-                                background: live ? "rgba(242,116,14,0.04)" : "transparent" }}>
+                                background: live ? "rgba(239,91,63,0.04)" : "transparent" }}>
                     <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
-                      <span style={{ fontSize:13, fontWeight:700, fontFamily:F.main, color:C.white,
+                      <span style={{ fontSize:13, fontWeight:600, fontFamily:F.main, color:C.white,
                                      whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
                         {m.team1} <span style={{ color:C.dim }}>{rs ? `${rs.score1}–${rs.score2}` : "vs"}</span> {m.team2}
                       </span>
                       {live && (
-                        <span style={{ display:"flex", alignItems:"center", gap:4, flexShrink:0, padding:"2px 6px",
-                                       borderRadius:3, background:"rgba(242,116,14,0.12)", border:`1px solid rgba(242,116,14,0.4)`,
-                                       fontSize:9, fontWeight:700, fontFamily:F.main, color:C.orange, letterSpacing:0.5 }}>
-                          <span style={{ width:4, height:4, borderRadius:"50%", background:C.orange,
-                                         animation:"ewcPulse 1.4s ease-in-out infinite" }} />
+                        <span style={{ ...chip(C.orange, "rgba(239,91,63,0.12)", "rgba(239,91,63,0.4)"), height:20, fontFamily:F.main, fontWeight:600, letterSpacing:0.6 }}>
+                          <span style={{ width:5, height:5, borderRadius:"50%", background:C.orange, animation:"ewcPulse 1.4s ease-in-out infinite" }} />
                           LIVE
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize:9, fontFamily:F.main, fontWeight:700, color:C.dim, letterSpacing:1,
-                                  textTransform:"uppercase", marginTop:4 }}>
+                    <div style={{ fontSize:12, fontFamily:F.body, color:C.dim, marginTop:4 }}>
                       {m.label}{m.group?` · Group ${m.group}`:""} · {new Date(m.startTime).toLocaleDateString("en-US",{ timeZone:"Asia/Riyadh", month:"short", day:"numeric" })}
                     </div>
                   </div>
@@ -2212,23 +2283,23 @@ function MyGroupPage({ myGroup, members, rows, authId, predictions, results, all
                       return (
                         <div key={mem.id} style={{ padding:"11px 0", textAlign:"center",
                                                    borderBottom: last ? "none" : `1px solid ${C.lineSoft}`,
-                                                   background:"rgba(242,116,14,0.04)" }}>
-                          <span style={{ fontSize:11, fontFamily:F.main, fontWeight:700,
-                                         color: mine ? C.goldLight : C.dim }}>
+                                                   background:"rgba(239,91,63,0.04)" }}>
+                          <span style={{ fontSize:11, fontFamily:F.main, fontWeight:600,
+                                         color: mine ? C.blue : C.dim }}>
                             {pr ? teamStyle(pr.winner).abbr : "—"}
                           </span>
                         </div>
                       );
                     }
                     const sc = pr && rs ? calcScore(pr, rs) : null;
-                    const tint = mine ? (sc===3 ? "rgba(62,207,142,0.07)" : "rgba(61,107,255,0.05)") : "transparent";
+                    const tint = mine ? (sc===3 ? "rgba(76,195,138,0.07)" : "rgba(59,164,232,0.05)") : "transparent";
                     return (
                       <div key={mem.id} style={{ padding:"11px 0", textAlign:"center", background:tint,
                                                  borderBottom: last ? "none" : `1px solid ${C.lineSoft}` }}>
                         {sc === null
-                          ? <span style={{ fontSize:15, fontFamily:F.main, fontWeight:700, color:C.dimmer }}>—</span>
-                          : <span style={{ ...NUM, fontSize:15, fontFamily:F.main, fontWeight:700,
-                                           color: sc===3?C.green : sc===1?C.gold : C.muted }}>{sc===0?"0":`+${sc}`}</span>}
+                          ? <span style={{ fontSize:15, fontFamily:F.main, fontWeight:600, color:C.dimmer }}>—</span>
+                          : <span style={{ ...NUM, fontSize:15, fontFamily:F.main, fontWeight:600,
+                                           color: sc===3?C.green : sc===1?C.goldLight : C.dim }}>{sc===0?"0":`+${sc}`}</span>}
                       </div>
                     );
                   })}
@@ -2247,18 +2318,19 @@ function PlayerChip({ p, selected, points, onClick }) {
   const [hover, setHover] = useState(false);
   return (
     <button onClick={onClick} onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
-      style={{ display:"flex", alignItems:"center", gap:9, padding:"8px 15px 8px 9px", borderRadius:6,
-               cursor:"pointer", transition:"background-color 0.12s ease, border-color 0.12s ease",
+      aria-pressed={selected}
+      style={{ display:"flex", alignItems:"center", gap:8, height:40, padding:"0 14px 0 8px", borderRadius:10,
+               cursor:"pointer", transition:`background-color 0.15s ${EASE}, border-color 0.15s ${EASE}`,
                border:`1px solid ${selected ? C.gold : hover ? C.lineStrong : C.line}`,
-               background: selected ? "rgba(217,166,83,0.14)" : hover ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.03)" }}>
-      <span style={{ width:24, height:24, borderRadius:4, display:"flex", alignItems:"center", justifyContent:"center",
-                     background: selected ? "rgba(217,166,83,0.22)" : "rgba(255,255,255,0.06)",
-                     fontFamily:F.main, fontWeight:700, fontSize:11,
+               background: selected ? "rgba(224,118,43,0.12)" : hover ? C.surfaceHi : C.surface }}>
+      <span style={{ width:24, height:24, borderRadius:6, display:"flex", alignItems:"center", justifyContent:"center",
+                     background: selected ? "rgba(224,118,43,0.22)" : "rgba(255,255,255,0.06)",
+                     fontFamily:F.main, fontWeight:600, fontSize:14,
                      color: selected ? C.goldLight : C.muted }}>
         {p.nickname[0].toUpperCase()}
       </span>
-      <span style={{ fontFamily:F.main, fontWeight:700, fontSize:13, color: selected ? C.goldLight : C.white }}>{p.nickname}</span>
-      <span style={{ ...NUM, fontFamily:F.main, fontWeight:700, fontSize:11, color: selected ? C.gold : C.dim }}>{points}</span>
+      <span style={{ fontFamily:F.body, fontWeight:500, fontSize:14, color:C.white }}>{p.nickname}</span>
+      <span style={{ ...NUM, fontFamily:F.body, fontWeight:500, fontSize:13, color:C.dim }}>{points} pts</span>
     </button>
   );
 }
@@ -2269,15 +2341,14 @@ function PickCard({ match, result, pred, now }) {
   const predLine = pred
     ? (pred.score1 != null ? `Predicted ${pred.score1}–${pred.score2}` : `Predicted ${pred.winner}`)
     : "No prediction";
-  const border = score===3 ? "1px solid rgba(62,207,142,0.4)"
-               : score===1 ? "1px solid rgba(217,166,83,0.4)"
+  const border = score===3 ? "1px solid rgba(76,195,138,0.4)"
+               : score===1 ? "1px solid rgba(224,118,43,0.4)"
                : `1px solid ${C.line}`;
   return (
-    <div style={{ width:300, background:C.surface, border, borderRadius:5, overflow:"hidden",
-                  boxShadow:"0 1px 2px rgba(0,0,0,0.3)" }}>
+    <div style={{ width:300, background:C.surface, border, borderRadius:10, overflow:"hidden" }}>
       <div style={{ padding:"6px 12px", background:"rgba(0,0,0,0.22)", borderBottom:`1px solid ${C.lineSoft}`,
                     display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, minHeight:26 }}>
-        <span style={{ fontSize:9, color:C.dim, fontFamily:F.main, fontWeight:700, letterSpacing:1,
+        <span style={{ fontSize:13, color:C.muted, fontFamily:F.main, fontWeight:600, letterSpacing:0.3,
                        textTransform:"uppercase", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
           {match.group?`Group ${match.group} · `:""}{match.label} · {predLine}
         </span>
@@ -2300,12 +2371,12 @@ function HiddenPickCard({ match, now }) {
   const left = ms <= 0 ? "locking now" : h > 0 ? `locks in ${h}h ${String(mi).padStart(2,"0")}m` : `locks in ${mi}m`;
   return (
     <div style={{ width:300, minHeight:118, background:C.bgDeep, border:`1px dashed ${C.lineSoft}`,
-                  borderRadius:5, display:"flex", flexDirection:"column", alignItems:"center",
+                  borderRadius:10, display:"flex", flexDirection:"column", alignItems:"center",
                   justifyContent:"center", gap:6, padding:"14px 16px", textAlign:"center" }}>
-      <div style={{ fontSize:10, fontWeight:700, fontFamily:F.main, color:C.dim, letterSpacing:1.3, textTransform:"uppercase" }}>
-        Hidden until lock
+      <div style={{ fontSize:14, fontWeight:500, fontFamily:F.body, color:C.muted, display:"flex", alignItems:"center", gap:6 }}>
+        <Icon name="lock" size={14} />Hidden until lock
       </div>
-      <div style={{ fontSize:11.5, fontFamily:F.body, color:C.dimmer }}>
+      <div style={{ fontSize:13, fontFamily:F.body, color:C.dim }}>
         {match.group?`Group ${match.group} · `:""}{match.label} · {left}
       </div>
     </div>
@@ -2324,32 +2395,29 @@ function OthersPicksPage({ players, authId, predictions, results, allMatches, no
 
   return (
     <div>
-      <div style={{ fontSize:10, color:C.dim, marginBottom:16, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
-        Browse a player's predictions · <span style={{ color:C.gold }}>Locked matches only</span>
-      </div>
+      <PageHead title="Others' picks" sub="Browse a player's predictions" hint="Picks show once a match locks" />
 
       <input value={search} onChange={e=>{ setSearch(e.target.value); setSelectedId(null); }}
-        placeholder="Search player…"
+        placeholder="Search players"
         style={{ ...inputStyle({ width:"100%", padding:"9px 14px", fontSize:13, marginBottom:14,
-                                 boxSizing:"border-box", borderRadius:6, background:"rgba(255,255,255,0.03)",
-                                 border:`1px solid ${C.line}` }) }} />
+                                 boxSizing:"border-box", borderRadius:10, height:44 }) }} />
 
       <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:22 }}>
         {candidates.map(p => (
           <PlayerChip key={p.id} p={p} selected={selectedId===p.id} points={totalFor(p.id)}
             onClick={()=>setSelectedId(selectedId===p.id?null:p.id)} />
         ))}
-        {candidates.length===0 && <div style={{ color:C.dim, fontSize:13, fontFamily:F.main }}>No other players yet</div>}
+        {candidates.length===0 && <div style={{ color:C.dim, fontSize:14, fontFamily:F.body }}>No other players yet</div>}
       </div>
 
       {viewing ? (
         <>
           <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:16 }}>
-            <span style={{ fontSize:12, fontWeight:700, fontFamily:F.main, color:C.gold, letterSpacing:1.5, textTransform:"uppercase", flexShrink:0 }}>
+            <span style={{ fontSize:20, fontWeight:600, fontFamily:F.main, color:C.white, letterSpacing:0.3, textTransform:"uppercase", flexShrink:0 }}>
               {viewing.nickname} · {shown.length} pick{shown.length!==1?"s":""} visible
             </span>
             <div style={{ height:1, flex:1, background:C.lineSoft }} />
-            <span style={{ fontSize:9, fontFamily:F.main, fontWeight:700, color:C.dim, letterSpacing:1.2, textTransform:"uppercase", flexShrink:0 }}>
+            <span style={{ fontSize:13, fontFamily:F.body, color:C.dim, flexShrink:0 }}>
               {hidden.length} hidden until lock
             </span>
           </div>
@@ -2363,15 +2431,14 @@ function OthersPicksPage({ players, authId, predictions, results, allMatches, no
           </div>
 
           {shown.length===0 && hidden.length===0 && (
-            <div style={{ padding:30, textAlign:"center", color:C.dim, fontFamily:F.main, fontSize:12, letterSpacing:1 }}>
+            <div style={{ padding:32, textAlign:"center", color:C.dim, fontFamily:F.body, fontSize:14 }}>
               Nothing to show yet
             </div>
           )}
         </>
       ) : (
-        <div style={{ padding:40, textAlign:"center", color:C.dimmer, fontFamily:F.main, fontSize:12,
-                      letterSpacing:1.5, textTransform:"uppercase" }}>
-          Select a player above
+        <div style={{ padding:40, textAlign:"center", color:C.dim, fontFamily:F.body, fontSize:14 }}>
+          Pick a player above to see their calls
         </div>
       )}
     </div>
@@ -2384,29 +2451,30 @@ function OthersPicksPage({ players, authId, predictions, results, allMatches, no
 // matches; it's native scroll-snap rather than a gesture library, so touch,
 // trackpad and the arrow buttons all drive the same thing.
 
-function SlideTeam({ name, winner, hasResult, score, big }) {
+const PLATE = "linear-gradient(180deg, #E8813A 0%, #D46A22 100%)";  // one hue, tone shift only
+const PLATE_INK = "#1A0F07";
+const PICK_INK = "#06151F";   // dark text on the electric-blue "your pick" fill
+
+function SlideTeam({ name, winner, hasResult, score }) {
   const [imgErr, setImgErr] = useState(false);
   const t = teamStyle(name);
   const tbd = isTBDTeam(name);
   const lost = hasResult && !winner;
-  const sz = big ? 56 : 44;
   return (
-    <div style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", alignItems:"center", gap:9 }}>
-      <div style={{ width:sz, height:sz, borderRadius:9, background:t.bg, border:`1px solid ${t.color}55`,
-                    display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden",
-                    opacity: lost ? 0.55 : 1 }}>
+    <div style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", alignItems:"center", gap:10, opacity: lost ? 0.6 : 1 }}>
+      <div style={{ width:64, height:64, borderRadius:12, background: tbd ? "rgba(26,15,7,0.12)" : t.bg,
+                    border: tbd ? "1.5px dashed rgba(26,15,7,0.35)" : "none",
+                    display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>
         {t.logo && !imgErr && !tbd
-          ? <img src={t.logo} style={{ width:"86%", height:"86%", objectFit:"contain" }} onError={()=>setImgErr(true)} alt="" />
-          : <span style={{ fontSize:13, fontWeight:700, color:t.color, fontFamily:F.main }}>{tbd ? "?" : t.abbr}</span>}
+          ? <img src={t.logo} style={{ width:"82%", height:"82%", objectFit:"contain" }} onError={()=>setImgErr(true)} alt="" />
+          : <span style={{ fontSize:16, fontWeight:600, color: tbd ? PLATE_INK : t.color, fontFamily:F.main }}>{tbd ? "?" : t.abbr}</span>}
       </div>
-      <div style={{ fontSize:13, fontWeight:700, fontFamily:F.main, letterSpacing:0.2, textAlign:"center",
-                    color: tbd ? C.dimmer : winner ? C.goldLight : lost ? C.muted : C.white,
-                    lineHeight:1.25, wordBreak:"break-word" }}>
+      <div style={{ fontSize:20, fontWeight:700, fontStyle:"italic", fontFamily:F.main, textTransform:"uppercase", textAlign:"center",
+                    color:PLATE_INK, opacity: tbd ? 0.55 : 1, lineHeight:1.05, wordBreak:"break-word" }}>
         {tbd ? "TBD" : name}
       </div>
       {hasResult && (
-        <div style={{ ...NUM, fontSize:30, fontWeight:700, fontFamily:F.main, lineHeight:1,
-                      color: winner ? C.goldLight : C.dim }}>{score}</div>
+        <div style={{ ...NUM, fontSize:40, fontWeight:700, fontStyle:"italic", fontFamily:F.main, lineHeight:1, color:PLATE_INK }}>{score}</div>
       )}
     </div>
   );
@@ -2437,76 +2505,83 @@ function MatchSlide({ match, result, pred, playerId, onPredict, now }) {
     save(team, a, b);
   };
   const liveWinner = impliedWinner(match, s1, s2) || pred?.winner || null;
-
-  const wash = teamWash(match.team1, match.team2, 0.13);
+  const scoreInput = (side, val, team) => (
+    <input type="number" inputMode="numeric" min={0} max={cap} value={val} onChange={e=>onScore(side, e.target.value)} placeholder="–"
+      aria-label={`${team} score`}
+      style={{ ...inputStyle({ ...NUM, width:64, height:56, textAlign:"center", fontSize:28, fontWeight:600, fontFamily:F.main,
+        borderRadius:10, background:C.bgDeep,
+        border:`1.5px solid ${liveWinner===team?C.blue:C.line}` }) }} />
+  );
 
   return (
-    <div style={{ background: wash ? `${wash}, ${C.surface}` : C.surface,
-                  border:`1px solid ${live ? "rgba(242,116,14,0.4)" : C.line}`,
-                  borderRadius:10, padding:"18px 20px 20px", display:"flex", flexDirection:"column", gap:14 }}>
-      {/* header */}
-      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:10, flexWrap:"wrap" }}>
-        <span style={{ fontSize:10, fontWeight:700, fontFamily:F.main, color:C.dim, letterSpacing:1.4, textTransform:"uppercase" }}>
-          {match.group ? `Group ${match.group} · ` : ""}{match.label} · Bo{match.bo || 5}
-        </span>
-        {score !== null ? <ScoreChip score={score} />
-          : !result && match.timeTbd ? <span style={{ fontSize:9.5, fontWeight:700, fontFamily:F.main, letterSpacing:1, textTransform:"uppercase", color:C.blue }}>Time TBD</span>
-          : !result ? <CountdownPill lockTime={getLockTime(match).toISOString()} now={now} startTime={match.startTime} />
-          : null}
-      </div>
-
-      <div style={{ fontSize:10, color:C.dimmer, fontFamily:F.main, letterSpacing:1 }}>
-        {fmtMatchTime(match)}
-        {!match.timeTbd && !locked && ` · locks ${fmtTime(getLockTime(match).toISOString())}`}
-      </div>
-
-      {/* teams */}
-      <div style={{ display:"flex", alignItems:"flex-start", gap:12 }}>
-        <SlideTeam name={match.team1} winner={result?.winner===match.team1} hasResult={!!result} score={result?.score1} big />
-        <div style={{ paddingTop:18, fontSize:12, fontFamily:F.main, color:C.dimmer, letterSpacing:1 }}>VS</div>
-        <SlideTeam name={match.team2} winner={result?.winner===match.team2} hasResult={!!result} score={result?.score2} big />
-      </div>
-
-      {/* prediction */}
-      {open ? (
-        <>
-          <div style={{ display:"flex", alignItems:"center", gap:10, justifyContent:"center" }}>
-            <input type="number" min={0} max={cap} value={s1} onChange={e=>onScore(1, e.target.value)} placeholder="–"
-              style={{ ...inputStyle({ ...NUM, width:56, textAlign:"center", fontSize:24, fontWeight:700, padding:"8px 0",
-                borderRadius:6, background:"rgba(0,0,0,0.25)",
-                border:`1px solid ${liveWinner===match.team1?C.gold:C.line}` }) }} />
-            <span style={{ color:C.dimmer, fontSize:16 }}>:</span>
-            <input type="number" min={0} max={cap} value={s2} onChange={e=>onScore(2, e.target.value)} placeholder="–"
-              style={{ ...inputStyle({ ...NUM, width:56, textAlign:"center", fontSize:24, fontWeight:700, padding:"8px 0",
-                borderRadius:6, background:"rgba(0,0,0,0.25)",
-                border:`1px solid ${liveWinner===match.team2?C.gold:C.line}` }) }} />
-          </div>
-          <div style={{ textAlign:"center", fontSize:10, fontFamily:F.main, letterSpacing:1,
-                        color: impliedWinner(match, s1, s2) ? C.gold : C.dimmer }}>
-            {impliedWinner(match, s1, s2) ? `${impliedWinner(match, s1, s2)} wins — saved` : `First to ${cap} wins the series`}
-          </div>
-          <div style={{ display:"flex", gap:8 }}>
-            {[match.team1, match.team2].map(team => (
-              <button key={team} onClick={()=>pick(team)} style={{
-                flex:1, padding:"10px 0", borderRadius:6, cursor:"pointer", fontFamily:F.main, fontWeight:700,
-                fontSize:12, letterSpacing:0.5, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap",
-                border:`1px solid ${liveWinner===team?C.gold:C.line}`,
-                background: liveWinner===team ? C.gold : "rgba(255,255,255,0.03)",
-                color: liveWinner===team ? "#151515" : C.muted,
-                transition:"background-color 0.12s ease, border-color 0.12s ease",
-              }}>{team}</button>
-            ))}
-          </div>
-        </>
-      ) : (
-        <div style={{ textAlign:"center", fontSize:11, fontFamily:F.main, letterSpacing:1, color:C.dim, padding:"4px 0" }}>
-          {!playerId ? "Log in as a player to predict"
-            : hasTBD(match) ? "Teams decided by earlier matches"
-            : result ? (pred ? `Your pick: ${pred.winner}${pred.score1!=null?` (${pred.score1}–${pred.score2})`:""}` : "No prediction")
-            : pred ? `Locked in: ${pred.winner}${pred.score1!=null?` (${pred.score1}–${pred.score2})`:""}`
-            : "Locked — no prediction made"}
+    <div style={{ borderRadius:16, overflow:"hidden", background:C.surface,
+                  border:`1px solid ${live ? C.orange : C.line}` }}>
+      {/* the plate — the event's copper, the one loud surface in the app */}
+      <div style={{ background:PLATE, padding:"16px 20px 24px", color:PLATE_INK }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:12, marginBottom:20 }}>
+          <span style={{ fontSize:14, fontWeight:600, fontFamily:F.main, letterSpacing:0.4, textTransform:"uppercase" }}>
+            {match.label}
+          </span>
+          <span style={{ fontSize:14, fontWeight:600, fontFamily:F.main, letterSpacing:0.4, textTransform:"uppercase", opacity:0.7 }}>
+            Best of {match.bo || 5}
+          </span>
         </div>
-      )}
+        <div style={{ display:"flex", alignItems:"flex-start", gap:12 }}>
+          <SlideTeam name={match.team1} winner={result?.winner===match.team1} hasResult={!!result} score={result?.score1} />
+          <div style={{ paddingTop:20, fontSize:22, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color:PLATE_INK, opacity:0.45 }}>VS</div>
+          <SlideTeam name={match.team2} winner={result?.winner===match.team2} hasResult={!!result} score={result?.score2} />
+        </div>
+      </div>
+      <TornEdge color="#D46A22" height={10} />
+
+      <div style={{ padding:"12px 20px 20px", display:"flex", flexDirection:"column", gap:16 }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:12, flexWrap:"wrap" }}>
+          <span style={{ ...NUM, fontSize:14, color:C.muted, fontFamily:F.body }}>
+            {fmtMatchTime(match)}
+            {!match.timeTbd && !locked && <span style={{ color:C.dim }}> · locks {fmtTime(getLockTime(match).toISOString())}</span>}
+          </span>
+          {score !== null ? <ScoreChip score={score} />
+            : !result && match.timeTbd ? <TimeTbdTag text="Open" />
+            : !result ? <CountdownPill lockTime={getLockTime(match).toISOString()} now={now} startTime={match.startTime} />
+            : null}
+        </div>
+
+        {open ? (
+          <>
+            <div style={{ display:"flex", alignItems:"center", gap:12, justifyContent:"center" }}>
+              {scoreInput(1, s1, match.team1)}
+              <span style={{ color:C.dim, fontSize:20, fontFamily:F.main }}>:</span>
+              {scoreInput(2, s2, match.team2)}
+            </div>
+            <div style={{ textAlign:"center", fontSize:14, fontFamily:F.body,
+                          color: impliedWinner(match, s1, s2) ? C.blue : C.dim, display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+              {impliedWinner(match, s1, s2)
+                ? <><Icon name="check" size={14} />{impliedWinner(match, s1, s2)} wins · saved</>
+                : `First to ${cap} wins the series`}
+            </div>
+            <div style={{ display:"flex", gap:8 }}>
+              {[match.team1, match.team2].map(team => (
+                <button key={team} onClick={()=>pick(team)} aria-pressed={liveWinner===team} style={{
+                  flex:1, minHeight:44, padding:"10px 12px", borderRadius:10, cursor:"pointer", fontFamily:F.main, fontWeight:600,
+                  fontSize:16, letterSpacing:0.3, textTransform:"uppercase", minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap",
+                  border:`1px solid ${liveWinner===team?C.blue:C.line}`,
+                  background: liveWinner===team ? C.blue : C.surfaceHi,
+                  color: liveWinner===team ? PICK_INK : C.white,
+                  transition:`background-color 0.15s ${EASE}, border-color 0.15s ${EASE}, color 0.15s ${EASE}`,
+                }}>{team}</button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div style={{ textAlign:"center", fontSize:14, fontFamily:F.body, color:C.muted, padding:"4px 0" }}>
+            {!playerId ? "Log in as a player to predict"
+              : hasTBD(match) ? "Teams are decided by earlier matches"
+              : result ? (pred ? <>Your pick: <span style={{ color:C.blue }}>{pred.winner}{pred.score1!=null?` ${pred.score1}–${pred.score2}`:""}</span></> : "No prediction")
+              : pred ? <>Locked in: <span style={{ color:C.blue }}>{pred.winner}{pred.score1!=null?` ${pred.score1}–${pred.score2}`:""}</span></>
+              : "Locked · no prediction made"}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -2572,34 +2647,34 @@ function UpNextPage({ matches, predictions, results, playerId, onPredict, now, o
   };
 
   if (list.length === 0) {
-    return <div style={{ padding:40, textAlign:"center", color:C.dim, fontFamily:F.main, fontSize:12, letterSpacing:1 }}>No matches scheduled</div>;
+    return <div style={{ padding:40, textAlign:"center", color:C.dim, fontFamily:F.body, fontSize:14 }}>Every match has been played</div>;
   }
 
   const cur = list[idx];
   const arrow = (dir, disabled) => (
-    <button onClick={()=>go(dir)} disabled={disabled} style={{
-      width:34, height:34, borderRadius:"50%", flexShrink:0, cursor: disabled ? "default" : "pointer",
-      border:`1px solid ${disabled ? C.lineSoft : C.line}`, background:"rgba(255,255,255,0.03)",
-      color: disabled ? C.dimmer : C.muted, fontFamily:F.main, fontSize:15, lineHeight:1,
-    }}>{dir < 0 ? "‹" : "›"}</button>
+    <button onClick={()=>go(dir)} disabled={disabled} aria-label={dir < 0 ? "Previous match" : "Next match"} style={{
+      width:40, height:40, borderRadius:10, flexShrink:0, cursor: disabled ? "default" : "pointer",
+      display:"flex", alignItems:"center", justifyContent:"center",
+      border:`1px solid ${disabled ? C.lineSoft : C.line}`, background:C.surface,
+      color: disabled ? C.dimmer : C.white,
+    }}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={dir < 0 ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} /></svg></button>
   );
 
   return (
     <div>
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, marginBottom:14, flexWrap:"wrap" }}>
         <div>
-          <div style={{ fontSize:13, fontWeight:700, fontFamily:F.main, color:C.white, letterSpacing:1.5, textTransform:"uppercase" }}>Up Next</div>
-          <div style={{ fontSize:10, color:C.dim, fontFamily:F.main, letterSpacing:1.2, marginTop:3, textTransform:"uppercase" }}>
-            {idx + 1} of {list.length} still to play · swipe or use the arrows
+          <h2 style={PAGE_TITLE}>Up next</h2>
+          <div style={{ ...NUM, fontSize:14, color:C.dim, fontFamily:F.body, marginTop:4 }}>
+            {idx + 1} of {list.length} still to play today
           </div>
         </div>
         <div style={{ display:"flex", gap:8, alignItems:"center" }}>
           {arrow(-1, idx === 0)}
           {arrow(1, idx === list.length - 1)}
           <button onClick={()=>onOpenSchedule(cur)} style={{
-            padding:"8px 14px", borderRadius:6, cursor:"pointer", border:`1px solid ${C.line}`,
-            background:"rgba(255,255,255,0.03)", color:C.muted, fontFamily:F.main, fontWeight:700,
-            fontSize:11, letterSpacing:1.2, textTransform:"uppercase" }}>Full schedule</button>
+            height:40, padding:"0 14px", borderRadius:10, cursor:"pointer", border:`1px solid ${C.line}`,
+            background:C.surface, color:C.white, fontFamily:F.body, fontWeight:500, fontSize:14 }}>Open in bracket</button>
         </div>
       </div>
 
@@ -2608,7 +2683,7 @@ function UpNextPage({ matches, predictions, results, playerId, onPredict, now, o
         paddingBottom:10, scrollbarWidth:"none",
       }}>
         {list.map(m => (
-          <div key={m.id} style={{ flex:"0 0 100%", maxWidth:520, scrollSnapAlign:"center", minWidth:0 }}>
+          <div key={m.id} style={{ flex:"0 0 100%", maxWidth:480, scrollSnapAlign:"start", minWidth:0 }}>
             <MatchSlide match={m} result={results[m.id]} pred={predictions[playerId]?.[m.id]}
               playerId={playerId} onPredict={onPredict} now={now} />
           </div>
@@ -2616,21 +2691,90 @@ function UpNextPage({ matches, predictions, results, playerId, onPredict, now, o
       </div>
 
       {/* position dots — capped so a 28-match run doesn't become a smear */}
-      <div style={{ display:"flex", gap:5, justifyContent:"center", marginTop:4, flexWrap:"wrap" }}>
+      <div style={{ display:"flex", gap:4, marginTop:8, flexWrap:"wrap", maxWidth:480, justifyContent:"center" }}>
         {list.map((m, i) => (
           Math.abs(i - idx) > 6 ? null : (
             <span key={m.id} style={{
               width: i === idx ? 16 : 5, height:5, borderRadius:3,
               background: i === idx ? C.gold : results[m.id] ? C.lineStrong : C.lineSoft,
-              transition:"width 0.15s ease",
+              transition:`background-color 0.18s ${EASE}`,
             }} />
           )
         ))}
       </div>
 
-      <div style={{ textAlign:"center", marginTop:12, fontSize:10, color:C.dimmer, fontFamily:F.main, letterSpacing:1 }}>
+      <div style={{ marginTop:12, fontSize:13, color:C.dim, fontFamily:F.body }}>
         {matchStageLabel(cur)} · {new Date(cur.startTime).toLocaleDateString("en-US", { timeZone:"Asia/Riyadh", weekday:"long", month:"short", day:"numeric" })}
       </div>
+    </div>
+  );
+}
+
+// ─── TEAMS PAGE — every participant and its roster ───────────────────────────
+// A team is out once it loses a Lower Bracket match or the Grand Final.
+function TeamsPage({ matches, results }) {
+  const out = new Set();
+  for (const m of matches) {
+    const r = results[m.id];
+    if (!r?.winner || !(m.round?.startsWith("LB") || m.round === "GF")) continue;
+    const loser = r.winner === m.team1 ? m.team2 : r.winner === m.team2 ? m.team1 : null;
+    if (loser) out.add(loser);
+  }
+  const names = Object.keys(TEAMS);
+  const groups = [
+    { title:"Top 8 seeds", sub:"Bye to UB Round 2", teams:names.filter(n=>TOP_SEEDS.includes(n)) },
+    { title:"Seeds 9–24",  sub:"Start in UB Round 1", teams:names.filter(n=>!TOP_SEEDS.includes(n)) },
+  ];
+  const tag = (text, color) => (
+    <span style={{ fontSize:12, fontWeight:500, fontFamily:F.body, color, marginLeft:8 }}>{text}</span>
+  );
+  return (
+    <div>
+      <PageHead title="Teams" sub={`${names.length} teams · ${names.length - out.size} still in`} />
+      {groups.map(g=>(
+        <section key={g.title} style={{ marginBottom:32 }}>
+          <div style={{ display:"flex", alignItems:"baseline", gap:10, marginBottom:12 }}>
+            <h3 style={{ ...SECTION_TITLE, margin:0 }}>{g.title}</h3>
+            <span style={{ fontSize:14, color:C.dim, fontFamily:F.body }}>{g.sub}</span>
+          </div>
+          <div style={{ display:"grid", gap:12, gridTemplateColumns:"repeat(auto-fill, minmax(250px, 1fr))" }}>
+            {g.teams.map(name=>{
+              const r = ROSTERS[name] || { players:[] };
+              const t = teamStyle(name);
+              const isOut = out.has(name);
+              const openQ = r.qual?.includes("Qualifier");
+              return (
+                <div key={name} style={{ position:"relative", background:C.surface, borderRadius:12, padding:16, overflow:"hidden",
+                                         border:`1px solid ${C.line}`, opacity:isOut?0.5:1 }}>
+                  {/* team colour as a thin edge on the left, not a glow */}
+                  <span aria-hidden="true" style={{ position:"absolute", left:0, top:16, bottom:16, width:3, borderRadius:"0 3px 3px 0", background:t.color }} />
+                  <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+                    <TeamBadge name={name} hideName />
+                    <div style={{ minWidth:0, flex:1 }}>
+                      <div style={{ fontSize:18, lineHeight:1.1, fontWeight:600, fontFamily:F.main, color:C.white, textTransform:"uppercase", letterSpacing:0.3,
+                                    whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{name}</div>
+                      <div style={{ fontSize:13, fontFamily:F.body, marginTop:2, color:openQ?C.goldLight:C.dim }}>{r.qual}</div>
+                    </div>
+                    {isOut&&<span style={chip(C.red, "rgba(229,72,77,0.1)", "rgba(229,72,77,0.35)")}>Out</span>}
+                  </div>
+                  <div style={{ marginTop:12, paddingTop:12, borderTop:`1px solid ${C.lineSoft}`, display:"grid", gap:6 }}>
+                    {r.players.map(p=>(
+                      <div key={p} style={{ fontSize:14, color:C.white, fontFamily:F.body }}>{p}</div>
+                    ))}
+                    {(r.subs||[]).map(p=>(
+                      <div key={"s"+p} style={{ fontSize:14, color:C.muted, fontFamily:F.body }}>{p}{tag("Sub", C.dim)}</div>
+                    ))}
+                    {r.coach&&(
+                      <div style={{ fontSize:14, color:C.muted, fontFamily:F.body }}>{r.coach}{tag("Coach", C.dim)}</div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      <div style={{ fontSize:13, color:C.dim, fontFamily:F.body, marginTop:8 }}>Rosters from Liquipedia</div>
     </div>
   );
 }
@@ -2983,6 +3127,7 @@ export default function App() {
     {id:"upper",       label:"Upper Bracket"},
     {id:"lower",       label:"Lower Bracket"},
     {id:"schedule",    label:"Schedule"},
+    {id:"teams",       label:"Teams"},
     ...(myGroup&&!isAdmin?[{id:"mygroup",label:"My Group"}]:[]),
     {id:"leaderboard", label:"Standings"},
     {id:"others",      label:"Others' Picks"},
@@ -2991,40 +3136,40 @@ export default function App() {
   ];
 
   return (
-    <div style={{ minHeight:"100vh", background:PAGE_BG, backgroundAttachment:"fixed", color:C.white, fontFamily:F.body, position:"relative" }}>
-      <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
-      <style>{`::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#0A0F1C}::-webkit-scrollbar-thumb{background:#4A3D24;border-radius:4px}@keyframes ewcPulse{0%,100%{opacity:1}50%{opacity:0.35}}`}</style>
+    <div style={{ minHeight:"100vh", background:PAGE_BG, color:C.white, fontFamily:F.body, position:"relative" }}>
 
       {/* HEADER */}
-      <div style={{ position:"sticky",top:0,zIndex:100,background:"rgba(10,15,26,0.94)",backdropFilter:"blur(18px)",WebkitBackdropFilter:"blur(18px)",borderBottom:`1px solid rgba(217,166,83,0.28)`,padding:"14px 20px" }}>
+      <header style={{ position:"sticky",top:0,zIndex:100,background:HEADER_BG,padding:"16px 20px 0" }}>
         <div style={{ maxWidth:1440,margin:"0 auto" }}>
-          <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12,flexWrap:"wrap",gap:10 }}>
-            <div>
-              <div style={{ fontSize:19,fontWeight:700,fontFamily:F.main,color:C.white,letterSpacing:1.5,textTransform:"uppercase" }}>RLCS Club Championship <span style={{ color:C.gold }}>·</span> Kick-Off</div>
-              <div style={{ fontSize:10,color:C.dim,fontFamily:F.main,letterSpacing:2,textTransform:"uppercase",marginTop:3 }}>Dec 9–13 · London · Copper Box Arena · $300,000 · 24 Teams</div>
+          <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12,flexWrap:"wrap",gap:12 }}>
+            <div style={{ minWidth:0 }}>
+              <div style={{ fontSize:24,lineHeight:1,fontWeight:700,fontStyle:"italic",fontFamily:F.main,color:C.white,letterSpacing:0.2,textTransform:"uppercase" }}>
+                RLCS Club Championship <span style={{ color:C.gold }}>Kick-Off</span>
+              </div>
+              <div style={{ ...NUM,fontSize:12,color:C.dim,fontFamily:F.body,marginTop:6 }}>Dec 9–13 · Copper Box Arena, London · $300,000 · 24 teams</div>
             </div>
             {/* Profile Pill Dropdown */}
             <div ref={pillRef} style={{ position:"relative" }}>
-              <div onClick={()=>setPillOpen(v=>!v)} style={{ display:"flex",alignItems:"center",gap:8,background:"rgba(255,255,255,0.04)",border:`1px solid ${isAdmin?"rgba(217,166,83,0.4)":"rgba(61,107,255,0.3)"}`,borderRadius:8,padding:"6px 12px",cursor:"pointer",userSelect:"none" }}>
-                <div style={{ width:24,height:24,borderRadius:6,background:isAdmin?`rgba(217,166,83,0.2)`:`rgba(61,107,255,0.15)`,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,fontSize:12,color:isAdmin?C.red:C.blue,fontFamily:F.main }}>{isAdmin?"A":myPlayer?.nickname[0].toUpperCase()}</div>
-                <span style={{ fontSize:12,fontFamily:F.main,fontWeight:700,color:isAdmin?C.red:C.white,letterSpacing:1 }}>{isAdmin?"ADMIN":myPlayer?.nickname}</span>
-                <span style={{ fontSize:9,color:C.dim }}>{pillOpen?"▲":"▼"}</span>
-              </div>
+              <button onClick={()=>setPillOpen(v=>!v)} aria-expanded={pillOpen} style={{ display:"flex",alignItems:"center",gap:8,background:C.surface,border:`1px solid ${C.line}`,borderRadius:8,padding:"4px 10px 4px 4px",cursor:"pointer",userSelect:"none",color:C.white }}>
+                <div style={{ width:26,height:26,borderRadius:6,background:isAdmin?"rgba(224,118,43,0.16)":"rgba(59,164,232,0.16)",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:600,fontSize:14,color:isAdmin?C.gold:C.blue,fontFamily:F.main }}>{isAdmin?"A":myPlayer?.nickname[0].toUpperCase()}</div>
+                <span style={{ fontSize:14,fontFamily:F.main,fontWeight:600,color:C.white,letterSpacing:0.3 }}>{isAdmin?"Admin":myPlayer?.nickname}</span>
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.dim} strokeWidth="2" strokeLinecap="round" style={{ transform:pillOpen?"rotate(180deg)":"none",transition:`transform 0.15s ${EASE}` }}><path d="m6 9 6 6 6-6"/></svg>
+              </button>
               {pillOpen&&(
                 <div style={{ position:"absolute",top:"calc(100% + 6px)",right:0,background:C.surface,border:"1px solid rgba(255,255,255,0.1)",borderRadius:10,padding:8,minWidth:200,boxShadow:"0 8px 30px rgba(0,0,0,0.6)",zIndex:999 }}>
                   {/* User info */}
                   <div style={{ padding:"10px 12px",borderBottom:"1px solid rgba(255,255,255,0.06)",marginBottom:6 }}>
                     <div style={{ display:"flex",alignItems:"center",gap:10 }}>
-                      <div style={{ width:36,height:36,borderRadius:8,background:isAdmin?"rgba(217,166,83,0.2)":"rgba(61,107,255,0.15)",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,fontSize:16,color:isAdmin?C.red:C.blue,fontFamily:F.main,flexShrink:0 }}>{isAdmin?"A":myPlayer?.nickname[0].toUpperCase()}</div>
+                      <div style={{ width:36,height:36,borderRadius:8,background:isAdmin?"rgba(224,118,43,0.2)":"rgba(59,164,232,0.15)",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:600,fontSize:16,color:isAdmin?C.gold:C.blue,fontFamily:F.main,flexShrink:0 }}>{isAdmin?"A":myPlayer?.nickname[0].toUpperCase()}</div>
                       <div>
-                        <div style={{ fontSize:13,fontWeight:700,fontFamily:F.main,color:C.white,letterSpacing:0.5 }}>{isAdmin?"ADMIN":myPlayer?.nickname}</div>
+                        <div style={{ fontSize:13,fontWeight:600,fontFamily:F.main,color:C.white,letterSpacing:0.5 }}>{isAdmin?"Admin":myPlayer?.nickname}</div>
                         {isAdmin
-                          ? <div style={{ fontSize:10,color:C.red,fontFamily:F.main,letterSpacing:1,textTransform:"uppercase",marginTop:2 }}>⚙ Full Access</div>
-                          : <div style={{ fontSize:10,color:myGroup?C.purple:C.dim,fontFamily:F.main,letterSpacing:0.5,marginTop:2 }}>{myGroup?`🏠 ${myGroup.name}`:"Public"}</div>
+                          ? <div style={{ fontSize:12,color:C.dim,fontFamily:F.body,marginTop:2 }}>Full access</div>
+                          : <div style={{ fontSize:12,color:C.dim,fontFamily:F.body,marginTop:2,display:"flex",alignItems:"center",gap:4 }}>{myGroup?<><Icon name="home" size={12} />{myGroup.name}</>:"Public league"}</div>
                         }
                       </div>
                       {!isAdmin&&(
-                        <div style={{ marginLeft:"auto",background:"rgba(61,107,255,0.15)",border:"1px solid rgba(61,107,255,0.3)",borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:700,fontFamily:F.main,color:C.blue }}>{getTotalScore(authId)} pts</div>
+                        <div style={{ marginLeft:"auto",background:"rgba(59,164,232,0.15)",border:"1px solid rgba(59,164,232,0.3)",borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:600,fontFamily:F.main,color:C.blue }}>{getTotalScore(authId)} pts</div>
                       )}
                     </div>
                   </div>
@@ -3032,24 +3177,25 @@ export default function App() {
                   {!isAdmin&&(
                     <button onClick={()=>{ setPillOpen(false); setCgCode(""); setCgPass(""); setCgShowPass(false); setCgMsg(null); setChangeGroupModal(true); }} style={{ width:"100%",textAlign:"left",display:"flex",alignItems:"center",gap:8,padding:"8px 12px",background:"none",border:"none",color:C.muted,fontFamily:F.main,fontWeight:600,fontSize:12,cursor:"pointer",borderRadius:7,transition:"background 0.1s" }}
                       onMouseEnter={e=>e.currentTarget.style.background="rgba(255,255,255,0.05)"} onMouseLeave={e=>e.currentTarget.style.background="none"}>
-                      🏠 Change Group
+                      <Icon name="home" /> Change group
                     </button>
                   )}
                   <button onClick={()=>{ setPillOpen(false); logout(); }} style={{ width:"100%",textAlign:"left",display:"flex",alignItems:"center",gap:8,padding:"8px 12px",background:"none",border:"none",color:C.red,fontFamily:F.main,fontWeight:600,fontSize:12,cursor:"pointer",borderRadius:7,transition:"background 0.1s" }}
-                    onMouseEnter={e=>e.currentTarget.style.background="rgba(217,166,83,0.08)"} onMouseLeave={e=>e.currentTarget.style.background="none"}>
-                    🚪 Logout
+                    onMouseEnter={e=>e.currentTarget.style.background="rgba(224,118,43,0.08)"} onMouseLeave={e=>e.currentTarget.style.background="none"}>
+                    <Icon name="logout" /> Log out
                   </button>
                 </div>
               )}
             </div>
           </div>
-          <div style={{ display:"flex",gap:4,flexWrap:"wrap" }}>
+          <nav style={{ display:"flex",gap:4,flexWrap:"wrap",marginLeft:-12 }}>
             {NAV.map(n=>(
-              <button key={n.id} onClick={()=>setPage(n.id)} style={{ padding:"7px 14px",borderRadius:"5px 5px 0 0",border:"none",cursor:"pointer",background:page===n.id?"rgba(217,166,83,0.12)":"transparent",color:page===n.id?C.goldLight:C.muted,fontFamily:F.main,fontWeight:700,fontSize:11.5,letterSpacing:1.2,textTransform:"uppercase",borderBottom:page===n.id?`2px solid ${C.gold}`:"2px solid transparent",transition:"background-color 0.12s" }}>{n.label}</button>
+              <button key={n.id} onClick={()=>setPage(n.id)} aria-current={page===n.id?"page":undefined} style={{ padding:"8px 12px 10px",border:"none",cursor:"pointer",background:"transparent",color:page===n.id?C.white:C.muted,fontFamily:F.main,fontWeight:600,fontSize:14,letterSpacing:0.4,textTransform:"uppercase",borderBottom:page===n.id?`2px solid ${C.gold}`:"2px solid transparent",transition:`color 0.15s ${EASE}, border-color 0.15s ${EASE}` }}>{n.label}</button>
             ))}
-          </div>
+          </nav>
         </div>
-      </div>
+        <TornEdge color={HEADER_BG} style={{ position:"absolute",left:0,right:0,bottom:-9 }} />
+      </header>
 
       {/* MOMENTUM STRIP */}
       {!scorableResults[GRAND_FINAL_ID]?.winner && <MomentumStrip now={now} results={scorableResults} totalMatches={scorableMatches.length} />}
@@ -3084,6 +3230,9 @@ export default function App() {
             playerId={isAdmin?null:authId} onPredict={handlePredict} now={now} />
         )}
 
+        {/* TEAMS */}
+        {page==="teams"&&<TeamsPage matches={kickoffMatches} results={scorableResults} />}
+
         {/* MY GROUP */}
         {page==="mygroup"&&myGroup&&(()=>{
           const grpMembers=players.filter(p=>p.group_id===myGroup.id);
@@ -3099,11 +3248,9 @@ export default function App() {
         {/* LEADERBOARD */}
         {page==="leaderboard"&&(
           <div>
-            <div style={{ fontSize:10,color:C.dim,marginBottom:16,fontFamily:F.main,letterSpacing:1.5,textTransform:"uppercase" }}>
-              Global standings · {players.length} player{players.length!==1?"s":""} · Updated live
-            </div>
-            <input value={lbSearch} onChange={e=>setLbSearch(e.target.value)} placeholder="Search player…"
-              style={{ ...inputStyle({ width:"100%", padding:"9px 14px", fontSize:13, marginBottom:14, boxSizing:"border-box", borderRadius:6, background:"rgba(255,255,255,0.03)", border:`1px solid ${C.line}` }) }} />
+            <PageHead title="Standings" sub={`${players.length} player${players.length!==1?"s":""} · Updates live`} />
+            <input value={lbSearch} onChange={e=>setLbSearch(e.target.value)} placeholder="Search players"
+              style={{ ...inputStyle({ width:"100%", padding:"0 14px", height:44, fontSize:14, marginBottom:16, boxSizing:"border-box", borderRadius:10 }) }} />
             <StandingsList
               rows={leaderboard.filter(p=>!lbSearch||p.nickname.toLowerCase().includes(lbSearch.toLowerCase()))}
               authId={authId}
@@ -3114,13 +3261,14 @@ export default function App() {
               showPodium={!lbSearch} />
             {isAdmin&&Object.keys(scorableResults).length>0&&(
               <div style={{ marginTop:28 }}>
-                <div style={{ fontSize:10,color:C.muted,letterSpacing:2,marginBottom:10,fontFamily:F.main,textTransform:"uppercase" }}>Match Breakdown · Latest result first</div>
-                <div style={{ overflowX:"auto" }}>
-                  <table style={{ width:"100%",borderCollapse:"collapse",fontSize:11,fontFamily:F.main }}>
+                <h3 style={SECTION_TITLE}>Match breakdown</h3>
+                <div style={{ fontSize:13,color:C.dim,fontFamily:F.body,marginBottom:12 }}>Latest result first</div>
+                <div style={{ overflowX:"auto",background:C.surface,border:`1px solid ${C.line}`,borderRadius:12 }}>
+                  <table style={{ ...NUM,width:"100%",borderCollapse:"collapse",fontSize:13,fontFamily:F.body }}>
                     <thead><tr style={{ borderBottom:"1px solid rgba(255,255,255,0.08)" }}>
-                      <th style={{ textAlign:"left",padding:"5px 8px",color:C.muted,letterSpacing:1 }}>Match</th>
-                      <th style={{ textAlign:"center",padding:"5px 8px",color:C.muted,letterSpacing:1 }}>Score</th>
-                      {players.map(p=><th key={p.id} style={{ textAlign:"center",padding:"5px 8px",color:p.id===authId?C.blue:C.muted,letterSpacing:0.5 }}>{p.nickname}</th>)}
+                      <th style={{ textAlign:"left",padding:"8px 12px",color:C.muted,letterSpacing:1 }}>Match</th>
+                      <th style={{ textAlign:"center",padding:"8px 12px",color:C.muted,letterSpacing:1 }}>Score</th>
+                      {players.map(p=><th key={p.id} style={{ textAlign:"center",padding:"8px 12px",color:p.id===authId?C.blue:C.muted,letterSpacing:0.5 }}>{p.nickname}</th>)}
                     </tr></thead>
                     <tbody>
                       {scorableMatches
@@ -3128,18 +3276,18 @@ export default function App() {
                         .sort((a,b)=>resultRecordedAt(b,scorableResults[b.id])-resultRecordedAt(a,scorableResults[a.id]))
                         .map(m=>(
                         <tr key={m.id} style={{ borderBottom:"1px solid rgba(255,255,255,0.04)" }}>
-                          <td style={{ padding:"5px 8px",color:C.dim,whiteSpace:"nowrap" }}>
+                          <td style={{ padding:"8px 12px",color:C.dim,whiteSpace:"nowrap" }}>
                             {m.team1} vs {m.team2}
-                            <span style={{ color:C.dimmer,marginLeft:8,fontSize:9,letterSpacing:1 }}>{m.group?`${m.group} · `:""}{m.label}</span>
+                            <span style={{ color:C.dim,marginLeft:8,fontSize:12 }}>{m.group?`${m.group} · `:""}{m.label}</span>
                           </td>
-                          <td style={{ textAlign:"center",padding:"5px 8px",color:C.muted }}>{scorableResults[m.id].score1}–{scorableResults[m.id].score2}</td>
-                          {players.map(p=>{const s=calcScore(predictions[p.id]?.[m.id],scorableResults[m.id]);const has=!!predictions[p.id]?.[m.id];return<td key={p.id} style={{ textAlign:"center",padding:"5px 8px",fontWeight:700,color:!has?"rgba(255,255,255,0.1)":s===3?C.green:s===1?C.red:"rgba(255,255,255,0.25)" }}>{has?`+${s}`:"—"}</td>;})}
+                          <td style={{ textAlign:"center",padding:"8px 12px",color:C.muted }}>{scorableResults[m.id].score1}–{scorableResults[m.id].score2}</td>
+                          {players.map(p=>{const s=calcScore(predictions[p.id]?.[m.id],scorableResults[m.id]);const has=!!predictions[p.id]?.[m.id];return<td key={p.id} style={{ textAlign:"center",padding:"8px 12px",fontWeight:600,color:!has?"rgba(255,255,255,0.1)":s===3?C.green:s===1?C.red:"rgba(255,255,255,0.25)" }}>{has?`+${s}`:"—"}</td>;})}
                         </tr>
                       ))}
                       {players.some(p=>getBonusTotal(p.id)!==0)&&(
                         <tr style={{ borderTop:`2px solid rgba(255,255,255,0.08)` }}>
-                          <td colSpan={2} style={{ padding:"5px 8px",color:C.red,fontFamily:F.main,fontSize:11,letterSpacing:1 }}>⭐ Bonus</td>
-                          {players.map(p=>{const b=getBonusTotal(p.id);return<td key={p.id} style={{ textAlign:"center",padding:"5px 8px",fontWeight:700,color:b>0?C.green:b<0?C.red:C.dim,fontFamily:F.main }}>{b!==0?(b>0?"+":"")+b:"—"}</td>;})}
+                          <td colSpan={2} style={{ padding:"8px 12px",color:C.muted }}>Bonus</td>
+                          {players.map(p=>{const b=getBonusTotal(p.id);return<td key={p.id} style={{ textAlign:"center",padding:"8px 12px",fontWeight:600,color:b>0?C.green:b<0?C.red:C.dim,fontFamily:F.main }}>{b!==0?(b>0?"+":"")+b:"—"}</td>;})}
                         </tr>
                       )}
                     </tbody>
@@ -3161,26 +3309,24 @@ export default function App() {
         {/* HALL OF FAME */}
         {page==="halloffame"&&(
           <div>
-            <div style={{ fontSize:10, color:C.dim, marginBottom:20, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
-              Champions and top predictors from past events
-            </div>
+            <PageHead title="Hall of fame" sub="Champions and top predictors from past events" />
             <div style={{ display:"grid", gap:14, gridTemplateColumns:"repeat(auto-fill, minmax(280px, 1fr))" }}>
               {HALL_OF_FAME.map(h=>{
                 return (
-                  <div key={h.event} style={{ background:C.surface, borderRadius:8, padding:"20px", border:`1px solid ${C.line}`, borderTop:`2px solid ${C.gold}`, boxShadow:"0 1px 2px rgba(0,0,0,0.3)" }}>
-                    <div style={{ fontSize:9, fontWeight:700, fontFamily:F.main, color:C.gold, letterSpacing:1.8, textTransform:"uppercase" }}>{h.event}</div>
+                  <div key={h.event} style={{ background:C.surface, borderRadius:16, padding:20, border:`1px solid ${C.line}` }}>
+                    <div style={{ fontSize:18, lineHeight:1.15, fontWeight:600, fontFamily:F.main, color:C.white, letterSpacing:0.3, textTransform:"uppercase" }}>{h.event}</div>
                     <div style={{ display:"flex", alignItems:"center", gap:10, marginTop:14 }}>
-                      <TeamBadge name={h.team} size="lg" />
+                      <TeamBadge name={h.team} size="lg" hideName />
                       <div>
-                        <div style={{ fontSize:9, color:C.dim, fontFamily:F.main, letterSpacing:1.2, textTransform:"uppercase" }}>Champion</div>
-                        <div style={{ fontSize:16, fontWeight:700, fontFamily:F.main, color:C.white, letterSpacing:0.5 }}>{h.team}</div>
+                        <div style={{ fontSize:13, color:C.dim, fontFamily:F.body }}>Champion</div>
+                        <div style={{ fontSize:18, fontWeight:600, fontFamily:F.main, color:C.white, letterSpacing:0.3 }}>{h.team}</div>
                       </div>
                     </div>
                     <div style={{ display:"flex", alignItems:"center", gap:10, marginTop:16, paddingTop:14, borderTop:`1px solid ${C.line}` }}>
-                      <div style={{ width:36, height:36, borderRadius:7, background:"rgba(217,166,83,0.12)", border:`1px solid ${C.gold}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:17, flexShrink:0 }}>🏆</div>
+                      <div style={{ width:52, height:52, borderRadius:8, background:C.surfaceHi, border:`1px solid ${C.line}`, color:C.goldLight, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><Icon name="trophy" size={22} /></div>
                       <div>
-                        <div style={{ fontSize:9, color:C.dim, fontFamily:F.main, letterSpacing:1.2, textTransform:"uppercase" }}>Top Predictor</div>
-                        <div style={{ fontSize:16, fontWeight:700, fontFamily:F.main, color:C.goldLight, letterSpacing:0.5 }}>{h.predictor}</div>
+                        <div style={{ fontSize:13, color:C.dim, fontFamily:F.body }}>Top predictor</div>
+                        <div style={{ fontSize:18, fontWeight:600, fontFamily:F.main, color:C.goldLight, letterSpacing:0.3 }}>{h.predictor}</div>
                       </div>
                     </div>
                   </div>
@@ -3194,24 +3340,25 @@ export default function App() {
         {page==="admin"&&isAdmin&&(
           <div>
             {/* Stats bar */}
-            <div style={{ display:"flex",gap:10,marginBottom:20,flexWrap:"wrap" }}>
+            <PageHead title="Admin" />
+            <div style={{ display:"flex",gap:8,marginBottom:24,flexWrap:"wrap" }}>
               {[
-                {icon:"👥",label:"Total Players",  val:players.length},
-                {icon:"🏠",label:"Private Groups", val:groups.filter(g=>g.id!=="public").length},
-                {icon:"🎯",label:"Total Predictions",val:players.reduce((t,p)=>t+getPredCount(p.id),0)},
-                {icon:"✅",label:"Results Set",    val:Object.keys(scorableResults).length},
-              ].map(({icon,label,val})=>(
-                <div key={label} style={{ background:C.surface,border:"1px solid rgba(217,166,83,0.2)",borderRadius:8,padding:16,flex:1,minWidth:110 }}>
-                  <div style={{ fontSize:28,fontWeight:700,fontFamily:F.main,color:C.white }}>{val}</div>
-                  <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,textTransform:"uppercase",marginTop:4 }}>{icon} {label}</div>
+                {label:"Players",  val:players.length},
+                {label:"Private groups", val:groups.filter(g=>g.id!=="public").length},
+                {label:"Predictions",val:players.reduce((t,p)=>t+getPredCount(p.id),0)},
+                {label:"Results set",    val:Object.keys(scorableResults).length},
+              ].map(({label,val})=>(
+                <div key={label} style={{ background:C.surface,border:`1px solid ${C.line}`,borderRadius:12,padding:16,flex:1,minWidth:120 }}>
+                  <div style={{ ...NUM,fontSize:32,lineHeight:1,fontWeight:600,fontFamily:F.main,color:C.white }}>{val}</div>
+                  <div style={{ fontSize:13,color:C.dim,fontFamily:F.body,marginTop:6 }}>{label}</div>
                 </div>
               ))}
             </div>
 
             {/* Sub-tabs */}
             <div style={{ display:"flex",gap:4,marginBottom:24,background:C.surface,border:"1px solid rgba(255,255,255,0.06)",borderRadius:10,padding:4,flexWrap:"wrap" }}>
-              {[{id:"players",label:"👥 Players"},{id:"groups",label:"🏠 Groups"},{id:"bracket",label:"🏆 Bracket"},{id:"results",label:"🎯 Results"},{id:"bonus",label:"⭐ Bonus"},{id:"activity",label:"📊 Activity"}].map(t=>(
-                <button key={t.id} onClick={()=>setAdminTab(t.id)} style={{ flex:1,padding:"9px 0",borderRadius:7,border:"none",cursor:"pointer",background:adminTab===t.id?"rgba(217,166,83,0.12)":"transparent",color:adminTab===t.id?C.gold:C.muted,fontFamily:F.main,fontWeight:700,fontSize:11,transition:"all 0.15s",minWidth:80,letterSpacing:0.5,textTransform:"uppercase" }}>{t.label}</button>
+              {[{id:"players",label:"Players",icon:"users"},{id:"groups",label:"Groups",icon:"home"},{id:"bracket",label:"Bracket",icon:"trophy"},{id:"results",label:"Results",icon:"target"},{id:"bonus",label:"Bonus",icon:"star"},{id:"activity",label:"Activity",icon:"chart"}].map(t=>(
+                <button key={t.id} onClick={()=>setAdminTab(t.id)} aria-pressed={adminTab===t.id} style={{ flex:1,height:36,display:"flex",alignItems:"center",justifyContent:"center",gap:6,borderRadius:6,border:"none",cursor:"pointer",background:adminTab===t.id?C.surfaceHi:"transparent",boxShadow:adminTab===t.id?`inset 0 0 0 1px ${C.line}`:"none",color:adminTab===t.id?C.white:C.muted,fontFamily:F.body,fontWeight:500,fontSize:14,transition:`background-color 0.15s ${EASE}, color 0.15s ${EASE}`,minWidth:96 }}><Icon name={t.icon} />{t.label}</button>
               ))}
             </div>
 
@@ -3227,30 +3374,30 @@ export default function App() {
               return (
                 <div>
                   <div style={{ display:"flex",gap:8,marginBottom:10,flexWrap:"wrap" }}>
-                    <input value={adminSearch} onChange={e=>setAdminSearch(e.target.value)} placeholder="Search player…"
+                    <input value={adminSearch} onChange={e=>setAdminSearch(e.target.value)} placeholder="Search players"
                       style={{ ...inputStyle({ flex:1, padding:"9px 14px", fontSize:13, boxSizing:"border-box", minWidth:160 }) }} />
                     <select value={playerSort} onChange={e=>setPlayerSort(e.target.value)}
                       style={{ ...inputStyle({ padding:"9px 12px", fontSize:12, cursor:"pointer" }) }}>
-                      <option value="score">By Score</option>
-                      <option value="name">By Name</option>
-                      <option value="joined">By Join Date</option>
-                      <option value="seen">By Last Seen</option>
+                      <option value="score">By score</option>
+                      <option value="name">By name</option>
+                      <option value="joined">By join date</option>
+                      <option value="seen">By last seen</option>
                     </select>
                   </div>
-                  <div style={{ fontSize:10,color:C.dim,fontFamily:F.main,letterSpacing:1,marginBottom:8 }}>{sorted.length} player{sorted.length!==1?"s":""} total</div>
+                  <div style={{ fontSize:13,color:C.dim,fontFamily:F.body,marginBottom:8 }}>{sorted.length} player{sorted.length!==1?"s":""} total</div>
                   {sorted.map(p=>{
                     const pGrpObj=p.group_id&&p.group_id!=="public"?groups.find(g=>g.id===p.group_id):null;
                     const predCount=getPredCount(p.id);
                     return (
                       <div key={p.id} style={{ background:C.surface,border:"1px solid rgba(255,255,255,0.07)",borderRadius:10,padding:"10px 14px",marginBottom:8 }}>
                         <div style={{ display:"flex",alignItems:"center",gap:10,flexWrap:"wrap" }}>
-                          <div style={{ width:32,height:32,borderRadius:8,background:"rgba(217,166,83,0.15)",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,fontSize:14,color:C.red,fontFamily:F.main,flexShrink:0 }}>{p.nickname[0].toUpperCase()}</div>
+                          <div style={{ width:32,height:32,borderRadius:8,background:C.surfaceHi,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:600,fontSize:15,color:C.muted,fontFamily:F.main,flexShrink:0 }}>{p.nickname[0].toUpperCase()}</div>
                           <div style={{ flex:1,minWidth:120 }}>
                             <div style={{ display:"flex",alignItems:"center",gap:6,flexWrap:"wrap" }}>
-                              <span style={{ fontSize:13,fontWeight:700,fontFamily:F.main,color:C.white }}>{p.nickname}</span>
-                              {pGrpObj&&<span style={{ fontSize:9,color:C.purple,background:"rgba(217,166,83,0.15)",padding:"1px 7px",borderRadius:4,border:"1px solid rgba(217,166,83,0.3)",letterSpacing:1,fontFamily:F.main,fontWeight:600 }}>🏠 {pGrpObj.name}</span>}
+                              <span style={{ fontSize:16,fontWeight:600,fontFamily:F.main,color:C.white }}>{p.nickname}</span>
+                              {pGrpObj&&<Badge text={pGrpObj.name} color={C.goldLight} fill="rgba(224,118,43,0.12)" line="rgba(224,118,43,0.3)" />}
                             </div>
-                            <div style={{ fontSize:10,color:C.dim,fontFamily:F.main,marginTop:2,display:"flex",gap:10,flexWrap:"wrap",letterSpacing:0.5 }}>
+                            <div style={{ ...NUM,fontSize:13,color:C.dim,fontFamily:F.body,marginTop:2,display:"flex",gap:12,flexWrap:"wrap" }}>
                               <span style={{ color:C.muted }}>{getTotalScore(p.id)} pts</span>
                               <span>{predCount}/{scorableMatches.length} preds</span>
                               {p.joined_at&&<span>Joined {timeAgo(p.joined_at)}</span>}
@@ -3261,8 +3408,8 @@ export default function App() {
                             <div style={{ display:"flex",gap:6 }}>
                               <input value={editNick[p.id]} onChange={e=>setEditNick(n=>({...n,[p.id]:e.target.value}))} autoFocus onKeyDown={e=>{if(e.key==="Enter")handleRename(p.id,editNick[p.id]||p.nickname);}}
                                 style={{ ...inputStyle({ padding:"5px 10px", fontSize:13, width:130 }) }} />
-                              <button onClick={()=>handleRename(p.id,editNick[p.id]||p.nickname)} style={{ background:C.green,border:"none",borderRadius:6,color:"#000",fontWeight:700,padding:"5px 10px",fontFamily:F.main,cursor:"pointer",fontSize:11 }}>✓</button>
-                              <button onClick={()=>setEditNick(n=>{const c={...n};delete c[p.id];return c;})} style={{ background:"rgba(255,255,255,0.06)",border:"none",borderRadius:6,color:C.muted,fontWeight:700,padding:"5px 8px",fontFamily:F.main,cursor:"pointer" }}>✕</button>
+                              <button onClick={()=>handleRename(p.id,editNick[p.id]||p.nickname)} aria-label="Save name" style={{ ...BTN.primarySm, padding:"0 8px", lineHeight:0 }}><Icon name="check" /></button>
+                              <button onClick={()=>setEditNick(n=>{const c={...n};delete c[p.id];return c;})} aria-label="Cancel" style={{ ...BTN.secondarySm, padding:"0 8px", lineHeight:0 }}><Icon name="x" /></button>
                             </div>
                           ):(
                             <div style={{ display:"flex",gap:6,alignItems:"center",flexWrap:"wrap" }}>
@@ -3274,10 +3421,10 @@ export default function App() {
                                   {groups.filter(g=>g.id!=="public").map(g=><option key={g.id} value={g.id}>{g.name}</option>)}
                                 </select>
                               ):(
-                                <button onClick={()=>setMoveGrpOpen(p.id)} style={{ background:"rgba(217,166,83,0.1)",border:"1px solid rgba(217,166,83,0.25)",borderRadius:6,color:C.purple,fontFamily:F.main,fontWeight:700,fontSize:10,padding:"4px 8px",cursor:"pointer",letterSpacing:0.5 }}>🏠 Group</button>
+                                <button onClick={()=>setMoveGrpOpen(p.id)} style={BTN.secondarySm}><Icon name="home" size={14} />Group</button>
                               )}
-                              <button onClick={()=>setEditNick(n=>({...n,[p.id]:p.nickname}))} style={{ background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:6,color:C.muted,fontFamily:F.main,fontWeight:700,fontSize:10,padding:"4px 8px",cursor:"pointer" }}>Rename</button>
-                              <button onClick={()=>handleDeletePlayer(p.id)} style={{ background:"rgba(244,15,48,0.1)",border:"1px solid rgba(244,15,48,0.35)",borderRadius:6,color:C.red,fontFamily:F.main,fontWeight:700,fontSize:10,padding:"4px 8px",cursor:"pointer" }}>Delete</button>
+                              <button onClick={()=>setEditNick(n=>({...n,[p.id]:p.nickname}))} style={BTN.secondarySm}>Rename</button>
+                              <button onClick={()=>handleDeletePlayer(p.id)} style={BTN.dangerSm}>Delete</button>
                             </div>
                           )}
                         </div>
@@ -3285,9 +3432,9 @@ export default function App() {
                     );
                   })}
                   <div style={{ display:"flex",gap:8,marginTop:10 }}>
-                    <input value={newNick} onChange={e=>setNewNick(e.target.value)} placeholder="New player nickname…" onKeyDown={e=>{if(e.key==="Enter")handleAddPlayer();}}
-                      style={{ ...inputStyle({ flex:1, border:"1px dashed rgba(255,255,255,0.15)", padding:"10px 14px", fontSize:13 }) }} />
-                    <button onClick={handleAddPlayer} style={{ padding:"10px 20px",background:GOLD_GRAD,border:"none",borderRadius:10,cursor:"pointer",color:"#151515",fontFamily:F.main,fontWeight:700,fontSize:13,letterSpacing:1 }}>+ ADD</button>
+                    <input value={newNick} onChange={e=>setNewNick(e.target.value)} placeholder="New player nickname" onKeyDown={e=>{if(e.key==="Enter")handleAddPlayer();}}
+                      style={{ ...inputStyle({ flex:1, height:40, padding:"0 14px", fontSize:14 }) }} />
+                    <button onClick={handleAddPlayer} style={BTN.primary}>Add player</button>
                   </div>
                 </div>
               );
@@ -3299,19 +3446,19 @@ export default function App() {
                 {/* Stats */}
                 <div style={{ display:"flex",gap:10,marginBottom:20,flexWrap:"wrap" }}>
                   {[
-                    {label:"Total Groups", val:groups.filter(g=>g.id!=="public").length},
-                    {label:"Private Members", val:players.filter(p=>p.group_id&&p.group_id!=="public").length},
+                    {label:"Private groups", val:groups.filter(g=>g.id!=="public").length},
+                    {label:"Members in groups", val:players.filter(p=>p.group_id&&p.group_id!=="public").length},
                   ].map(({label,val})=>(
-                    <div key={label} style={{ background:C.surface,border:"1px solid rgba(255,255,255,0.08)",borderRadius:10,padding:"12px 20px",flex:1,minWidth:120 }}>
-                      <div style={{ fontSize:24,fontWeight:700,fontFamily:F.main,color:C.red }}>{val}</div>
-                      <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,textTransform:"uppercase",marginTop:2 }}>{label}</div>
+                    <div key={label} style={{ background:C.surface,border:`1px solid ${C.line}`,borderRadius:12,padding:16,flex:1,minWidth:120 }}>
+                      <div style={{ ...NUM,fontSize:28,lineHeight:1,fontWeight:600,fontFamily:F.main,color:C.white }}>{val}</div>
+                      <div style={{ fontSize:13,color:C.dim,fontFamily:F.body,marginTop:6 }}>{label}</div>
                     </div>
                   ))}
                 </div>
 
                 {/* Group list */}
                 {groups.filter(g=>g.id!=="public").length===0&&(
-                  <div style={{ textAlign:"center",color:C.dim,padding:30,fontFamily:F.main,fontSize:12,letterSpacing:1 }}>No private groups yet</div>
+                  <div style={{ textAlign:"center",color:C.dim,padding:32,fontFamily:F.body,fontSize:14 }}>No private groups yet</div>
                 )}
                 {groups.filter(g=>g.id!=="public").map(g=>{
                   const members=players.filter(p=>p.group_id===g.id);
@@ -3320,41 +3467,41 @@ export default function App() {
                     <div key={g.id} style={{ background:C.surface,border:"1px solid rgba(255,255,255,0.08)",borderRadius:12,padding:"14px 16px",marginBottom:10 }}>
                       <div style={{ display:"flex",alignItems:"center",gap:10,flexWrap:"wrap" }}>
                         <div onClick={()=>setExpandedGrp(isExpanded?null:g.id)} style={{ flex:1,cursor:"pointer" }}>
-                          <div style={{ fontSize:14,fontWeight:700,fontFamily:F.main,color:C.white,letterSpacing:0.5 }}>{g.name}</div>
-                          <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,marginTop:2,letterSpacing:1 }}>
+                          <div style={{ fontSize:18,fontWeight:600,fontFamily:F.main,color:C.white,letterSpacing:0.3 }}>{g.name}</div>
+                          <div style={{ fontSize:13,color:C.dim,fontFamily:F.body,marginTop:2 }}>
                             Code: <span style={{ color:C.white }}>{g.id}</span> · {members.length} member{members.length!==1?"s":""} · {new Date(g.created_at).toLocaleDateString()}
                           </div>
                         </div>
                         <button onClick={()=>{ navigator.clipboard.writeText(g.id); toast("Code copied","info"); }}
-                          style={{ padding:"4px 10px",borderRadius:6,border:"1px solid rgba(255,255,255,0.1)",background:"rgba(255,255,255,0.04)",color:C.muted,fontFamily:F.main,fontWeight:700,fontSize:11,cursor:"pointer",letterSpacing:0.5 }}>
-                          Code
+                          style={BTN.secondarySm}>
+                          Copy code
                         </button>
                         {g.invite_token&&(
                           <button onClick={()=>{ navigator.clipboard.writeText(`${INVITE_BASE}/${g.invite_token}`); toast("Invite link copied","success"); }}
-                            style={{ padding:"4px 10px",borderRadius:6,border:"1px solid rgba(217,166,83,0.3)",background:"rgba(217,166,83,0.08)",color:C.purple,fontFamily:F.main,fontWeight:700,fontSize:11,cursor:"pointer",letterSpacing:0.5 }}>
-                            🔗 Link
+                            style={BTN.secondarySm}>
+                            <Icon name="link" size={14} />Copy link
                           </button>
                         )}
                         <button onClick={()=>{ if(window.confirm(`Regenerate invite link for "${g.name}"?`))handleRegenerateInviteToken(g.id); }}
-                          style={{ padding:"4px 10px",borderRadius:6,border:"1px solid rgba(217,166,83,0.2)",background:"rgba(217,166,83,0.06)",color:C.red,fontFamily:F.main,fontWeight:700,fontSize:11,cursor:"pointer",letterSpacing:0.5 }}>
-                          ↻
+                          aria-label="Regenerate invite link" title="Regenerate invite link" style={{ ...BTN.secondarySm, padding:"0 8px", lineHeight:0 }}>
+                          <Icon name="refresh" size={14} />
                         </button>
                         <button onClick={()=>handleDeleteGroup(g.id)}
-                          style={{ padding:"4px 10px",borderRadius:6,border:"1px solid rgba(244,15,48,0.35)",background:"rgba(244,15,48,0.1)",color:C.red,fontFamily:F.main,fontWeight:700,fontSize:11,cursor:"pointer" }}>
+                          style={BTN.dangerSm}>
                           Delete
                         </button>
                         <button onClick={()=>setExpandedGrp(isExpanded?null:g.id)}
-                          style={{ background:"none",border:"none",color:C.muted,cursor:"pointer",fontSize:16,padding:0 }}>
-                          {isExpanded?"▲":"▼"}
+                          aria-expanded={isExpanded} aria-label="Show members" style={{ background:"none",border:"none",color:C.muted,cursor:"pointer",padding:6,lineHeight:0,borderRadius:6 }}>
+                          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" style={{ transform:isExpanded?"rotate(180deg)":"none",transition:`transform 0.15s ${EASE}` }}><path d="m6 9 6 6 6-6"/></svg>
                         </button>
                       </div>
                       {isExpanded&&(
                         <div style={{ marginTop:12,paddingTop:12,borderTop:"1px solid rgba(255,255,255,0.06)" }}>
                           {members.length===0
-                            ? <div style={{ color:C.dim,fontSize:12,fontFamily:F.main }}>No members</div>
+                            ? <div style={{ color:C.dim,fontSize:14,fontFamily:F.body }}>No members</div>
                             : <div style={{ display:"flex",flexWrap:"wrap",gap:6 }}>
                                 {members.map(m=>(
-                                  <span key={m.id} style={{ padding:"3px 10px",borderRadius:6,background:"rgba(217,166,83,0.1)",border:"1px solid rgba(217,166,83,0.2)",color:C.white,fontSize:12,fontFamily:F.main }}>
+                                  <span key={m.id} style={{ padding:"2px 10px",borderRadius:6,background:C.surfaceHi,border:`1px solid ${C.line}`,color:C.white,fontSize:13,fontFamily:F.body }}>
                                     {m.nickname}
                                   </span>
                                 ))}
@@ -3368,29 +3515,29 @@ export default function App() {
 
                 {/* Create new group */}
                 <div style={{ marginTop:24,paddingTop:20,borderTop:"1px solid rgba(255,255,255,0.06)" }}>
-                  <div style={{ fontSize:13,fontWeight:700,fontFamily:F.main,color:C.muted,letterSpacing:2,marginBottom:14,textTransform:"uppercase" }}>+ Create New Group</div>
+                  <h3 style={{ ...SECTION_TITLE, marginBottom:12 }}>Create a group</h3>
                   <div style={{ background:C.surface,border:"1px solid rgba(255,255,255,0.08)",borderRadius:12,padding:"16px 18px",display:"flex",flexDirection:"column",gap:12 }}>
                     <div>
-                      <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Group Name</div>
+                      <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Group name</div>
                       <input value={newGrpName} onChange={e=>{ setNewGrpName(e.target.value); setNewGrpCode(e.target.value.toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"")); setNewGrpMsg(null); }}
                         placeholder="e.g. The Squad"
                         style={{ ...inputStyle({ width:"100%", padding:"9px 12px", fontSize:13, boxSizing:"border-box" }) }} />
                     </div>
                     <div>
-                      <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Group Code (editable)</div>
+                      <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Group code (editable)</div>
                       <input value={newGrpCode} onChange={e=>{ setNewGrpCode(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"")); setNewGrpMsg(null); }}
                         placeholder="e.g. the-squad"
                         style={{ ...inputStyle({ width:"100%", padding:"9px 12px", fontSize:13, boxSizing:"border-box" }) }} />
                     </div>
                     <div>
-                      <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Group Password (min 4 chars)</div>
+                      <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Group password (min 4 characters)</div>
                       <input type="password" value={newGrpPass} onChange={e=>{ setNewGrpPass(e.target.value); setNewGrpMsg(null); }}
                         placeholder="Shared group password"
                         style={{ ...inputStyle({ width:"100%", padding:"9px 12px", fontSize:13, boxSizing:"border-box" }) }} />
                     </div>
-                    {newGrpMsg&&<div style={{ fontSize:12,fontFamily:F.main,letterSpacing:0.5,color:newGrpMsg.ok?C.green:C.red }}>{newGrpMsg.ok?"✓":"⚠"} {newGrpMsg.text}</div>}
-                    <button onClick={handleCreateGroup} style={{ padding:"10px 0",background:GOLD_GRAD,border:"none",borderRadius:8,cursor:"pointer",color:"#151515",fontFamily:F.main,fontWeight:700,fontSize:13,letterSpacing:1,textTransform:"uppercase" }}>
-                      Create Group ✓
+                    {newGrpMsg&&<div style={{ fontSize:14,fontFamily:F.body,color:newGrpMsg.ok?C.green:C.red,display:"flex",alignItems:"center",gap:6 }}><Icon name={newGrpMsg.ok?"check":"alert"} size={14} /> {newGrpMsg.text}</div>}
+                    <button onClick={handleCreateGroup} style={{ ...BTN.primary, width:"100%" }}>
+                      Create group
                     </button>
                   </div>
                 </div>
@@ -3405,14 +3552,13 @@ export default function App() {
             {/* Results */}
             {adminTab==="results"&&(
               <div>
-                <div style={{ fontSize:11,color:C.muted,fontFamily:F.body,marginBottom:14 }}>Update any result even after it's set.</div>
+                <div style={{ fontSize:14,color:C.dim,fontFamily:F.body,marginBottom:16 }}>Results can be changed after they are set.</div>
                 <div style={{ display:"flex",gap:6,marginBottom:14,flexWrap:"wrap" }}>
                   {["all","Upper Bracket","Lower Bracket","Grand Final"].map(g=>(
                     <button key={g} onClick={()=>setFilterGroup(g)} style={{
-                      padding:"6px 14px",borderRadius:6,border:`1px solid ${filterGroup===g?"transparent":"rgba(255,255,255,0.1)"}`,cursor:"pointer",fontFamily:F.main,fontWeight:700,fontSize:12,letterSpacing:1,textTransform:"uppercase",transition:"all 0.15s",
-                      background:filterGroup===g?C.red:"rgba(255,255,255,0.04)",
-                      color:filterGroup===g?C.white:"#8C8C8C",
-                      boxShadow:filterGroup===g?"0 0 12px rgba(217,166,83,0.4)":"none",
+                      height:32,padding:"0 12px",borderRadius:8,border:`1px solid ${filterGroup===g?C.gold:C.line}`,cursor:"pointer",fontFamily:F.body,fontWeight:500,fontSize:13,transition:`background-color 0.15s ${EASE}, border-color 0.15s ${EASE}`,
+                      background:filterGroup===g?"rgba(224,118,43,0.12)":C.surface,
+                      color:filterGroup===g?C.white:C.muted,
                     }}>
                       {g==="all"?"All":g}
                     </button>
@@ -3440,61 +3586,61 @@ export default function App() {
                 <div style={{ display:"flex",gap:16,flexWrap:"wrap",alignItems:"flex-start" }}>
                   {/* Recent Predictions */}
                   <div style={{ flex:1,minWidth:280 }}>
-                    <div style={{ fontSize:12,fontWeight:700,fontFamily:F.main,color:C.muted,letterSpacing:2,textTransform:"uppercase",marginBottom:10 }}>🎯 Recent Predictions</div>
-                    {activityFeed.length===0&&<div style={{ color:C.dim,fontSize:12,fontFamily:F.main,padding:20,textAlign:"center" }}>No predictions yet</div>}
+                    <h3 style={{ ...SECTION_TITLE, marginBottom:12 }}>Recent predictions</h3>
+                    {activityFeed.length===0&&<div style={{ color:C.dim,fontSize:14,fontFamily:F.body,padding:20,textAlign:"center" }}>No predictions yet</div>}
                     {activityFeed.map((pred,i)=>{
                       const match=resolvedMatches.find(m=>m.id===pred.match_id);
                       const nick=pred.players?.nickname||"Unknown";
                       return (
-                        <div key={i} style={{ display:"flex",gap:10,alignItems:"flex-start",padding:"9px 12px",marginBottom:6,borderRadius:8,background:C.surface,borderLeft:`3px solid ${C.blue}` }}>
-                          <div style={{ width:28,height:28,borderRadius:6,background:"rgba(61,107,255,0.15)",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,fontSize:12,color:C.blue,fontFamily:F.main,flexShrink:0 }}>{nick[0].toUpperCase()}</div>
+                        <div key={i} style={{ display:"flex",gap:10,alignItems:"flex-start",padding:"10px 12px",marginBottom:6,borderRadius:10,background:C.surface,border:`1px solid ${C.line}` }}>
+                          <div style={{ width:28,height:28,borderRadius:6,background:C.surfaceHi,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:600,fontSize:14,color:C.muted,fontFamily:F.main,flexShrink:0 }}>{nick[0].toUpperCase()}</div>
                           <div style={{ flex:1,minWidth:0 }}>
-                            <div style={{ fontSize:12,fontWeight:700,fontFamily:F.main,color:C.white }}>{nick}</div>
-                            <div style={{ fontSize:11,color:C.muted,fontFamily:F.body,marginTop:1 }}>
+                            <div style={{ fontSize:15,fontWeight:600,fontFamily:F.main,color:C.white }}>{nick}</div>
+                            <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,marginTop:1 }}>
                               predicted <span style={{ color:C.white }}>{pred.winner}</span>{match?` in ${match.label}`:""}
                             </div>
                           </div>
-                          <div style={{ fontSize:10,color:C.dim,fontFamily:F.main,flexShrink:0,marginTop:2 }}>{timeAgo(pred.updated_at)}</div>
+                          <div style={{ fontSize:12,color:C.dim,fontFamily:F.body,flexShrink:0,marginTop:2 }}>{timeAgo(pred.updated_at)}</div>
                         </div>
                       );
                     })}
                   </div>
                   {/* Recent Registrations */}
                   <div style={{ flex:1,minWidth:260 }}>
-                    <div style={{ fontSize:12,fontWeight:700,fontFamily:F.main,color:C.muted,letterSpacing:2,textTransform:"uppercase",marginBottom:10 }}>✅ Recent Registrations</div>
-                    {recentRegs.length===0&&<div style={{ color:C.dim,fontSize:12,fontFamily:F.main,padding:20,textAlign:"center" }}>No registrations yet</div>}
+                    <h3 style={{ ...SECTION_TITLE, marginBottom:12 }}>Recent registrations</h3>
+                    {recentRegs.length===0&&<div style={{ color:C.dim,fontSize:14,fontFamily:F.body,padding:20,textAlign:"center" }}>No registrations yet</div>}
                     {recentRegs.map((p,i)=>{
                       const grpObj=p.group_id&&p.group_id!=="public"?groups.find(g=>g.id===p.group_id):null;
                       return (
-                        <div key={i} style={{ display:"flex",gap:10,alignItems:"flex-start",padding:"9px 12px",marginBottom:6,borderRadius:8,background:C.surface,borderLeft:`3px solid ${C.green}` }}>
-                          <div style={{ width:28,height:28,borderRadius:6,background:"rgba(19,196,111,0.1)",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,fontSize:12,color:C.green,fontFamily:F.main,flexShrink:0 }}>{p.nickname[0].toUpperCase()}</div>
+                        <div key={i} style={{ display:"flex",gap:10,alignItems:"flex-start",padding:"10px 12px",marginBottom:6,borderRadius:10,background:C.surface,border:`1px solid ${C.line}` }}>
+                          <div style={{ width:28,height:28,borderRadius:6,background:C.surfaceHi,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:600,fontSize:14,color:C.muted,fontFamily:F.main,flexShrink:0 }}>{p.nickname[0].toUpperCase()}</div>
                           <div style={{ flex:1,minWidth:0 }}>
-                            <div style={{ fontSize:12,fontWeight:700,fontFamily:F.main,color:C.white }}>{p.nickname}</div>
-                            <div style={{ fontSize:11,color:C.muted,fontFamily:F.body,marginTop:1 }}>
+                            <div style={{ fontSize:15,fontWeight:600,fontFamily:F.main,color:C.white }}>{p.nickname}</div>
+                            <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,marginTop:1 }}>
                               joined <span style={{ color:grpObj?C.purple:C.dim }}>{grpObj?grpObj.name:"Public"}</span>
                             </div>
                           </div>
-                          <div style={{ fontSize:10,color:C.dim,fontFamily:F.main,flexShrink:0,marginTop:2 }}>{timeAgo(p.joined_at)}</div>
+                          <div style={{ fontSize:12,color:C.dim,fontFamily:F.body,flexShrink:0,marginTop:2 }}>{timeAgo(p.joined_at)}</div>
                         </div>
                       );
                     })}
                   </div>
                 </div>
-                <div style={{ fontSize:10,color:C.dim,fontFamily:F.main,letterSpacing:1,marginTop:16,textAlign:"center" }}>Auto-refreshes every 30 seconds</div>
+                <div style={{ fontSize:13,color:C.dim,fontFamily:F.body,marginTop:16 }}>Refreshes every 30 seconds</div>
               </div>
             )}
 
             {/* Change Admin Password */}
-            <div style={{ marginTop:32,paddingTop:24,borderTop:"1px solid rgba(255,255,255,0.06)" }}>
-              <div style={{ fontSize:14,fontWeight:700,fontFamily:F.main,color:C.muted,letterSpacing:2,marginBottom:16,textTransform:"uppercase" }}>🔑 Change Admin Password</div>
-              <div style={{ background:C.surface,border:"1px solid rgba(255,255,255,0.08)",borderRadius:12,padding:"16px 18px",display:"flex",flexDirection:"column",gap:10 }}>
+            <div style={{ marginTop:40,paddingTop:24,borderTop:`1px solid ${C.lineSoft}`,maxWidth:480 }}>
+              <h3 style={{ ...SECTION_TITLE, marginBottom:12 }}>Admin password</h3>
+              <div style={{ background:C.surface,border:`1px solid ${C.line}`,borderRadius:12,padding:16,display:"flex",flexDirection:"column",gap:12 }}>
                 {[
-                  {label:"CURRENT PASSWORD",     val:pwCurrent, set:setPwCurrent, show:pwShowCurrent, setShow:setPwShowCurrent},
-                  {label:"NEW PASSWORD (min 8)", val:pwNew,     set:setPwNew,     show:pwShowNew,     setShow:setPwShowNew},
-                  {label:"CONFIRM NEW PASSWORD", val:pwConfirm, set:setPwConfirm, show:pwShowConfirm, setShow:setPwShowConfirm},
+                  {label:"Current password",     val:pwCurrent, set:setPwCurrent, show:pwShowCurrent, setShow:setPwShowCurrent},
+                  {label:"New password (min 8 characters)", val:pwNew,     set:setPwNew,     show:pwShowNew,     setShow:setPwShowNew},
+                  {label:"Confirm new password", val:pwConfirm, set:setPwConfirm, show:pwShowConfirm, setShow:setPwShowConfirm},
                 ].map(({label,val,set,show,setShow})=>(
                   <div key={label}>
-                    <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,marginBottom:4,letterSpacing:1 }}>{label}</div>
+                    <div style={FIELD_LABEL}>{label}</div>
                     <div style={{ position:"relative" }}>
                       <input type={show?"text":"password"} value={val} onChange={e=>{set(e.target.value);setPwMsg(null);}}
                         style={{ ...inputStyle({ width:"100%", padding:"9px 40px 9px 12px", fontSize:13, boxSizing:"border-box" }) }} />
@@ -3502,9 +3648,9 @@ export default function App() {
                     </div>
                   </div>
                 ))}
-                {pwMsg&&<div style={{ fontSize:12,fontFamily:F.main,letterSpacing:0.5,color:pwMsg.ok?C.green:C.red }}>{pwMsg.ok?"✓":"⚠"} {pwMsg.text}</div>}
-                <button onClick={handleChangeAdminPassword} style={{ padding:"10px 0",background:GOLD_GRAD,border:"none",borderRadius:8,cursor:"pointer",color:"#151515",fontFamily:F.main,fontWeight:700,fontSize:13,letterSpacing:1,textTransform:"uppercase",marginTop:4 }}>
-                  Update Password ✓
+                {pwMsg&&<div style={{ fontSize:14,fontFamily:F.body,color:pwMsg.ok?C.green:C.red,display:"flex",alignItems:"center",gap:6 }}><Icon name={pwMsg.ok?"check":"alert"} size={14} /> {pwMsg.text}</div>}
+                <button onClick={handleChangeAdminPassword} style={{ ...BTN.primary, marginTop:4 }}>
+                  Update password
                 </button>
               </div>
             </div>
@@ -3514,31 +3660,27 @@ export default function App() {
 
       {/* JOIN GROUP MODAL — triggered by invite link */}
       {joinGroup&&authId&&(
-        <div onClick={()=>{ if(!joinLoading){ setJoinGroup(null); setPendingJoinToken(null); sessionStorage.removeItem("rlcs_pending_join"); }}} style={{ position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:210,display:"flex",alignItems:"center",justifyContent:"center",padding:20 }}>
-          <div onClick={e=>e.stopPropagation()} style={{ background:C.surface,border:"1px solid rgba(217,166,83,0.35)",borderRadius:16,padding:32,width:"100%",maxWidth:360,boxShadow:"0 0 60px rgba(217,166,83,0.15)",textAlign:"center" }}>
-            <div style={{ fontSize:36,marginBottom:12 }}>🏠</div>
-            <div style={{ fontSize:18,fontWeight:700,fontFamily:F.main,color:C.white,letterSpacing:2,textTransform:"uppercase",marginBottom:8 }}>Join Group?</div>
-            <div style={{ fontSize:15,color:C.muted,fontFamily:F.body,marginBottom:6 }}>
-              You've been invited to join
-            </div>
-            <div style={{ fontSize:20,fontWeight:700,fontFamily:F.main,color:C.white,letterSpacing:1,marginBottom:16 }}>{joinGroup.name}</div>
+        <div onClick={()=>{ if(!joinLoading){ setJoinGroup(null); setPendingJoinToken(null); sessionStorage.removeItem("rlcs_pending_join"); }}} style={{ position:"fixed",inset:0,background:"rgba(8,8,9,0.84)",zIndex:210,display:"flex",alignItems:"center",justifyContent:"center",padding:20 }}>
+          <div role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()} style={{ background:C.surfaceHi,border:`1px solid ${C.line}`,borderRadius:16,padding:24,width:"100%",maxWidth:380,boxShadow:"0 18px 60px rgba(0,0,0,0.5)" }}>
+            <div style={{ fontSize:14,color:C.muted,fontFamily:F.body,marginBottom:6 }}>You're invited to join</div>
+            <div style={{ fontSize:32,lineHeight:1,fontWeight:700,fontStyle:"italic",fontFamily:F.main,color:C.white,textTransform:"uppercase",marginBottom:16 }}>{joinGroup.name}</div>
             {myGroup&&myGroup.id!==joinGroup.id&&(
-              <div style={{ fontSize:11,color:"rgba(255,193,7,0.8)",fontFamily:F.main,letterSpacing:0.5,marginBottom:16,background:"rgba(255,193,7,0.06)",border:"1px solid rgba(255,193,7,0.15)",borderRadius:6,padding:"6px 10px" }}>
-                ⚠ You'll leave "{myGroup.name}"
+              <div style={{ fontSize:14,color:C.muted,fontFamily:F.body,marginBottom:16,display:"flex",alignItems:"center",gap:8 }}>
+                <Icon name="info" />You'll leave {myGroup.name}
               </div>
             )}
             {myGroup&&myGroup.id===joinGroup.id&&(
-              <div style={{ fontSize:11,color:C.green,fontFamily:F.main,letterSpacing:0.5,marginBottom:16 }}>✓ You're already in this group</div>
+              <div style={{ fontSize:14,color:C.green,fontFamily:F.body,marginBottom:16,display:"flex",alignItems:"center",gap:8 }}><Icon name="check" />You're already in this group</div>
             )}
             <div style={{ display:"flex",gap:8 }}>
               <button onClick={()=>{ setJoinGroup(null); setPendingJoinToken(null); sessionStorage.removeItem("rlcs_pending_join"); }} disabled={joinLoading}
-                style={{ flex:1,padding:"11px 0",background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:8,color:C.muted,fontFamily:F.main,fontWeight:700,fontSize:13,cursor:"pointer",letterSpacing:1 }}>
+                style={{ ...BTN.secondary, flex:1, height:44 }}>
                 Cancel
               </button>
               {(!myGroup||myGroup.id!==joinGroup.id)&&(
                 <button onClick={handleJoinByToken} disabled={joinLoading}
-                  style={{ flex:2,padding:"11px 0",background:joinLoading?"rgba(217,166,83,0.4)":GOLD_GRAD,border:"none",borderRadius:8,color:"#151515",fontFamily:F.main,fontWeight:700,fontSize:13,cursor:joinLoading?"default":"pointer",letterSpacing:1,textTransform:"uppercase" }}>
-                  {joinLoading?"Joining…":"Join Group →"}
+                  style={{ ...BTN.primary, flex:2, height:44, opacity:joinLoading?0.5:1, cursor:joinLoading?"default":"pointer" }}>
+                  {joinLoading?"Joining…":"Join group"}
                 </button>
               )}
             </div>
@@ -3548,36 +3690,36 @@ export default function App() {
 
       {/* CHANGE GROUP MODAL */}
       {changeGroupModal&&(
-        <div onClick={()=>setChangeGroupModal(false)} style={{ position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:20 }}>
-          <div onClick={e=>e.stopPropagation()} style={{ background:C.surface,border:"1px solid rgba(255,255,255,0.1)",borderRadius:16,padding:32,width:"100%",maxWidth:380,boxShadow:"0 0 60px rgba(0,0,0,0.8)" }}>
-            <div style={{ fontSize:16,fontWeight:700,fontFamily:F.main,color:C.white,letterSpacing:2,textTransform:"uppercase",marginBottom:6 }}>🏠 Change Group</div>
-            <div style={{ fontSize:11,color:C.muted,fontFamily:F.body,marginBottom:20 }}>
-              {myGroup ? `Currently in: ${myGroup.name}` : "Currently in: Public"}<br/>Enter the code and password for your new group.
+        <div onClick={()=>setChangeGroupModal(false)} style={{ position:"fixed",inset:0,background:"rgba(8,8,9,0.84)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:20 }}>
+          <div role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()} style={{ background:C.surfaceHi,border:`1px solid ${C.line}`,borderRadius:16,padding:24,width:"100%",maxWidth:380,boxShadow:"0 18px 60px rgba(0,0,0,0.5)" }}>
+            <h3 style={{ ...SECTION_TITLE, fontSize:24 }}>Change group</h3>
+            <div style={{ fontSize:14,color:C.muted,fontFamily:F.body,marginBottom:20,lineHeight:1.5 }}>
+              Currently in {myGroup ? myGroup.name : "the public league"}. Enter the code and password of your new group.
             </div>
             <div style={{ display:"flex",flexDirection:"column",gap:12 }}>
-              <div style={{ background:"rgba(255,193,7,0.06)",border:"1px solid rgba(255,193,7,0.2)",borderRadius:8,padding:"8px 12px",fontSize:11,color:"rgba(255,193,7,0.85)",fontFamily:F.main,letterSpacing:0.5 }}>
-                ⚠ Legacy method — ask for an invite link for one-click joining
+              <div style={{ background:C.bgDeep,border:`1px solid ${C.line}`,borderRadius:8,padding:"8px 12px",fontSize:13,color:C.muted,fontFamily:F.body,display:"flex",gap:8,alignItems:"center" }}>
+                <Icon name="info" />An invite link joins in one tap. Ask a member for one
               </div>
               <div>
-                <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Group Code</div>
+                <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Group code</div>
                 <input value={cgCode} onChange={e=>{ setCgCode(e.target.value); setCgMsg(null); }} placeholder="e.g. the-squad"
                   style={{ ...inputStyle({ width:"100%", padding:"10px 12px", fontSize:14, boxSizing:"border-box" }) }} autoFocus />
               </div>
               <div>
-                <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:1,marginBottom:4,textTransform:"uppercase" }}>Group Password</div>
+                <div style={{ fontSize:13,color:C.muted,fontFamily:F.body,fontWeight:500,marginBottom:6 }}>Group password</div>
                 <div style={{ position:"relative" }}>
                   <input type={cgShowPass?"text":"password"} value={cgPass} onChange={e=>{ setCgPass(e.target.value); setCgMsg(null); }} placeholder="Group password"
                     style={{ ...inputStyle({ width:"100%", padding:"10px 40px 10px 12px", fontSize:14, boxSizing:"border-box" }) }} />
                   <PwToggle show={cgShowPass} onToggle={()=>setCgShowPass(v=>!v)} />
                 </div>
               </div>
-              {cgMsg&&<div style={{ fontSize:12,fontFamily:F.main,letterSpacing:0.5,color:cgMsg.ok?C.green:C.red }}>{cgMsg.ok?"✓":"⚠"} {cgMsg.text}</div>}
+              {cgMsg&&<div style={{ fontSize:14,fontFamily:F.body,color:cgMsg.ok?C.green:C.red,display:"flex",alignItems:"center",gap:6 }}><Icon name={cgMsg.ok?"check":"alert"} size={14} /> {cgMsg.text}</div>}
               <div style={{ display:"flex",gap:8,marginTop:4 }}>
-                <button onClick={()=>setChangeGroupModal(false)} style={{ flex:1,padding:"10px 0",background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:8,color:C.muted,fontFamily:F.main,fontWeight:700,fontSize:13,cursor:"pointer",letterSpacing:1 }}>
+                <button onClick={()=>setChangeGroupModal(false)} style={{ ...BTN.secondary, flex:1, height:44 }}>
                   Cancel
                 </button>
-                <button onClick={handleChangeGroup} disabled={cgLoading} style={{ flex:2,padding:"10px 0",background:cgLoading?"rgba(217,166,83,0.4)":GOLD_GRAD,border:"none",borderRadius:8,color:"#151515",fontFamily:F.main,fontWeight:700,fontSize:13,cursor:cgLoading?"default":"pointer",letterSpacing:1,textTransform:"uppercase" }}>
-                  {cgLoading?"Joining…":"Join Group →"}
+                <button onClick={handleChangeGroup} disabled={cgLoading} style={{ ...BTN.primary, flex:2, height:44, opacity:cgLoading?0.5:1, cursor:cgLoading?"default":"pointer" }}>
+                  {cgLoading?"Joining…":"Join group"}
                 </button>
               </div>
             </div>
@@ -3592,17 +3734,16 @@ export default function App() {
       )}
 
       {/* TOAST CONTAINER */}
-      <style>{`@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}`}</style>
       <div style={{ position:"fixed",bottom:20,right:20,zIndex:9999,display:"flex",flexDirection:"column",gap:8,pointerEvents:"none" }}>
         {toasts.map(t=>(
-          <div key={t.id} style={{ minWidth:280,maxWidth:360,background:C.surface,borderLeft:`3px solid ${t.type==="error"?C.red:t.type==="success"?C.green:C.blue}`,padding:"12px 16px",borderRadius:6,color:C.white,fontFamily:F.main,fontSize:13,fontWeight:600,boxShadow:"0 4px 20px rgba(0,0,0,0.25)",animation:"toastIn 0.2s ease",letterSpacing:0.5 }}>
-            {t.type==="error"?"⚠ ":t.type==="success"?"✓ ":"ℹ "}{t.msg}
+          <div key={t.id} role="status" style={{ minWidth:260,maxWidth:360,background:C.surfaceHi,border:`1px solid ${C.line}`,padding:"12px 16px",borderRadius:10,color:C.white,fontFamily:F.body,fontSize:14,fontWeight:500,boxShadow:"0 8px 24px rgba(0,0,0,0.35)",animation:`toastIn 0.2s ${EASE}`,display:"flex",alignItems:"center",gap:10 }}>
+            <span style={{ color:t.type==="error"?C.red:t.type==="success"?C.green:C.muted, lineHeight:0 }}><Icon name={t.type==="error"?"alert":t.type==="success"?"check":"info"} /></span>{t.msg}
           </div>
         ))}
       </div>
 
       {/* FOOTER */}
-      <div style={{ position:"relative",zIndex:1,borderTop:`1px solid rgba(217,166,83,0.2)`,padding:16,textAlign:"center",fontSize:10,color:"rgba(255,255,255,0.15)",fontFamily:F.main,letterSpacing:2,textTransform:"uppercase" }}>
+      <div style={{ position:"relative",zIndex:1,borderTop:`1px solid rgba(224,118,43,0.2)`,padding:16,textAlign:"center",fontSize:11,color:"rgba(255,255,255,0.15)",fontFamily:F.main,letterSpacing:0.6,textTransform:"uppercase" }}>
         RLCS Club Championship Kick-Off Predictor · Live Sync by Supabase
       </div>
     </div>

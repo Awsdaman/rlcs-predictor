@@ -11,7 +11,7 @@ A single-page React app that lets a friend group predict match scores for Rocket
 | Frontend    | React 19, Vite 8 (ES modules)       |
 | Backend     | Supabase (Postgres + Realtime)      |
 | Client lib  | `@supabase/supabase-js` v2          |
-| Fonts       | Google Fonts — Rajdhani / Inter (loaded via `<link>` in JSX) |
+| Fonts       | Google Fonts — Barlow (UI) / Barlow Condensed (headings, italic titles), loaded in `index.html` |
 | Deployment  | Vercel — auto-deploys on `git push origin main` |
 
 ---
@@ -23,7 +23,7 @@ rlcs-predictor/
 ├── src/
 │   ├── App.jsx        # Entire application — all components, data, logic
 │   ├── App.css        # Minimal global resets (most styling is inline)
-│   ├── index.css      # Body/html base styles
+│   ├── index.css      # Global base: reset, selection, focus ring, scrollbar, keyframes, reduced motion
 │   └── main.jsx       # ReactDOM.createRoot entry point
 ├── public/logos/      # Team logo PNGs (referenced as /logos/*.png)
 ├── index.html         # Vite entry HTML (loads main.jsx)
@@ -51,9 +51,19 @@ rlcs-predictor/
 | `BracketEditor`   | Admin UI to set team names for every group + playoff slot (datalist suggestions) |
 | `LoginScreen`     | Register / Login / Admin tabs (hashed passwords)                        |
 | `LoadingScreen`   | Spinner shown during initial data fetch                                 |
+| `TeamsPage`       | All 24 teams with roster, subs, coach and qualification route; eliminated teams dimmed |
 | `App` (default)   | Root: holds all state, loads data, subscribes to realtime, renders pages|
 
 ---
+
+## Visual design — "Copper Box broadcast"
+
+Direction and reasoning are in `PRODUCT.md`. In short:
+- **Tokens** live in `C` (graphite neutrals, copper `gold` accent, electric-blue `blue` = "you / your pick", `orange` = live only). Next event = swap the tokens.
+- Shared style helpers near the tokens: `BTN` (primary/secondary/danger), `FIELD_LABEL`, `SECTION_TITLE`, `PAGE_TITLE`, `chip()`, `EASE` (the one easing curve), `PageHead`.
+- `Icon` renders line icons (lucide geometry) from `ICON_PATHS`; no emoji in the UI.
+- Signature: `TornEdge` (the key art's sawtooth) appears only under the header and on the Up Next plate.
+- Rich colour only in three places: the Up Next copper plate (`PLATE`), the Grand Final card header, and the standings podium (`PODIUM_METAL`).
 
 ## Environment Variables
 
@@ -195,6 +205,7 @@ Sources: [blast.tv](https://blast.tv/rl/tournaments/rlcs-club-championship-kick-
 
 ### Key constants (top of App.jsx)
 - `TEAMS` — 24 teams `{ abbr, color, bg, logo }`; logos in `public/logos/` (the 11 newcomers' logos came from blast.tv), missing artwork falls back to the abbreviation badge.
+- `ROSTERS` / `TOP_SEEDS` — per-team players, subs, coach and qualification route (Liquipedia), shown on the Teams page.
 - `DEFAULT_KICKOFF` — all 46 matches; `round` (`UBR1`, `UBR2`, `UBQF`, `UBSF`, `UBF`, `LBR1`–`LBR4`, `LBQF`, `LBSF`, `LBF`, `GF`) drives the bracket pages.
 - `ADVANCEMENT` — winner/loser routing, copied 1:1 from blast.tv. Resolved against results and `bracket_teams` overrides by `resolveBracket`.
 - `GRAND_FINAL_ID` / `END_OF_DAY_MATCH_ID` — `ko_gf`; its result hides the momentum strip and opens the podium modal.
@@ -245,6 +256,7 @@ A single Supabase channel `"rlcs-live"` subscribes to `postgres_changes` on: `pl
 | Upper Bracket | `upper`      | UB tree ending in the Grand Final (click card → PredictPanel) |
 | Lower Bracket | `lower`      | LB tree ending in the Grand Final (click card → PredictPanel) |
 | Schedule      | `schedule`   | Every match, day by day                                     |
+| Teams         | `teams`      | All 24 teams with players, subs, coach and qualification (`ROSTERS`); eliminated teams dimmed |
 | My Group      | `mygroup`    | Only for private-group members: group standings, breakdown, members' picks, invite link |
 | Standings     | `leaderboard`| Ranked list + (admin) match-by-match breakdown table       |
 | Others' Picks | `others`     | View any player's predictions (locked matches only)        |
