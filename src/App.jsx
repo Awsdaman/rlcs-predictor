@@ -62,17 +62,6 @@ const C = {
 // Solid accent fill. Kept as a name so buttons keep one source of truth.
 const GOLD_GRAD  = C.gold;
 const NUM        = { fontVariantNumeric: 'tabular-nums' };  // scores never jitter
-// Each card carries its two teams' colours in from the edges. Kept at ~10%
-// alpha with a clear neutral centre so team identity reads at a glance without
-// the text losing contrast or the grid turning into a rainbow.
-const teamWash = (t1, t2, strength = 0.08) => {
-  const a = teamStyle(t1), b = teamStyle(t2);
-  const hex = Math.round(strength * 255).toString(16).padStart(2, "0");
-  const l = isTBDTeam(t1) ? "transparent" : `${a.color}${hex}`;
-  const r = isTBDTeam(t2) ? "transparent" : `${b.color}${hex}`;
-  if (l === "transparent" && r === "transparent") return null;
-  return `linear-gradient(90deg, ${l} 0%, transparent 30%, transparent 70%, ${r} 100%)`;
-};
 const PAGE_BG = C.bg;
 const HEADER_BG = "#0B0B0C";
 const EASE = "cubic-bezier(0.22,1,0.36,1)";   // the one easing curve
@@ -88,7 +77,7 @@ const BTN = {
   dangerSm:   { ...BTN_BASE, height:32, padding:"0 12px", fontSize:13, background:"rgba(229,72,77,0.1)", color:"#E5484D", border:"1px solid rgba(229,72,77,0.35)" },
 };
 const FIELD_LABEL = { fontSize:13, color:"#A1A1A6", fontFamily:"'Barlow', system-ui, sans-serif", fontWeight:500, marginBottom:6 };
-const SECTION_TITLE = { fontSize:20, lineHeight:1.1, fontWeight:600, fontFamily:"'Barlow Condensed', 'Barlow', sans-serif", color:"#EDEDEC",
+const SECTION_TITLE = { fontSize:22, lineHeight:1.1, fontWeight:700, fontStyle:"italic", fontFamily:"'Barlow Condensed', 'Barlow', sans-serif", color:"#EDEDEC",
                         textTransform:"uppercase", letterSpacing:0.3, margin:"0 0 6px" };
 // Page titles: the key art's heavy condensed italic caps, used for titles only.
 const PAGE_TITLE = { fontSize:30, lineHeight:1, fontWeight:700, fontStyle:"italic", fontFamily:"'Barlow Condensed', 'Barlow', sans-serif",
@@ -573,45 +562,61 @@ function TeamBadge({ name, size="sm", hideName=false }) {
 }
 
 // ─── BRACKET MATCH CARD ───────────────────────────────────────────────────────
-// A real component so the logo's error state is a legal hook rather than a
-// useState called inside a render callback.
-function BracketTeamRow({ name, score, isWinner, isPick, hasResult, tbdCard, last, chip = 24, nameSize = 14, pickLabel = "Your pick" }) {
+// Short form of a match label: "UB ROUND 1 M1" → "UB R1 M1", "UB SEMI FINAL 2" → "UB SF 2".
+const shortLabel = (m) => (m?.label || "")
+  .replace("ROUND ", "R").replace("QUARTER FINAL", "QF").replace("SEMI FINAL", "SF");
+// What an empty slot is waiting for, e.g. "Winner UB R1 M3" — read from the
+// same routing table the bracket resolves with, so it can never disagree.
+const slotSource = (matchId, slotNo) => {
+  const feed = FEEDS[`${matchId}:${slotNo}`];
+  if (!feed) return null;
+  const src = DEFAULT_KICKOFF.find(x => x.id === feed.src);
+  return `${feed.side === "winner" ? "Winner" : "Loser"} ${shortLabel(src)}`;
+};
+
+// Team logo on its own dark team tint; dashed square while the slot is empty.
+function LogoTile({ name, size = 28, dim = false }) {
   const [imgErr, setImgErr] = useState(false);
   const tbd = isTBDTeam(name);
   const t = teamStyle(name);
+  if (tbd) return <div style={{ width:size, height:size, borderRadius:size > 40 ? 10 : 6, border:`1px dashed ${C.lineStrong}`, flexShrink:0 }} />;
+  return (
+    <div style={{ width:size, height:size, borderRadius:size > 40 ? 10 : 6, background:t.bg, border:`1px solid ${t.color}40`,
+                  display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden", flexShrink:0,
+                  opacity: dim ? 0.5 : 1 }}>
+      {t.logo && !imgErr
+        ? <img src={t.logo} style={{ width:"84%", height:"84%", objectFit:"contain" }} onError={()=>setImgErr(true)} alt="" />
+        : <span style={{ fontSize:Math.round(size*0.34), fontWeight:600, color:t.color, fontFamily:F.main }}>{t.abbr}</span>}
+    </div>
+  );
+}
+
+function BracketTeamRow({ name, score, isWinner, isPick, hasResult, last, chip = 28, nameSize = 16, pickLabel = "Your pick", placeholder }) {
+  const tbd = isTBDTeam(name);
   const lost = hasResult && !isWinner;
   return (
     <div style={{
-      padding:"9px 12px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:10,
-      borderTop: last ? `1px ${tbdCard ? "dashed" : "solid"} ${C.lineSoft}` : "none",
-      background: isWinner ? "rgba(224,118,43,0.06)" : "transparent",
+      position:"relative", padding:"8px 12px", minHeight:44, display:"flex", alignItems:"center", justifyContent:"space-between", gap:10,
+      borderTop: last ? `1px solid ${C.lineSoft}` : "none",
+      background: isWinner ? "rgba(224,118,43,0.10)" : "transparent",
     }}>
+      {isWinner && <span aria-hidden="true" style={{ position:"absolute", left:0, top:6, bottom:6, width:3, borderRadius:"0 3px 3px 0", background:C.gold }} />}
       <div style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
-        {tbd ? (
-          <div style={{ width:chip, height:chip, borderRadius:4, border:`1px dashed ${C.lineSoft}`, flexShrink:0 }} />
-        ) : (
-          <div style={{ width:chip, height:chip, borderRadius:4, background:t.bg, border:`1px solid ${t.color}44`,
-                        display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden",
-                        flexShrink:0, opacity: lost ? 0.6 : 1 }}>
-            {t.logo && !imgErr
-              ? <img src={t.logo} style={{ width:"88%", height:"88%", objectFit:"contain" }} onError={()=>setImgErr(true)} alt="" />
-              : <span style={{ fontSize:11, fontWeight:600, color:t.color, fontFamily:F.main }}>{t.abbr}</span>}
-          </div>
-        )}
-        <span style={{
-          fontSize:nameSize, fontWeight:600, fontFamily:F.main, letterSpacing:0.2,
-          color: tbd ? C.dimmer : isWinner ? C.goldLight : lost ? C.muted : C.white,
-          whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis",
-        }}>{tbd ? "TBD" : name}</span>
+        <LogoTile name={name} size={chip} dim={lost} />
+        {tbd
+          ? <span style={{ fontSize:13, fontFamily:F.body, color:C.dim, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{placeholder || "TBD"}</span>
+          : <span style={{ fontSize:nameSize, fontWeight:600, fontFamily:F.main, textTransform:"uppercase", letterSpacing:0.2,
+                           color: isWinner ? C.white : lost ? C.dim : C.white,
+                           whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{name}</span>}
       </div>
-      <div style={{ display:"flex", alignItems:"center", gap:9, flexShrink:0 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
         {!hasResult && isPick && (
           <span style={{ fontSize:12, fontWeight:500, fontFamily:F.body, color:C.blue, display:"inline-flex", alignItems:"center", gap:6, whiteSpace:"nowrap" }}>
             <span style={{ width:6, height:6, borderRadius:"50%", background:C.blue }} />{pickLabel}</span>
         )}
         {hasResult && (
-          <span style={{ ...NUM, fontSize:22, fontWeight:600, fontFamily:F.main, lineHeight:1,
-                         color: isWinner ? C.goldLight : C.dim }}>{score}</span>
+          <span style={{ ...NUM, fontSize:24, fontWeight:700, fontStyle:"italic", fontFamily:F.main, lineHeight:1,
+                         color: isWinner ? C.goldLight : C.dimmer }}>{score}</span>
         )}
       </div>
     </div>
@@ -630,43 +635,37 @@ function BracketCard({ match, result, pred, onClick, isSelected, now, isAdmin })
   const predictable = !tbd && !res && !locked;
   const hovering = hover && predictable;
 
-  // Weight maps to stakes: a dead TBD slot sinks, a decided card carries its
-  // outcome hue, a live one lifts. Depth is value + one hairline, never glow.
   const border =
-      tbd        ? `1px dashed ${C.lineSoft}`
-    : isSelected ? `1.5px solid ${C.gold}`
-    : score===3  ? "1px solid rgba(76,195,138,0.4)"
-    : score===1  ? "1px solid rgba(224,118,43,0.4)"
-    : live       ? "1px solid rgba(239,91,63,0.4)"
-    : hovering   ? `1px solid ${C.lineStrong}`
+      isSelected ? `1.5px solid ${C.gold}`
+    : live       ? `1px solid ${C.orange}`
+    : hovering   ? "1px solid rgba(224,118,43,0.55)"
+    : score===3  ? "1px solid rgba(76,195,138,0.45)"
+    : score===1  ? "1px solid rgba(224,118,43,0.35)"
+    : tbd        ? `1px solid ${C.lineSoft}`
     :              `1px solid ${C.line}`;
-  const base = tbd ? C.bgDeep : (isSelected || live || hovering) ? C.surfaceHi : C.surface;
-  const wash = tbd ? null : teamWash(t1, t2, hovering || isSelected ? 0.12 : 0.07);
-  const fill = wash ? `${wash}, ${base}` : base;
 
   return (
     <div onClick={onClick} onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
-      role={onClick ? "button" : undefined} tabIndex={onClick ? 0 : undefined}
-      onKeyDown={onClick ? (e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); onClick(); } } : undefined}
+      role={predictable ? "button" : undefined} tabIndex={predictable ? 0 : undefined}
+      aria-pressed={predictable ? isSelected : undefined}
+      onKeyDown={predictable ? (e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); onClick(); } } : undefined}
       style={{
-      background: fill,
+      background: tbd ? C.bgDeep : (isSelected || hovering) ? C.surfaceHi : C.surface,
       border,
-      borderRadius:10, overflow:"hidden", width:"100%", cursor: predictable ? "pointer" : "default",
+      borderRadius:12, overflow:"hidden", width:"100%", cursor: predictable ? "pointer" : "default",
       transition:`background-color 0.15s ${EASE}, border-color 0.15s ${EASE}`,
     }}>
-      <div style={{ padding:"6px 12px", background: tbd ? "transparent" : "rgba(0,0,0,0.2)",
-                    borderBottom:`1px ${tbd ? "dashed" : "solid"} ${C.lineSoft}`,
-                    display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, minHeight:26 }}>
-        <span style={{ fontSize:13, color: tbd ? C.dimmer : isSelected ? C.goldLight : C.muted, fontFamily:F.main,
+      <div style={{ padding:"0 12px", height:34, borderBottom:`1px solid ${C.lineSoft}`,
+                    display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
+        <span style={{ fontSize:14, color: isSelected ? C.goldLight : tbd ? C.dim : C.muted, fontFamily:F.main,
                        fontWeight:600, letterSpacing:0.4, textTransform:"uppercase",
-                       whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{match.label}</span>
+                       whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{shortLabel(match)}</span>
         {score !== null && <ScoreChip score={score} />}
         {score === null && !res && !tbd && !match.timeTbd && (
           <CountdownPill lockTime={getLockTime(match).toISOString()} now={now} startTime={match.startTime} />
         )}
-        {score === null && !res && !tbd && match.timeTbd && (
-          <TimeTbdTag />
-        )}
+        {score === null && !res && !tbd && match.timeTbd && <TimeTbdTag />}
+        {score === null && !res && tbd && <span style={{ fontSize:12, color:C.dim, fontFamily:F.body }}>Best of {match.bo}</span>}
       </div>
       {isAdmin && !tbd && (
         <div style={{ fontSize:11, color:C.dim, fontFamily:"ui-monospace, monospace", padding:"4px 12px",
@@ -674,8 +673,8 @@ function BracketCard({ match, result, pred, onClick, isSelected, now, isAdmin })
           {match.timeTbd ? `${match.startTime.slice(0,10)} · time TBD` : `${match.startTime} · locks ${fmtTime(getLockTime(match).toISOString())}`}
         </div>
       )}
-      <BracketTeamRow name={t1} score={res?.score1} isWinner={res?.winner===t1} isPick={pred?.winner===t1} hasResult={!!res} tbdCard={tbd} />
-      <BracketTeamRow name={t2} score={res?.score2} isWinner={res?.winner===t2} isPick={pred?.winner===t2} hasResult={!!res} tbdCard={tbd} last />
+      <BracketTeamRow name={t1} score={res?.score1} isWinner={res?.winner===t1} isPick={pred?.winner===t1} hasResult={!!res} placeholder={slotSource(match.id, 1)} />
+      <BracketTeamRow name={t2} score={res?.score2} isWinner={res?.winner===t2} isPick={pred?.winner===t2} hasResult={!!res} placeholder={slotSource(match.id, 2)} last />
       {res && !isAdmin && <PredictionResultStrip pred={pred} result={res} compact />}
     </div>
   );
@@ -807,38 +806,33 @@ function MomentumStrip({ now, results, totalMatches }) {
       ? <>Tournament complete · <span style={{ color:C.white, fontWeight:500 }}>{decided} of {totalMatches}</span> matches decided</>
       : <>Day {currentIdx+1} of {EVENT_DAYS.length} · <span style={{ color:C.white, fontWeight:500 }}>{stage}</span> · {decided} of {totalMatches} matches decided</>;
 
+  const weekday = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { weekday:"short", timeZone:"UTC" });
   return (
-    <div style={{ borderBottom:`1px solid ${C.lineSoft}`, padding:"24px 20px 14px" }}>
-      <div style={{ maxWidth:1440, margin:"0 auto", display:"flex", alignItems:"center", gap:16, flexWrap:"wrap" }}>
-        <div style={{ display:"flex", alignItems:"flex-start" }}>
+    <div style={{ borderBottom:`1px solid ${C.lineSoft}`, padding:"24px 20px 16px" }}>
+      <div style={{ maxWidth:1440, margin:"0 auto" }}>
+        <div style={{ display:"flex", gap:6, overflowX:"auto", scrollbarWidth:"none", paddingBottom:2 }}>
           {EVENT_DAYS.map((day, i) => {
             const past    = i < currentIdx;
             const current = i === currentIdx;
-            const next    = i === currentIdx + 1;
-            const dot = current
-              ? { width:11, height:11, background:C.gold, border:`2px solid ${C.bg}`, outline:`1px solid ${C.gold}` }
-              : past
-                ? { width:9, height:9, background:C.gold, border:"none" }
-                : { width:9, height:9, background:"transparent",
-                    border:`1px ${next ? "solid" : "dashed"} ${C.lineStrong}` };
-            const labelColor = current ? C.goldLight : past ? C.muted : next ? C.dim : C.dimmer;
             return (
-              <div key={day.iso} style={{ display:"flex", alignItems:"flex-start" }}>
-                <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:6 }}>
-                  <div style={{ ...dot, borderRadius:"50%", boxSizing:"border-box" }} />
-                  <span style={{ ...NUM, fontSize:12, fontFamily:F.body, fontWeight: current?600:500,
-                                 color:labelColor, whiteSpace:"nowrap" }}>{day.label}</span>
+              <div key={day.iso} aria-current={current ? "date" : undefined}
+                style={{ flex:"1 0 128px", minWidth:128, borderRadius:10, padding:"8px 12px",
+                         background: current ? PLATE : past ? C.surface : "transparent",
+                         border: current ? "1px solid transparent" : `1px solid ${past ? C.line : C.lineSoft}`,
+                         color: current ? PLATE_INK : past ? C.muted : C.dim }}>
+                <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:6 }}>
+                  <span style={{ ...NUM, fontSize:18, lineHeight:1, fontWeight:700, fontStyle:"italic", fontFamily:F.main, textTransform:"uppercase",
+                                 color: current ? PLATE_INK : past ? C.muted : C.white }}>{weekday(day.iso)} {day.label.split(" ")[1]}</span>
+                  {past && <span style={{ color:C.green, lineHeight:0 }}><Icon name="check" size={14} /></span>}
+                  {current && <span style={{ fontSize:12, fontWeight:600, fontFamily:F.body }}>Today</span>}
                 </div>
-                {i < EVENT_DAYS.length-1 && (
-                  <div style={{ width:26, height:1, margin:"0 2px 17px",
-                                background: past ? C.gold : C.lineStrong, alignSelf:"center" }} />
-                )}
+                <div style={{ fontSize:12, fontFamily:F.body, marginTop:4, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis",
+                              opacity: current ? 0.8 : 1 }}>{day.stage}</div>
               </div>
             );
           })}
         </div>
-        <div style={{ width:1, height:22, background:C.lineSoft, flexShrink:0 }} />
-        <div style={{ ...NUM, fontSize:14, fontFamily:F.body, color:C.muted }}>{statusLine}</div>
+        <div style={{ ...NUM, fontSize:14, fontFamily:F.body, color:C.muted, marginTop:10 }}>{statusLine}</div>
       </div>
     </div>
   );
@@ -858,7 +852,7 @@ const CARD_W     = 300;
 const PO_CARD_W  = 280;   // playoffs run four columns, so QF/SF are narrower
 const PO_FINAL_W = 300;
 const QUALIFY_W  = 104;
-const HEAD_H     = 44;
+const HEAD_H     = 56;
 
 function Slot({ children, pad = 7 }) {
   return <div style={{ flex:1, display:"flex", alignItems:"center", minHeight:0, padding:`${pad}px 0` }}>{children}</div>;
@@ -867,9 +861,9 @@ function Slot({ children, pad = 7 }) {
 function RoundCol({ label, sub, color, w = CARD_W, children }) {
   return (
     <div style={{ flex:`0 0 ${w}px`, width:w, display:"flex", flexDirection:"column" }}>
-      <div style={{ height:HEAD_H, display:"flex", flexDirection:"column", justifyContent:"flex-end", paddingBottom:10 }}>
-        {label && <span style={{ fontSize:16, fontWeight:600, color:color||C.white, fontFamily:F.main, letterSpacing:0.3, textTransform:"uppercase" }}>{label}</span>}
-        {sub && <span style={{ fontSize:12, color:C.dim, fontFamily:F.body, marginTop:2 }}>{sub}</span>}
+      <div style={{ height:HEAD_H, display:"flex", flexDirection:"column", justifyContent:"flex-end", paddingBottom:12 }}>
+        {label && <span style={{ fontSize:22, lineHeight:1, fontWeight:700, fontStyle:"italic", color:color||C.white, fontFamily:F.main, textTransform:"uppercase" }}>{label}</span>}
+        {sub && <span style={{ ...NUM, fontSize:13, color:C.dim, fontFamily:F.body, marginTop:4 }}>{sub}</span>}
       </div>
       <div style={{ flex:1, display:"flex", flexDirection:"column" }}>{children}</div>
     </div>
@@ -953,17 +947,24 @@ const washStyle = (grad) => ({
 // Shown as two trees (Upper, Lower) plus a schedule list. Both trees end in the
 // Grand Final card. Column order follows the official wiring in ADVANCEMENT:
 // a LineCol means "winner goes straight across", an ElbowCol joins two matches.
-const KO_CARD_W  = 260;
-const KO_FINAL_W = 290;
+const KO_CARD_W  = 272;
+const KO_FINAL_W = 300;
 
-// Page header: condensed italic title + one plain line of facts.
-function PageHead({ title, sub, hint }) {
+// Page header: copper eyebrow, the key art's heavy italic title, one line of
+// facts, and a short copper sawtooth rule — the Up Next plate's language in
+// miniature so every tab opens the same way.
+function PageHead({ eyebrow, title, sub, hint, right }) {
   return (
-    <div style={{ marginBottom:24 }}>
-      <h2 style={PAGE_TITLE}>{title}</h2>
-      {sub && <div style={{ ...NUM, fontSize:14, color:C.dim, fontFamily:F.body, marginTop:6, lineHeight:1.5 }}>
-        {sub}{hint && <> · <span style={{ color:C.muted }}>{hint}</span></>}
-      </div>}
+    <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:16, flexWrap:"wrap", marginBottom:28 }}>
+      <div style={{ minWidth:0 }}>
+        {eyebrow && <div style={{ fontSize:14, fontWeight:600, fontFamily:F.main, color:C.gold, letterSpacing:0.6, textTransform:"uppercase", marginBottom:6 }}>{eyebrow}</div>}
+        <h2 style={{ ...PAGE_TITLE, fontSize:44 }}>{title}</h2>
+        <TornEdge color={C.gold} height={6} style={{ width:88, marginTop:10 }} />
+        {sub && <div style={{ ...NUM, fontSize:15, color:C.muted, fontFamily:F.body, marginTop:12, lineHeight:1.5 }}>
+          {sub}{hint && <> · <span style={{ color:C.white }}>{hint}</span></>}
+        </div>}
+      </div>
+      {right}
     </div>
   );
 }
@@ -993,8 +994,8 @@ function GrandFinalCol({ gf, cp }) {
   return (
     <div style={{ flex:`0 0 ${KO_FINAL_W}px`, width:KO_FINAL_W, display:"flex", flexDirection:"column" }}>
       <div style={{ height:HEAD_H, display:"flex", flexDirection:"column", justifyContent:"flex-end", paddingBottom:10 }}>
-        <span style={{ fontSize:16, fontWeight:600, color:C.goldLight, fontFamily:F.main, letterSpacing:0.3, textTransform:"uppercase" }}>Grand Final</span>
-        <span style={{ fontSize:12, color:C.dim, fontFamily:F.body, marginTop:2 }}>Dec 13 · Bo7</span>
+        <span style={{ fontSize:22, lineHeight:1, fontWeight:700, fontStyle:"italic", color:C.goldLight, fontFamily:F.main, textTransform:"uppercase" }}>Grand Final</span>
+        <span style={{ fontSize:13, color:C.dim, fontFamily:F.body, marginTop:4 }}>Dec 13 · Bo7</span>
       </div>
       <div style={{ flex:1, display:"flex", flexDirection:"column" }}>
         {gf.map(m => (
@@ -1017,7 +1018,7 @@ function UpperBracketPage({ matches, predictions, results, playerId, onPredict, 
 
   return (
     <div>
-      <PageHead title="Upper bracket" sub="Dec 9–12 · Top 8 seeds start in Round 2 · R1, R2 and QF Bo5 · Semis and Final Bo7" hint="Tap an open match to predict" />
+      <PageHead eyebrow="Dec 9–12" title="Upper bracket" sub="Top 8 seeds start in Round 2 · R1, R2 and QF Bo5 · Semis and Final Bo7" hint="Tap an open match to predict" />
       <div style={washStyle("transparent")}>
         <div style={{ display:"flex", alignItems:"stretch", minWidth:1900, minHeight:900, padding:6 }}>
           {col("UBR1", "Round 1", "Dec 9 · Bo5")}
@@ -1056,7 +1057,7 @@ function LowerBracketPage({ matches, predictions, results, playerId, onPredict, 
 
   return (
     <div>
-      <PageHead title="Lower bracket" sub="Dec 10–13 · One loss here is elimination · R1 and R2 Bo5 · R3 onward Bo7" hint="Tap an open match to predict" />
+      <PageHead eyebrow="Dec 10–13 · One loss and you're out" title="Lower bracket" sub="R1 and R2 Bo5 · R3 onward Bo7" hint="Tap an open match to predict" />
       <div style={washStyle("transparent")}>
         <div style={{ display:"flex", alignItems:"stretch", minWidth:2450, minHeight:900, padding:6 }}>
           {col("LBR1", "Round 1", "Dec 10 · Bo5")}
@@ -1093,7 +1094,7 @@ function KickoffSchedulePage({ matches, predictions, results, playerId, onPredic
   const { selected, setSelected, selectedMatch } = usePickState(matches, results, now);
   return (
     <div>
-      <PageHead title="Schedule" sub={`${matches.length} matches · Dec 9 times confirmed, later times TBD · All times KSA`} hint="Tap an open match to predict" />
+      <PageHead eyebrow="All times KSA" title="Schedule" sub={`${matches.length} matches over five days · Dec 9 times confirmed, later times TBD`} hint="Tap an open match to predict" />
       <ScheduleView matches={matches} results={results} predictions={predictions}
         playerId={playerId} now={now} selected={selected} onSelect={setSelected} />
       <PickPanelSlot selected={selected} selectedMatch={selectedMatch} playerId={playerId} results={results}
@@ -1103,30 +1104,19 @@ function KickoffSchedulePage({ matches, predictions, results, playerId, onPredic
 }
 
 // ─── SCHEDULE VIEW — a timeline, not a stack of cards ────────────────────────
-function ScheduleFixtureSide({ name, align, dimmed }) {
-  const [imgErr, setImgErr] = useState(false);
+function ScheduleTeamLine({ name, score, won, lost, isPick, placeholder }) {
   const tbd = isTBDTeam(name);
-  const t = teamStyle(name);
-  const chip = tbd
-    ? <div style={{ width:24, height:24, borderRadius:4, border:`1px dashed ${C.lineSoft}`, flexShrink:0 }} />
-    : <div style={{ width:24, height:24, borderRadius:4, background:t.bg, border:`1px solid ${t.color}44`,
-                    display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden",
-                    flexShrink:0, opacity: dimmed ? 0.6 : 1 }}>
-        {t.logo && !imgErr
-          ? <img src={t.logo} style={{ width:"88%", height:"88%", objectFit:"contain" }} onError={()=>setImgErr(true)} alt="" />
-          : <span style={{ fontSize:11, fontWeight:600, color:t.color, fontFamily:F.main }}>{t.abbr}</span>}
-      </div>;
-  const label = (
-    <span style={{ fontSize:16, fontWeight:600, fontFamily:F.main, letterSpacing:0.2,
-                   color: tbd ? C.dimmer : dimmed ? C.muted : C.white,
-                   whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
-      {tbd ? "TBD" : name}
-    </span>
-  );
   return (
-    <div style={{ display:"flex", alignItems:"center", gap:9, minWidth:0, flex:1,
-                  justifyContent: align==="right" ? "flex-end" : "flex-start" }}>
-      {align==="right" ? <>{label}{chip}</> : <>{chip}{label}</>}
+    <div style={{ display:"flex", alignItems:"center", gap:10, minWidth:0, height:32 }}>
+      <LogoTile name={name} size={26} dim={lost} />
+      <span style={{ flex:1, minWidth:0, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis",
+                     ...(tbd
+                       ? { fontSize:13, fontFamily:F.body, color:C.dim }
+                       : { fontSize:17, fontWeight:600, fontFamily:F.main, textTransform:"uppercase", letterSpacing:0.2, color: lost ? C.dim : C.white }) }}>
+        {tbd ? (placeholder || "TBD") : name}
+      </span>
+      {isPick && score == null && <span title="Your pick" style={{ width:7, height:7, borderRadius:"50%", background:C.blue, flexShrink:0 }} />}
+      {score != null && <span style={{ ...NUM, fontSize:22, lineHeight:1, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color: won ? C.goldLight : C.dimmer }}>{score}</span>}
     </div>
   );
 }
@@ -1180,30 +1170,45 @@ function PredictionResultStrip({ pred, result, compact=false }) {
 }
 
 function ScheduleView({ matches, results, predictions, playerId, now, selected, onSelect }) {
-  const fmtDay  = (iso) => new Date(iso).toLocaleDateString("en-US", { timeZone:"Asia/Riyadh", weekday:"long", month:"short", day:"numeric" });
   const fmtHour = (iso) => new Date(iso).toLocaleTimeString("en-US", { timeZone:"Asia/Riyadh", hour:"2-digit", minute:"2-digit", hour12:false });
 
+  // Grouped by event day (late-night KSA matches stay with the day they belong
+  // to), the same rule Up Next and the day strip use.
   const sorted = [...matches].sort((a,b) => new Date(a.startTime) - new Date(b.startTime));
   const days = [];
   sorted.forEach(m => {
-    const d = fmtDay(m.startTime);
+    const d = ksaEventDay(m.startTime);
     const last = days[days.length-1];
-    if (!last || last.day !== d) days.push({ day:d, matches:[m] }); else last.matches.push(m);
+    if (!last || last.key !== d) days.push({ key:d, matches:[m] }); else last.matches.push(m);
   });
+  const dayInfo = (key) => {
+    const [mm, dd, yyyy] = key.split("/");
+    const iso = `${yyyy}-${mm}-${dd}`;
+    const ev = EVENT_DAYS.find(x => x.iso === iso);
+    const name = new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { weekday:"long", month:"short", day:"numeric", timeZone:"UTC" });
+    return { name, stage: ev?.stage, n: ev ? EVENT_DAYS.indexOf(ev) + 1 : null };
+  };
 
   return (
     <div>
-      {days.map(d => (
-        <div key={d.day} style={{ marginBottom:32 }}>
-          <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:14 }}>
-            <span style={{ fontSize:20, fontWeight:700, fontStyle:"italic", color:C.white, fontFamily:F.main, textTransform:"uppercase", flexShrink:0 }}>{d.day}</span>
-            <div style={{ height:1, flex:1, background:C.lineSoft }} />
-            <span style={{ fontSize:13, color:C.dim, fontFamily:F.body, flexShrink:0 }}>
-              {d.matches.length} matches{d.matches.every(m=>m.timeTbd) ? " · times TBD" : ""}
+      {days.map(d => {
+        const info = dayInfo(d.key);
+        const decided = d.matches.filter(m => results[m.id]).length;
+        return (
+        <section key={d.key} style={{ marginBottom:40 }}>
+          <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:12, flexWrap:"wrap", marginBottom:14,
+                        paddingBottom:12, borderBottom:`1px solid ${C.line}` }}>
+            <div>
+              {info.n && <div style={{ fontSize:14, fontWeight:600, fontFamily:F.main, color:C.gold, letterSpacing:0.6, textTransform:"uppercase" }}>Day {info.n}{info.stage ? ` · ${info.stage}` : ""}</div>}
+              <div style={{ fontSize:30, lineHeight:1, fontWeight:700, fontStyle:"italic", color:C.white, fontFamily:F.main, textTransform:"uppercase", marginTop:4 }}>{info.name}</div>
+            </div>
+            <span style={{ ...NUM, fontSize:14, color:C.dim, fontFamily:F.body }}>
+              {d.matches.length} matches{decided ? ` · ${decided} played` : ""}{d.matches.every(m=>m.timeTbd) ? " · times TBD" : ""}
             </span>
           </div>
 
-          {d.matches.map((m, i) => {
+          <div style={{ display:"grid", gap:10, gridTemplateColumns:"repeat(auto-fill, minmax(min(100%, 420px), 1fr))" }}>
+          {d.matches.map(m => {
             const res    = results[m.id];
             const pred   = playerId ? predictions[playerId]?.[m.id] : null;
             const locked = isLocked(m, now);
@@ -1211,50 +1216,48 @@ function ScheduleView({ matches, results, predictions, playerId, now, selected, 
             const msLeft = getLockTime(m).getTime() - now;
             const urgent = !locked && msLeft < 3600000;
             const isSel  = selected === m.id;
+            const open   = isPredictable(m, res, now);
 
-            const statusWord  = res ? "Final" : m.timeTbd ? "Time TBD" : live ? "Live" : locked ? "Locked" : urgent ? "Locking" : "Upcoming";
-            const statusColor = res ? C.green : live ? C.orange : urgent ? C.red : C.muted;
-            const timeColor   = res ? C.white : live ? C.orange : urgent ? C.red : C.white;
+            const statusWord  = res ? "Final" : m.timeTbd ? "Open" : live ? "Live" : locked ? "Locked" : urgent ? "Locking soon" : "Upcoming";
+            const statusColor = res ? C.green : live ? C.orange : urgent ? C.red : C.dim;
 
             return (
               <div key={m.id}
-                onClick={()=>{ if(isPredictable(m, res, now)) onSelect(isSel ? null : m.id); }}
-                role={isPredictable(m, res, now) ? "button" : undefined} tabIndex={isPredictable(m, res, now) ? 0 : undefined}
-                onKeyDown={(e)=>{ if((e.key==="Enter"||e.key===" ") && isPredictable(m, res, now)){ e.preventDefault(); onSelect(isSel ? null : m.id); } }}
-                style={{ display:"flex", gap:12, padding:"12px 0", cursor: isPredictable(m, res, now) ? "pointer" : "default",
-                         borderBottom: i === d.matches.length-1 ? "none" : `1px solid ${C.lineSoft}` }}>
-                <div style={{ width:64, flexShrink:0, textAlign:"right" }}>
-                  <div style={{ ...NUM, fontSize:16, fontWeight:600, fontFamily:F.main, color:timeColor, lineHeight:1.2 }}>
+                onClick={()=>{ if(open) onSelect(isSel ? null : m.id); }}
+                role={open ? "button" : undefined} tabIndex={open ? 0 : undefined} aria-pressed={open ? isSel : undefined}
+                onKeyDown={(e)=>{ if((e.key==="Enter"||e.key===" ") && open){ e.preventDefault(); onSelect(isSel ? null : m.id); } }}
+                style={{ display:"flex", borderRadius:12, overflow:"hidden", cursor: open ? "pointer" : "default",
+                         background: isSel ? C.surfaceHi : C.surface,
+                         border: `${isSel ? 1.5 : 1}px solid ${isSel ? C.gold : live ? C.orange : C.line}`,
+                         transition:`background-color 0.15s ${EASE}, border-color 0.15s ${EASE}` }}>
+                {/* time block */}
+                <div style={{ width:88, flexShrink:0, padding:"12px 0", textAlign:"center", background:C.bgDeep,
+                              borderRight:`1px solid ${C.lineSoft}`, display:"flex", flexDirection:"column", justifyContent:"center" }}>
+                  <div style={{ ...NUM, fontSize:24, lineHeight:1, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color: live ? C.orange : C.white }}>
                     {m.timeTbd ? "TBD" : fmtHour(m.startTime)}
                   </div>
-                  <div style={{ fontSize:12, fontWeight:500, fontFamily:F.body, color:statusColor, marginTop:2 }}>
-                    {statusWord}
-                  </div>
+                  <div style={{ fontSize:12, fontWeight:500, fontFamily:F.body, color:statusColor, marginTop:6 }}>{statusWord}</div>
                 </div>
-                <div style={{ width:1, background:C.lineSoft, flexShrink:0 }} />
-                <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontSize:13, fontFamily:F.main, fontWeight:600, letterSpacing:0.3,
-                                textTransform:"uppercase", color: isSel ? C.goldLight : C.dim, marginBottom:6 }}>
-                    {m.group?`Group ${m.group} · `:""}{m.label} · Bo{m.bo||5}{isSel?" · Selected":""}
+                <div style={{ flex:1, minWidth:0, padding:"10px 14px" }}>
+                  <div style={{ display:"flex", justifyContent:"space-between", gap:8, marginBottom:4 }}>
+                    <span style={{ fontSize:13, fontFamily:F.main, fontWeight:600, letterSpacing:0.4, textTransform:"uppercase", color: isSel ? C.goldLight : C.muted }}>
+                      {shortLabel(m)}
+                    </span>
+                    <span style={{ fontSize:12, fontFamily:F.body, color:C.dim }}>Bo{m.bo||5}</span>
                   </div>
-                  <div style={{ display:"flex", alignItems:"center", gap:12, justifyContent:"space-between" }}>
-                    <ScheduleFixtureSide name={m.team1} align="left" dimmed={!!res && res.winner!==m.team1} />
-                    {res ? (
-                      <span style={{ ...NUM, fontSize:18, fontWeight:600, fontFamily:F.main, color:C.white, flexShrink:0 }}>
-                        {res.score1} – {res.score2}
-                      </span>
-                    ) : (
-                      <span style={{ fontSize:13, fontFamily:F.body, color:C.dim, flexShrink:0 }}>vs</span>
-                    )}
-                    <ScheduleFixtureSide name={m.team2} align="right" dimmed={!!res && res.winner!==m.team2} />
-                  </div>
+                  <ScheduleTeamLine name={m.team1} score={res?.score1} won={res?.winner===m.team1} lost={!!res && res.winner!==m.team1}
+                    isPick={pred?.winner===m.team1} placeholder={slotSource(m.id, 1)} />
+                  <ScheduleTeamLine name={m.team2} score={res?.score2} won={res?.winner===m.team2} lost={!!res && res.winner!==m.team2}
+                    isPick={pred?.winner===m.team2} placeholder={slotSource(m.id, 2)} />
                   {res && playerId && <PredictionResultStrip pred={pred} result={res} />}
                 </div>
               </div>
             );
           })}
-        </div>
-      ))}
+          </div>
+        </section>
+        );
+      })}
     </div>
   );
 }
@@ -1291,9 +1294,9 @@ function FinalCard({ match, result, pred, onClick, isSelected, now, isAdmin, hea
       )}
       <div style={{ padding:"4px 0" }}>
         <BracketTeamRow name={match.team1} score={res?.score1} isWinner={res?.winner===match.team1}
-          isPick={pred?.winner===match.team1} hasResult={!!res} tbdCard={tbd} chip={chip} nameSize={nameSize} />
+          isPick={pred?.winner===match.team1} hasResult={!!res} chip={chip} nameSize={nameSize} placeholder={slotSource(match.id, 1)} />
         <BracketTeamRow name={match.team2} score={res?.score2} isWinner={res?.winner===match.team2}
-          isPick={pred?.winner===match.team2} hasResult={!!res} tbdCard={tbd} chip={chip} nameSize={nameSize} last />
+          isPick={pred?.winner===match.team2} hasResult={!!res} chip={chip} nameSize={nameSize} placeholder={slotSource(match.id, 2)} last />
       </div>
       {res && !isAdmin && <PredictionResultStrip pred={pred} result={res} compact />}
     </div>
@@ -1987,22 +1990,22 @@ function StandingsRow({ p, rank=0, isMe, groupLabel, predCount, totalMatches, ti
                 : (isMe && tintMe) ? "rgba(59,164,232,0.05)" : "transparent",
       borderLeft: (isMe && tintMe) ? `2px solid ${C.blue}` : "2px solid transparent",
     }}>
-      <span style={{ ...NUM, width:34, textAlign:"center", fontFamily:F.main, fontWeight:600,
-                     fontSize: rank===0?26:22, color: rank===0?C.gold : rank<3?C.muted : C.dim }}>
+      <span style={{ ...NUM, width:40, textAlign:"center", fontFamily:F.main, fontWeight:700, fontStyle:"italic",
+                     fontSize: rank===0?32:26, color: rank===0?C.gold : isMe&&tintMe?C.blue : rank<3?C.muted : C.dim }}>
         {String(rank+1).padStart(2,"0")}
       </span>
       <div style={{ flex:1, minWidth:0 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
-          <span style={{ fontFamily:F.main, fontWeight:600, fontSize: rank===0?16:15, color:C.white }}>{p.nickname}</span>
+          <span style={{ fontFamily:F.main, fontWeight:600, fontSize: rank===0?20:18, color:C.white, letterSpacing:0.2 }}>{p.nickname}</span>
           {isMe && <Badge text="You" color={C.blue} fill="rgba(59,164,232,0.15)" line="rgba(59,164,232,0.35)" />}
           {groupLabel && <Badge text={groupLabel} color={C.gold} fill="rgba(224,118,43,0.15)" line="rgba(224,118,43,0.3)" />}
         </div>
-        <div style={{ fontSize:11.5, fontFamily:F.body, color:C.muted, marginTop:3 }}>
+        <div style={{ fontSize:13, fontFamily:F.body, color:C.dim, marginTop:2 }}>
           {predCount}/{totalMatches} predicted
           {p.bonus !== 0 && <span> · {p.bonus > 0 ? "+" : "−"}{Math.abs(p.bonus)} bonus</span>}
         </div>
       </div>
-      <div style={{ ...NUM, fontFamily:F.main, fontWeight:600, fontSize: rank===0?28:24,
+      <div style={{ ...NUM, fontFamily:F.main, fontWeight:700, fontStyle:"italic", fontSize: rank===0?34:28, lineHeight:1,
                     color: rank===0?C.gold:C.white, flexShrink:0 }}>
         {p.score}<span style={{ fontSize:13, color:C.dim, marginLeft:4, fontFamily:F.body, fontWeight:500 }}>pts</span>
       </div>
@@ -2039,12 +2042,12 @@ function StandingsPodium({ rows, authId }) {
         const m = PODIUM_METAL[rank];
         return (
           <div key={player.id} style={{ minWidth:0, textAlign:"center" }}>
-            <div style={{ fontSize:16, fontWeight:600, fontFamily:F.main, color: isMe ? C.blue : C.white,
+            <div style={{ fontSize:rank===1?22:19, fontWeight:600, fontFamily:F.main, color: isMe ? C.blue : C.white,
                           whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", padding:"0 4px" }}>
               {player.nickname}{isMe && <span style={{ fontSize:12, fontFamily:F.body, fontWeight:500, marginLeft:6 }}>you</span>}
             </div>
-            <div style={{ ...NUM, fontSize:15, fontWeight:500, fontFamily:F.body, color:C.muted, margin:"4px 0 10px" }}>
-              {player.score} pts
+            <div style={{ ...NUM, fontSize:20, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color:C.muted, margin:"2px 0 10px" }}>
+              {player.score}<span style={{ fontSize:13, fontStyle:"normal", fontWeight:500, fontFamily:F.body, marginLeft:4 }}>pts</span>
             </div>
             <div style={{ height:heightFor(rank), display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"flex-start",
                           paddingTop:12, background:m.plate, borderTop:`2px solid ${m.edge}`, borderRadius:"8px 8px 0 0" }}>
@@ -2117,7 +2120,7 @@ function StandingsList({ rows, authId, groupLabelFor, predCountFor, totalMatches
 function StatBlock({ n, label, color }) {
   return (
     <div>
-      <div style={{ ...NUM, fontSize:30, fontWeight:600, fontFamily:F.main, color, lineHeight:1 }}>{n}</div>
+      <div style={{ ...NUM, fontSize:34, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color, lineHeight:1 }}>{n}</div>
       <div style={{ fontSize:13, color:C.dim, fontFamily:F.body, fontWeight:500, marginTop:6 }}>{label}</div>
     </div>
   );
@@ -2160,21 +2163,29 @@ function MyGroupPage({ myGroup, members, rows, authId, predictions, results, all
 
   return (
     <div>
-      <PageHead title={myGroup.name} sub={`Private group · ${members.length} member${members.length!==1?"s":""} · ${gridRows.length} of ${allMatches.length} matches played`} />
+      <PageHead eyebrow="Private group" title={myGroup.name} sub={`${members.length} member${members.length!==1?"s":""} · ${gridRows.length} of ${allMatches.length} matches played`} />
 
       {/* Top row */}
       <div style={{ display:"flex", gap:16, flexWrap:"wrap", marginBottom:32 }}>
         {/* Group identity */}
-        <div style={{ flex:"1 1 300px", minWidth:280, background:C.surface, borderRadius:16, padding:20,
+        <div style={{ flex:"1 1 300px", minWidth:280, background:C.surface, borderRadius:16, overflow:"hidden",
                       border:`1px solid ${C.line}` }}>
-          <div style={{ fontSize:13, fontWeight:500, fontFamily:F.body, color:C.dim }}>Your position</div>
-          <div style={{ ...NUM, fontSize:40, lineHeight:1, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color:C.white, marginTop:8 }}>{me ? ord(myIdx+1) : "—"}</div>
-          <div style={{ fontSize:14, fontFamily:F.body, color:C.muted, marginTop:8 }}>
-            {me
-              ? <>You're {ord(myIdx+1)} of {rows.length}{behind > 0 ? ` · ${behind} point${behind!==1?"s":""} behind the lead` : myIdx===0 ? " · leading" : ""}</>
-              : <>{rows.length} member{rows.length!==1?"s":""}</>}
+          {/* your place in the group, set on the same copper plate as Up Next */}
+          <div style={{ background:PLATE, padding:"18px 20px 16px", color:PLATE_INK }}>
+            <div style={{ fontSize:13, fontWeight:600, fontFamily:F.main, letterSpacing:0.6, textTransform:"uppercase", opacity:0.75 }}>Your position</div>
+            <div style={{ display:"flex", alignItems:"baseline", gap:12, marginTop:4, flexWrap:"wrap" }}>
+              <div style={{ ...NUM, fontSize:64, lineHeight:1, fontWeight:700, fontStyle:"italic", fontFamily:F.main }}>{me ? ord(myIdx+1) : "—"}</div>
+              {me&&<div style={{ ...NUM, fontSize:28, lineHeight:1, fontWeight:700, fontStyle:"italic", fontFamily:F.main }}>
+                {me.score}<span style={{ fontSize:14, fontStyle:"normal", fontWeight:600, fontFamily:F.body, marginLeft:4 }}>pts</span></div>}
+            </div>
+            <div style={{ fontSize:14, fontWeight:500, fontFamily:F.body, marginTop:6, opacity:0.85 }}>
+              {me
+                ? <>Of {rows.length}{behind > 0 ? ` · ${behind} point${behind!==1?"s":""} behind the lead` : myIdx===0 ? " · leading the group" : ""}</>
+                : <>{rows.length} member{rows.length!==1?"s":""}</>}
+            </div>
           </div>
-          <div style={{ height:1, background:C.lineSoft, margin:"16px 0" }} />
+          <TornEdge color="#D46A22" height={8} />
+          <div style={{ padding:"12px 20px 20px" }}>
           <div style={{ fontSize:13, fontWeight:500, fontFamily:F.body, color:C.dim, marginBottom:8 }}>Invite link</div>
           <div style={{ display:"flex", gap:8 }}>
             <div style={{ flex:1, minWidth:0, background:C.bgDeep, border:`1px solid ${C.line}`, borderRadius:8,
@@ -2188,6 +2199,7 @@ function MyGroupPage({ myGroup, members, rows, authId, predictions, results, all
               style={{ ...BTN.primary, background: hoverCopy && link ? C.goldLight : C.gold, cursor: link?"pointer":"default", opacity: link?1:0.4 }}>
               {copied ? <><Icon name="check" />Copied</> : <><Icon name="link" />Copy</>}
             </button>
+          </div>
           </div>
         </div>
 
@@ -2345,12 +2357,12 @@ function PickCard({ match, result, pred, now }) {
                : score===1 ? "1px solid rgba(224,118,43,0.4)"
                : `1px solid ${C.line}`;
   return (
-    <div style={{ width:300, background:C.surface, border, borderRadius:10, overflow:"hidden" }}>
-      <div style={{ padding:"6px 12px", background:"rgba(0,0,0,0.22)", borderBottom:`1px solid ${C.lineSoft}`,
-                    display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, minHeight:26 }}>
-        <span style={{ fontSize:13, color:C.muted, fontFamily:F.main, fontWeight:600, letterSpacing:0.3,
+    <div style={{ width:300, background:C.surface, border, borderRadius:12, overflow:"hidden" }}>
+      <div style={{ padding:"0 12px", background:C.bgDeep, borderBottom:`1px solid ${C.lineSoft}`,
+                    display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, height:34 }}>
+        <span style={{ fontSize:15, color:C.white, fontFamily:F.main, fontWeight:700, fontStyle:"italic",
                        textTransform:"uppercase", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
-          {match.group?`Group ${match.group} · `:""}{match.label} · {predLine}
+          {shortLabel(match)}
         </span>
         {score !== null && <ScoreChip score={score} />}
         {score === null && !result && (
@@ -2361,6 +2373,8 @@ function PickCard({ match, result, pred, now }) {
         isPick={pred?.winner===match.team1} hasResult={!!result} pickLabel="Their pick" />
       <BracketTeamRow name={match.team2} score={result?.score2} isWinner={result?.winner===match.team2}
         isPick={pred?.winner===match.team2} hasResult={!!result} pickLabel="Their pick" last />
+      <div style={{ ...NUM, padding:"8px 12px", borderTop:`1px solid ${C.lineSoft}`, fontSize:13, fontFamily:F.body,
+                    color: pred ? C.muted : C.dim, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{predLine}</div>
     </div>
   );
 }
@@ -2370,15 +2384,16 @@ function HiddenPickCard({ match, now }) {
   const h = Math.floor(ms / 3600000), mi = Math.floor((ms % 3600000) / 60000);
   const left = ms <= 0 ? "locking now" : h > 0 ? `locks in ${h}h ${String(mi).padStart(2,"0")}m` : `locks in ${mi}m`;
   return (
-    <div style={{ width:300, minHeight:118, background:C.bgDeep, border:`1px dashed ${C.lineSoft}`,
-                  borderRadius:10, display:"flex", flexDirection:"column", alignItems:"center",
+    <div style={{ width:300, minHeight:158, background:C.bgDeep, border:`1px dashed ${C.lineStrong}`,
+                  borderRadius:12, display:"flex", flexDirection:"column", alignItems:"center",
                   justifyContent:"center", gap:6, padding:"14px 16px", textAlign:"center" }}>
+      <div style={{ fontSize:18, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color:C.white, textTransform:"uppercase" }}>
+        {shortLabel(match)}
+      </div>
       <div style={{ fontSize:14, fontWeight:500, fontFamily:F.body, color:C.muted, display:"flex", alignItems:"center", gap:6 }}>
         <Icon name="lock" size={14} />Hidden until lock
       </div>
-      <div style={{ fontSize:13, fontFamily:F.body, color:C.dim }}>
-        {match.group?`Group ${match.group} · `:""}{match.label} · {left}
-      </div>
+      <div style={{ fontSize:13, fontFamily:F.body, color:C.dim }}>{left[0].toUpperCase()+left.slice(1)}</div>
     </div>
   );
 }
@@ -2726,46 +2741,47 @@ function TeamsPage({ matches, results }) {
     { title:"Seeds 9–24",  sub:"Start in UB Round 1", teams:names.filter(n=>!TOP_SEEDS.includes(n)) },
   ];
   const tag = (text, color) => (
-    <span style={{ fontSize:12, fontWeight:500, fontFamily:F.body, color, marginLeft:8 }}>{text}</span>
+    <span style={{ fontSize:12, fontWeight:500, fontFamily:F.body, color, marginLeft:8, textTransform:"uppercase", letterSpacing:0.4 }}>{text}</span>
   );
   return (
     <div>
-      <PageHead title="Teams" sub={`${names.length} teams · ${names.length - out.size} still in`} />
+      <PageHead eyebrow="Dec 9–13 · London" title="Teams" sub={`${names.length} teams · ${names.length - out.size} still in`} />
       {groups.map(g=>(
         <section key={g.title} style={{ marginBottom:32 }}>
           <div style={{ display:"flex", alignItems:"baseline", gap:10, marginBottom:12 }}>
-            <h3 style={{ ...SECTION_TITLE, margin:0 }}>{g.title}</h3>
-            <span style={{ fontSize:14, color:C.dim, fontFamily:F.body }}>{g.sub}</span>
+            <h3 style={{ ...SECTION_TITLE, fontSize:26, margin:0 }}>{g.title}</h3>
+            <span style={{ fontSize:14, color:C.gold, fontFamily:F.body, fontWeight:500 }}>{g.sub}</span>
           </div>
-          <div style={{ display:"grid", gap:12, gridTemplateColumns:"repeat(auto-fill, minmax(250px, 1fr))" }}>
+          <div style={{ display:"grid", gap:12, gridTemplateColumns:"repeat(auto-fill, minmax(min(100%, 280px), 1fr))" }}>
             {g.teams.map(name=>{
               const r = ROSTERS[name] || { players:[] };
               const t = teamStyle(name);
               const isOut = out.has(name);
               const openQ = r.qual?.includes("Qualifier");
               return (
-                <div key={name} style={{ position:"relative", background:C.surface, borderRadius:12, padding:16, overflow:"hidden",
+                <div key={name} style={{ background:C.surface, borderRadius:12, overflow:"hidden",
                                          border:`1px solid ${C.line}`, opacity:isOut?0.5:1 }}>
-                  {/* team colour as a thin edge on the left, not a glow */}
-                  <span aria-hidden="true" style={{ position:"absolute", left:0, top:16, bottom:16, width:3, borderRadius:"0 3px 3px 0", background:t.color }} />
-                  <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-                    <TeamBadge name={name} hideName />
+                  {/* header band: the team's own dark tint, its colour as one line under it */}
+                  <div style={{ display:"flex", alignItems:"center", gap:14, padding:"14px 16px", background:t.bg,
+                                borderBottom:`2px solid ${t.color}` }}>
+                    <LogoTile name={name} size={52} />
                     <div style={{ minWidth:0, flex:1 }}>
-                      <div style={{ fontSize:18, lineHeight:1.1, fontWeight:600, fontFamily:F.main, color:C.white, textTransform:"uppercase", letterSpacing:0.3,
-                                    whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{name}</div>
-                      <div style={{ fontSize:13, fontFamily:F.body, marginTop:2, color:openQ?C.goldLight:C.dim }}>{r.qual}</div>
+                      <div style={{ fontSize:22, lineHeight:1.05, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color:C.white,
+                                    textTransform:"uppercase", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{name}</div>
+                      <div style={{ fontSize:13, fontFamily:F.body, marginTop:4, color:openQ?C.goldLight:"rgba(237,237,236,0.62)" }}>{r.qual}</div>
                     </div>
                     {isOut&&<span style={chip(C.red, "rgba(229,72,77,0.1)", "rgba(229,72,77,0.35)")}>Out</span>}
                   </div>
-                  <div style={{ marginTop:12, paddingTop:12, borderTop:`1px solid ${C.lineSoft}`, display:"grid", gap:6 }}>
+                  <div style={{ padding:"12px 16px 14px", display:"grid", gap:2 }}>
                     {r.players.map(p=>(
-                      <div key={p} style={{ fontSize:14, color:C.white, fontFamily:F.body }}>{p}</div>
+                      <div key={p} style={{ display:"flex", alignItems:"center", minHeight:28, fontSize:15, fontWeight:500, color:C.white, fontFamily:F.body }}>{p}</div>
                     ))}
+                    {((r.subs||[]).length>0||r.coach)&&<div style={{ height:1, background:C.lineSoft, margin:"6px 0" }} />}
                     {(r.subs||[]).map(p=>(
-                      <div key={"s"+p} style={{ fontSize:14, color:C.muted, fontFamily:F.body }}>{p}{tag("Sub", C.dim)}</div>
+                      <div key={"s"+p} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", minHeight:26, fontSize:14, color:C.muted, fontFamily:F.body }}>{p}{tag("Sub", C.dim)}</div>
                     ))}
                     {r.coach&&(
-                      <div style={{ fontSize:14, color:C.muted, fontFamily:F.body }}>{r.coach}{tag("Coach", C.dim)}</div>
+                      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", minHeight:26, fontSize:14, color:C.muted, fontFamily:F.body }}>{r.coach}{tag("Coach", C.dim)}</div>
                     )}
                   </div>
                 </div>
@@ -3248,7 +3264,7 @@ export default function App() {
         {/* LEADERBOARD */}
         {page==="leaderboard"&&(
           <div>
-            <PageHead title="Standings" sub={`${players.length} player${players.length!==1?"s":""} · Updates live`} />
+            <PageHead eyebrow="Kick-Off leaderboard" title="Standings" sub={`${players.length} player${players.length!==1?"s":""} · Updates live`} />
             <input value={lbSearch} onChange={e=>setLbSearch(e.target.value)} placeholder="Search players"
               style={{ ...inputStyle({ width:"100%", padding:"0 14px", height:44, fontSize:14, marginBottom:16, boxSizing:"border-box", borderRadius:10 }) }} />
             <StandingsList
@@ -3281,7 +3297,7 @@ export default function App() {
                             <span style={{ color:C.dim,marginLeft:8,fontSize:12 }}>{m.group?`${m.group} · `:""}{m.label}</span>
                           </td>
                           <td style={{ textAlign:"center",padding:"8px 12px",color:C.muted }}>{scorableResults[m.id].score1}–{scorableResults[m.id].score2}</td>
-                          {players.map(p=>{const s=calcScore(predictions[p.id]?.[m.id],scorableResults[m.id]);const has=!!predictions[p.id]?.[m.id];return<td key={p.id} style={{ textAlign:"center",padding:"8px 12px",fontWeight:600,color:!has?"rgba(255,255,255,0.1)":s===3?C.green:s===1?C.red:"rgba(255,255,255,0.25)" }}>{has?`+${s}`:"—"}</td>;})}
+                          {players.map(p=>{const s=calcScore(predictions[p.id]?.[m.id],scorableResults[m.id]);const has=!!predictions[p.id]?.[m.id];return<td key={p.id} style={{ textAlign:"center",padding:"8px 12px",fontWeight:600,color:!has?"rgba(255,255,255,0.1)":s===3?C.green:s===1?C.goldLight:"rgba(255,255,255,0.25)" }}>{has?`+${s}`:"—"}</td>;})}
                         </tr>
                       ))}
                       {players.some(p=>getBonusTotal(p.id)!==0)&&(
@@ -3309,24 +3325,26 @@ export default function App() {
         {/* HALL OF FAME */}
         {page==="halloffame"&&(
           <div>
-            <PageHead title="Hall of fame" sub="Champions and top predictors from past events" />
-            <div style={{ display:"grid", gap:14, gridTemplateColumns:"repeat(auto-fill, minmax(280px, 1fr))" }}>
+            <PageHead eyebrow="Past events" title="Hall of fame" sub="Champions and top predictors from past events" />
+            <div style={{ display:"grid", gap:16, gridTemplateColumns:"repeat(auto-fill, minmax(min(100%, 340px), 1fr))" }}>
               {HALL_OF_FAME.map(h=>{
+                const t = teamStyle(h.team);
                 return (
-                  <div key={h.event} style={{ background:C.surface, borderRadius:16, padding:20, border:`1px solid ${C.line}` }}>
-                    <div style={{ fontSize:18, lineHeight:1.15, fontWeight:600, fontFamily:F.main, color:C.white, letterSpacing:0.3, textTransform:"uppercase" }}>{h.event}</div>
-                    <div style={{ display:"flex", alignItems:"center", gap:10, marginTop:14 }}>
-                      <TeamBadge name={h.team} size="lg" hideName />
-                      <div>
-                        <div style={{ fontSize:13, color:C.dim, fontFamily:F.body }}>Champion</div>
-                        <div style={{ fontSize:18, fontWeight:600, fontFamily:F.main, color:C.white, letterSpacing:0.3 }}>{h.team}</div>
+                  <div key={h.event} style={{ background:C.surface, borderRadius:16, overflow:"hidden", border:`1px solid ${C.line}` }}>
+                    {/* champion: the team's own tint, its logo large */}
+                    <div style={{ background:t.bg, borderBottom:`2px solid ${t.color}`, padding:"18px 20px", display:"flex", alignItems:"center", gap:16 }}>
+                      <LogoTile name={h.team} size={72} />
+                      <div style={{ minWidth:0 }}>
+                        <div style={{ fontSize:13, fontWeight:600, fontFamily:F.main, color:C.goldLight, letterSpacing:0.6, textTransform:"uppercase" }}>{h.event}</div>
+                        <div style={{ fontSize:30, lineHeight:1, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color:C.white, textTransform:"uppercase", marginTop:6 }}>{h.team}</div>
+                        <div style={{ fontSize:13, fontFamily:F.body, color:"rgba(237,237,236,0.62)", marginTop:4 }}>Champion</div>
                       </div>
                     </div>
-                    <div style={{ display:"flex", alignItems:"center", gap:10, marginTop:16, paddingTop:14, borderTop:`1px solid ${C.line}` }}>
-                      <div style={{ width:52, height:52, borderRadius:8, background:C.surfaceHi, border:`1px solid ${C.line}`, color:C.goldLight, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><Icon name="trophy" size={22} /></div>
+                    <div style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 20px" }}>
+                      <div style={{ width:40, height:40, borderRadius:8, background:C.goldDeep, color:C.goldLight, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><Icon name="trophy" size={20} /></div>
                       <div>
                         <div style={{ fontSize:13, color:C.dim, fontFamily:F.body }}>Top predictor</div>
-                        <div style={{ fontSize:18, fontWeight:600, fontFamily:F.main, color:C.goldLight, letterSpacing:0.3 }}>{h.predictor}</div>
+                        <div style={{ fontSize:22, lineHeight:1.1, fontWeight:700, fontStyle:"italic", fontFamily:F.main, color:C.goldLight }}>{h.predictor}</div>
                       </div>
                     </div>
                   </div>
@@ -3340,7 +3358,7 @@ export default function App() {
         {page==="admin"&&isAdmin&&(
           <div>
             {/* Stats bar */}
-            <PageHead title="Admin" />
+            <PageHead eyebrow="Kick-Off · Admin only" title="Admin" />
             <div style={{ display:"flex",gap:8,marginBottom:24,flexWrap:"wrap" }}>
               {[
                 {label:"Players",  val:players.length},
@@ -3349,7 +3367,7 @@ export default function App() {
                 {label:"Results set",    val:Object.keys(scorableResults).length},
               ].map(({label,val})=>(
                 <div key={label} style={{ background:C.surface,border:`1px solid ${C.line}`,borderRadius:12,padding:16,flex:1,minWidth:120 }}>
-                  <div style={{ ...NUM,fontSize:32,lineHeight:1,fontWeight:600,fontFamily:F.main,color:C.white }}>{val}</div>
+                  <div style={{ ...NUM,fontSize:36,lineHeight:1,fontWeight:700,fontStyle:"italic",fontFamily:F.main,color:C.white }}>{val}</div>
                   <div style={{ fontSize:13,color:C.dim,fontFamily:F.body,marginTop:6 }}>{label}</div>
                 </div>
               ))}

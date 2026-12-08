@@ -22,7 +22,6 @@ A single-page React app that lets a friend group predict match scores for Rocket
 rlcs-predictor/
 ├── src/
 │   ├── App.jsx        # Entire application — all components, data, logic
-│   ├── App.css        # Minimal global resets (most styling is inline)
 │   ├── index.css      # Global base: reset, selection, focus ring, scrollbar, keyframes, reduced motion
 │   └── main.jsx       # ReactDOM.createRoot entry point
 ├── public/logos/      # Team logo PNGs (referenced as /logos/*.png)
@@ -61,9 +60,10 @@ rlcs-predictor/
 Direction and reasoning are in `PRODUCT.md`. In short:
 - **Tokens** live in `C` (graphite neutrals, copper `gold` accent, electric-blue `blue` = "you / your pick", `orange` = live only). Next event = swap the tokens.
 - Shared style helpers near the tokens: `BTN` (primary/secondary/danger), `FIELD_LABEL`, `SECTION_TITLE`, `PAGE_TITLE`, `chip()`, `EASE` (the one easing curve), `PageHead`.
+- Bracket helpers: `LogoTile` (logo on the team's dark tint, dashed square for TBD), `shortLabel(m)` ("UB R1 M3"), `slotSource(matchId, slot)` ("Winner UB R1 M3", shown in empty bracket slots). Every page except Up Next opens with `PageHead` (copper eyebrow, big italic title, small torn edge).
 - `Icon` renders line icons (lucide geometry) from `ICON_PATHS`; no emoji in the UI.
-- Signature: `TornEdge` (the key art's sawtooth) appears only under the header and on the Up Next plate.
-- Rich colour only in three places: the Up Next copper plate (`PLATE`), the Grand Final card header, and the standings podium (`PODIUM_METAL`).
+- Signature: `TornEdge` (the key art's sawtooth) appears under the header, on the Up Next plate, under each page title and on the My Group position plate.
+- Rich colour lives in the copper plates (`PLATE`: Up Next, current day in the day strip, My Group position), the Grand Final card header, the standings podium (`PODIUM_METAL`) and team-tint header bands (Teams, Hall of Fame).
 
 ## Environment Variables
 
