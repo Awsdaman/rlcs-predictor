@@ -79,184 +79,170 @@ const PAGE_BG = `
   radial-gradient(1100px 700px at 50% 120%, rgba(61,107,255,0.06) 0%, transparent 60%),
   linear-gradient(180deg, #101A2E 0%, #070B14 100%)`;
 
-// ─── TEAMS — RLCS World Championship 2026 (20 teams) ─────────────────────────
+// ─── TEAMS — RLCS Club Championship 2027 Kick-Off (24 teams) ─────────────────
+// Logos for the 11 teams new to this app were taken from blast.tv's team images.
 const TEAMS = {
-  "Vitality":            { abbr:"VIT",  color:"#FFD700", bg:"#1a1400", logo:"/logos/vitality.png" },
-  "Karmine Corp":        { abbr:"KC",   color:"#00CFFF", bg:"#001a2e", logo:"/logos/karmine-corp.png" },
-  "Wildcard":            { abbr:"WC",   color:"#1E90FF", bg:"#00091a", logo:"/logos/wildcard.png" },
-  "FUT Esports":         { abbr:"FUT",  color:"#C8102E", bg:"#1a0000", logo:"/logos/fut.png" },
-  "NRG Esports":         { abbr:"NRG",  color:"#FF6600", bg:"#1a0800", logo:"/logos/nrg.png" },
+  // Top 8 seeds — bye to Upper Bracket Round 2
   "Team Falcons":        { abbr:"FLCN", color:"#00E693", bg:"#00170d", logo:"/logos/team-falcons.png" },
-  "MIBR":                { abbr:"MIBR", color:"#00A651", bg:"#001a0d", logo:"/logos/mibr.png" },
-  "Five Fears":          { abbr:"5F",   color:"#00BFFF", bg:"#001520", logo:"/logos/five-fears.png" },
-  "Twisted Minds":       { abbr:"TM",   color:"#FF3D6E", bg:"#1a0010", logo:"/logos/twisted-minds.png" },
-  "Ninjas in Pyjamas":   { abbr:"NIP",  color:"#CCFF00", bg:"#0d1400", logo:"/logos/nip.png" },
-  "Shopify Rebellion":   { abbr:"SR",   color:"#96BF48", bg:"#0d1a00", logo:"/logos/shopify.png" },
-  "TSM":                 { abbr:"TSM",  color:"#3498DB", bg:"#0a1628", logo:"/logos/tsm.png" },
+  "FUT Esports":         { abbr:"FUT",  color:"#C8102E", bg:"#1a0000", logo:"/logos/fut.png" },
   "Gentle Mates":        { abbr:"GM",   color:"#FF6B35", bg:"#1a0800", logo:"/logos/gentle-mates.png" },
+  "Gen.G Mobil1 Racing": { abbr:"GENG", color:"#C9A227", bg:"#1a1505", logo:"/logos/gen-g.png" },
+  "Vitality":            { abbr:"VIT",  color:"#FFD700", bg:"#1a1400", logo:"/logos/vitality.png" },
+  "Shopify Rebellion":   { abbr:"SR",   color:"#96BF48", bg:"#0d1a00", logo:"/logos/shopify.png" },
+  "All Gamers Global":   { abbr:"AGG",  color:"#E31B23", bg:"#1a0304", logo:"/logos/all-gamers-global.png" },
+  "Ninjas in Pyjamas":   { abbr:"NIP",  color:"#CCFF00", bg:"#0d1400", logo:"/logos/nip.png" },
+  // Seeds 9–24 — start in Upper Bracket Round 1
   "Spacestation Gaming": { abbr:"SSG",  color:"#F5A623", bg:"#1a1000", logo:"/logos/spacestation.png" },
-  "R8 Esports":          { abbr:"R8",   color:"#00BFFF", bg:"#001520", logo:"/logos/r8.png" },
   "FURIA Esports":       { abbr:"FUR",  color:"#FFFFFF", bg:"#0a0a0a", logo:"/logos/furia.png" },
-  // Newly qualified for the World Championship.
+  "Twisted Minds":       { abbr:"TM",   color:"#FF3D6E", bg:"#1a0010", logo:"/logos/twisted-minds.png" },
   "Manchester City":     { abbr:"MCFC", color:"#6CABDD", bg:"#0a1f33", logo:"/logos/manchester-city.png" },
-  "Virtus.Pro":          { abbr:"VP",   color:"#FF4500", bg:"#1a0d00", logo:"/logos/virtus-pro.png" },
-  // Mate y Tapa and Bigodes are EU/SAM LCQ-winner teams with no published logo yet —
-  // even Liquipedia's own infobox falls back to its "TeamImageMissing" placeholder for
-  // both, so this stays null rather than showing a fake/generic badge as their logo.
-  "Mate y Tapa":         { abbr:"MYT",  color:"#4CAF50", bg:"#08140a", logo:null },
-  "Bigodes":             { abbr:"BIG",  color:"#9B59B6", bg:"#160a1a", logo:null },
-  // Worlds side-event entrants. Player/duo names use the badge fallback when
-  // they are not represented by an existing 3v3 organization.
-  "Nwpo":                { abbr:"NWP",  color:"#FF3D6E", bg:"#1a0010", logo:null },
-  "nass":                { abbr:"NAS",  color:"#FF6B35", bg:"#1a0800", logo:null },
-  "diaz":                { abbr:"DIA",  color:"#F5A623", bg:"#1a1000", logo:null },
-  "kv1":                 { abbr:"KV1",  color:"#54C571", bg:"#07170d", logo:null },
-  "No Miss Just Fake":   { abbr:"NMJF", color:"#9B7CFF", bg:"#120d24", logo:null },
-  "Backyardigans":       { abbr:"BYG",  color:"#FFB347", bg:"#1a1004", logo:null },
+  "FaZe Clan":           { abbr:"FAZE", color:"#E4002B", bg:"#1a0005", logo:"/logos/faze.png" },
+  "PWR":                 { abbr:"PWR",  color:"#F5E61B", bg:"#1a1800", logo:"/logos/pwr.png" },
+  "NRG Esports":         { abbr:"NRG",  color:"#FF6600", bg:"#1a0800", logo:"/logos/nrg.png" },
+  "Wolves Esports":      { abbr:"WLV",  color:"#FDB913", bg:"#1a1300", logo:"/logos/wolves.svg" },
+  "Pioneers":            { abbr:"PIO",  color:"#C9A23A", bg:"#1a1405", logo:"/logos/pioneers.png" },
+  "PCS Stride":          { abbr:"PCS",  color:"#D7261E", bg:"#1a0403", logo:"/logos/pcs-stride.png" },
+  "Team Heretics":       { abbr:"TH",   color:"#E9C46A", bg:"#1a1508", logo:"/logos/team-heretics.svg" },
+  "Team Vision":         { abbr:"VIS",  color:"#F05A28", bg:"#1a0a04", logo:"/logos/team-vision.png" },
+  "Karmine Corp":        { abbr:"KC",   color:"#00CFFF", bg:"#001a2e", logo:"/logos/karmine-corp.png" },
+  "M80":                 { abbr:"M80",  color:"#C6F01E", bg:"#121a00", logo:"/logos/m80.png" },
+  "Wildcard":            { abbr:"WC",   color:"#1E90FF", bg:"#00091a", logo:"/logos/wildcard.png" },
+  "Geekay Esports":      { abbr:"GK",   color:"#E8DC2C", bg:"#0a1230", logo:"/logos/geekay.png" },
 };
 
-// ─── PLAY-INS — 8 teams, one mini double-elim bracket, all Bo5 ───────────────
-// Tue Sep 15 times are confirmed (blast.tv). 4 teams advance to the Group
-// Stage (2 UB Semi winners + 2 LB Round 2 winners); the rest are eliminated.
-// TBD slots fill in from the bracket_teams Supabase table (admin Bracket editor).
-const DEFAULT_PLAYINS = [
-  { id:"pi_ubqf1",  round:"UBQF", label:"UB QUARTER FINAL 1", team1:"Virtus.Pro",   team2:"Bigodes",     startTime:"2026-09-15T16:00:00Z", bo:5 },
-  { id:"pi_ubqf2",  round:"UBQF", label:"UB QUARTER FINAL 2", team1:"Five Fears",   team2:"Mate y Tapa", startTime:"2026-09-15T16:00:00Z", bo:5 },
-  { id:"pi_ubqf3",  round:"UBQF", label:"UB QUARTER FINAL 3", team1:"Team Falcons", team2:"FUT Esports", startTime:"2026-09-15T17:00:00Z", bo:5 },
-  { id:"pi_ubqf4",  round:"UBQF", label:"UB QUARTER FINAL 4", team1:"TSM",          team2:"R8 Esports",  startTime:"2026-09-15T17:00:00Z", bo:5 },
-  { id:"pi_ubsf1",  round:"UBSF", label:"UB SEMI FINAL 1",    team1:"TBD", team2:"TBD", startTime:"2026-09-15T18:00:00Z", bo:5 },
-  { id:"pi_ubsf2",  round:"UBSF", label:"UB SEMI FINAL 2",    team1:"TBD", team2:"TBD", startTime:"2026-09-15T19:00:00Z", bo:5 },
-  { id:"pi_lbr1m1", round:"LBR1", label:"LB ROUND 1 M1",      team1:"TBD", team2:"TBD", startTime:"2026-09-15T18:00:00Z", bo:5 },
-  { id:"pi_lbr1m2", round:"LBR1", label:"LB ROUND 1 M2",      team1:"TBD", team2:"TBD", startTime:"2026-09-15T19:00:00Z", bo:5 },
-  { id:"pi_lbr2m1", round:"LBR2", label:"LB ROUND 2 M1",      team1:"TBD", team2:"TBD", startTime:"2026-09-15T20:00:00Z", bo:5 },
-  { id:"pi_lbr2m2", round:"LBR2", label:"LB ROUND 2 M2",      team1:"TBD", team2:"TBD", startTime:"2026-09-15T21:00:00Z", bo:5 },
+// ─── KICK-OFF BRACKET — 24 teams, one double-elimination bracket ─────────────
+// Copper Box Arena, London · Dec 9–13, 2026 · $300,000.
+// Pairings, wiring and the Dec 9 times come from blast.tv's bracket data and
+// Liquipedia (they agree). Series lengths follow Liquipedia: UB R1, UB R2,
+// UB QF, LB R1 and LB R2 are Bo5; everything else is Bo7.
+//
+// Only Dec 9 has published start times. Every later match carries
+// `timeTbd:true`: its startTime is just a date anchor (12:00 UTC on the day
+// blast.tv lists) so it lands on the right event day, it shows "Time TBD", and
+// it stays open for predictions until a real time replaces the anchor. Within
+// a day, matches without times keep this array's bracket order.
+const TBD_DAY = (d) => `2026-12-${d}T12:00:00Z`;
+const DEFAULT_KICKOFF = [
+  // Upper Bracket Round 1 — Wed Dec 9 (seeds 9–24)
+  { id:"ko_ubr1m1", round:"UBR1", label:"UB ROUND 1 M1", team1:"Wolves Esports",      team2:"Pioneers",       startTime:"2026-12-09T15:00:00Z", bo:5 },
+  { id:"ko_ubr1m2", round:"UBR1", label:"UB ROUND 1 M2", team1:"Spacestation Gaming", team2:"Geekay Esports", startTime:"2026-12-09T18:00:00Z", bo:5 },
+  { id:"ko_ubr1m3", round:"UBR1", label:"UB ROUND 1 M3", team1:"FaZe Clan",           team2:"Team Vision",    startTime:"2026-12-09T15:00:00Z", bo:5 },
+  { id:"ko_ubr1m4", round:"UBR1", label:"UB ROUND 1 M4", team1:"Manchester City",     team2:"Karmine Corp",   startTime:"2026-12-09T17:00:00Z", bo:5 },
+  { id:"ko_ubr1m5", round:"UBR1", label:"UB ROUND 1 M5", team1:"NRG Esports",         team2:"PCS Stride",     startTime:"2026-12-09T17:00:00Z", bo:5 },
+  { id:"ko_ubr1m6", round:"UBR1", label:"UB ROUND 1 M6", team1:"FURIA Esports",       team2:"Wildcard",       startTime:"2026-12-09T16:00:00Z", bo:5 },
+  { id:"ko_ubr1m7", round:"UBR1", label:"UB ROUND 1 M7", team1:"PWR",                 team2:"Team Heretics",  startTime:"2026-12-09T16:00:00Z", bo:5 },
+  { id:"ko_ubr1m8", round:"UBR1", label:"UB ROUND 1 M8", team1:"Twisted Minds",       team2:"M80",            startTime:"2026-12-09T18:00:00Z", bo:5 },
+  // Upper Bracket Round 2 — Wed Dec 9 (top 8 seeds vs UB R1 winners)
+  { id:"ko_ubr2m1", round:"UBR2", label:"UB ROUND 2 M1", team1:"Team Falcons",        team2:"TBD", startTime:"2026-12-09T19:00:00Z", bo:5 },
+  { id:"ko_ubr2m2", round:"UBR2", label:"UB ROUND 2 M2", team1:"Ninjas in Pyjamas",   team2:"TBD", startTime:"2026-12-09T22:00:00Z", bo:5 },
+  { id:"ko_ubr2m3", round:"UBR2", label:"UB ROUND 2 M3", team1:"Gen.G Mobil1 Racing", team2:"TBD", startTime:"2026-12-09T20:00:00Z", bo:5 },
+  { id:"ko_ubr2m4", round:"UBR2", label:"UB ROUND 2 M4", team1:"Vitality",            team2:"TBD", startTime:"2026-12-09T21:00:00Z", bo:5 },
+  { id:"ko_ubr2m5", round:"UBR2", label:"UB ROUND 2 M5", team1:"FUT Esports",         team2:"TBD", startTime:"2026-12-09T21:00:00Z", bo:5 },
+  { id:"ko_ubr2m6", round:"UBR2", label:"UB ROUND 2 M6", team1:"All Gamers Global",   team2:"TBD", startTime:"2026-12-09T19:00:00Z", bo:5 },
+  { id:"ko_ubr2m7", round:"UBR2", label:"UB ROUND 2 M7", team1:"Gentle Mates",        team2:"TBD", startTime:"2026-12-09T20:00:00Z", bo:5 },
+  { id:"ko_ubr2m8", round:"UBR2", label:"UB ROUND 2 M8", team1:"Shopify Rebellion",   team2:"TBD", startTime:"2026-12-09T22:00:00Z", bo:5 },
+  // Lower Bracket Rounds 1–3 — Thu Dec 10
+  { id:"ko_lbr1m1", round:"LBR1", label:"LB ROUND 1 M1", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr1m2", round:"LBR1", label:"LB ROUND 1 M2", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr1m3", round:"LBR1", label:"LB ROUND 1 M3", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr1m4", round:"LBR1", label:"LB ROUND 1 M4", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr1m5", round:"LBR1", label:"LB ROUND 1 M5", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr1m6", round:"LBR1", label:"LB ROUND 1 M6", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr1m7", round:"LBR1", label:"LB ROUND 1 M7", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr1m8", round:"LBR1", label:"LB ROUND 1 M8", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr2m1", round:"LBR2", label:"LB ROUND 2 M1", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr2m2", round:"LBR2", label:"LB ROUND 2 M2", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr2m3", round:"LBR2", label:"LB ROUND 2 M3", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr2m4", round:"LBR2", label:"LB ROUND 2 M4", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
+  { id:"ko_lbr3m1", round:"LBR3", label:"LB ROUND 3 M1", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:7 },
+  { id:"ko_lbr3m2", round:"LBR3", label:"LB ROUND 3 M2", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:7 },
+  { id:"ko_lbr3m3", round:"LBR3", label:"LB ROUND 3 M3", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:7 },
+  { id:"ko_lbr3m4", round:"LBR3", label:"LB ROUND 3 M4", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:7 },
+  // Upper Bracket Quarter Finals — Fri Dec 11
+  { id:"ko_ubqf1",  round:"UBQF", label:"UB QUARTER FINAL 1", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:5 },
+  { id:"ko_ubqf2",  round:"UBQF", label:"UB QUARTER FINAL 2", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:5 },
+  { id:"ko_ubqf3",  round:"UBQF", label:"UB QUARTER FINAL 3", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:5 },
+  { id:"ko_ubqf4",  round:"UBQF", label:"UB QUARTER FINAL 4", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:5 },
+  // Sat Dec 12 — LB Round 4, UB Semis, LB Quarter Finals, UB Final
+  { id:"ko_lbr4m1", round:"LBR4", label:"LB ROUND 4 M1",      team1:"TBD", team2:"TBD", startTime:TBD_DAY(12), timeTbd:true, bo:7 },
+  { id:"ko_lbr4m2", round:"LBR4", label:"LB ROUND 4 M2",      team1:"TBD", team2:"TBD", startTime:TBD_DAY(12), timeTbd:true, bo:7 },
+  { id:"ko_ubsf1",  round:"UBSF", label:"UB SEMI FINAL 1",    team1:"TBD", team2:"TBD", startTime:TBD_DAY(12), timeTbd:true, bo:7 },
+  { id:"ko_ubsf2",  round:"UBSF", label:"UB SEMI FINAL 2",    team1:"TBD", team2:"TBD", startTime:TBD_DAY(12), timeTbd:true, bo:7 },
+  { id:"ko_lbqf1",  round:"LBQF", label:"LB QUARTER FINAL 1", team1:"TBD", team2:"TBD", startTime:TBD_DAY(12), timeTbd:true, bo:7 },
+  { id:"ko_lbqf2",  round:"LBQF", label:"LB QUARTER FINAL 2", team1:"TBD", team2:"TBD", startTime:TBD_DAY(12), timeTbd:true, bo:7 },
+  { id:"ko_ubf",    round:"UBF",  label:"UB FINAL",           team1:"TBD", team2:"TBD", startTime:TBD_DAY(12), timeTbd:true, bo:7 },
+  // Sun Dec 13 — LB Semi Final, LB Final, Grand Final
+  { id:"ko_lbsf",   round:"LBSF", label:"LB SEMI FINAL",      team1:"TBD", team2:"TBD", startTime:TBD_DAY(13), timeTbd:true, bo:7 },
+  { id:"ko_lbf",    round:"LBF",  label:"LB FINAL",           team1:"TBD", team2:"TBD", startTime:TBD_DAY(13), timeTbd:true, bo:7 },
+  { id:"ko_gf",     round:"GF",   label:"GRAND FINAL",        team1:"TBD", team2:"TBD", startTime:TBD_DAY(13), timeTbd:true, bo:7 },
 ];
-
-// ─── GROUP STAGE — 4 groups of 4, single round robin, all Bo5 ────────────────
-// The draw and all 24 pairings are confirmed on blast.tv. The detailed stream
-// order and exact times for Sep 16–17 are confirmed by @RLEsports.
-const DEFAULT_GROUPS = [
-  // Group A
-  { id:"ga_m1", group:"A", round:"RR", label:"MATCH 1", team1:"Karmine Corp", team2:"Team Falcons",        startTime:"2026-09-17T20:00:00Z", bo:5 },
-  { id:"ga_m2", group:"A", round:"RR", label:"MATCH 2", team1:"MIBR",         team2:"Spacestation Gaming", startTime:"2026-09-17T20:00:00Z", bo:5 },
-  { id:"ga_m3", group:"A", round:"RR", label:"MATCH 3", team1:"Karmine Corp", team2:"Spacestation Gaming", startTime:"2026-09-17T16:00:00Z", bo:5 },
-  { id:"ga_m4", group:"A", round:"RR", label:"MATCH 4", team1:"Team Falcons", team2:"MIBR",                startTime:"2026-09-17T16:00:00Z", bo:5 },
-  { id:"ga_m5", group:"A", round:"RR", label:"MATCH 5", team1:"Karmine Corp", team2:"MIBR",                startTime:"2026-09-16T19:00:00Z", bo:5 },
-  { id:"ga_m6", group:"A", round:"RR", label:"MATCH 6", team1:"Team Falcons", team2:"Spacestation Gaming", startTime:"2026-09-16T19:00:00Z", bo:5 },
-
-  // Group B
-  { id:"gb_m1", group:"B", round:"RR", label:"MATCH 1", team1:"Twisted Minds",     team2:"Ninjas in Pyjamas", startTime:"2026-09-17T18:00:00Z", bo:5 },
-  { id:"gb_m2", group:"B", round:"RR", label:"MATCH 2", team1:"Twisted Minds",     team2:"FURIA Esports",      startTime:"2026-09-16T20:00:00Z", bo:5 },
-  { id:"gb_m3", group:"B", round:"RR", label:"MATCH 3", team1:"Twisted Minds",     team2:"FUT Esports",        startTime:"2026-09-16T16:00:00Z", bo:5 },
-  { id:"gb_m4", group:"B", round:"RR", label:"MATCH 4", team1:"Ninjas in Pyjamas", team2:"FURIA Esports",      startTime:"2026-09-16T16:00:00Z", bo:5 },
-  { id:"gb_m5", group:"B", round:"RR", label:"MATCH 5", team1:"Ninjas in Pyjamas", team2:"FUT Esports",        startTime:"2026-09-16T20:00:00Z", bo:5 },
-  { id:"gb_m6", group:"B", round:"RR", label:"MATCH 6", team1:"FURIA Esports",      team2:"FUT Esports",        startTime:"2026-09-17T18:00:00Z", bo:5 },
-
-  // Group C
-  { id:"gc_m1", group:"C", round:"RR", label:"MATCH 1", team1:"Manchester City",   team2:"NRG Esports",         startTime:"2026-09-16T21:00:00Z", bo:5 },
-  { id:"gc_m2", group:"C", round:"RR", label:"MATCH 2", team1:"Manchester City",   team2:"Shopify Rebellion",  startTime:"2026-09-16T17:00:00Z", bo:5 },
-  { id:"gc_m3", group:"C", round:"RR", label:"MATCH 3", team1:"Manchester City",   team2:"Bigodes",             startTime:"2026-09-17T19:00:00Z", bo:5 },
-  { id:"gc_m4", group:"C", round:"RR", label:"MATCH 4", team1:"NRG Esports",       team2:"Shopify Rebellion",  startTime:"2026-09-17T19:00:00Z", bo:5 },
-  { id:"gc_m5", group:"C", round:"RR", label:"MATCH 5", team1:"NRG Esports",       team2:"Bigodes",             startTime:"2026-09-16T17:00:00Z", bo:5 },
-  { id:"gc_m6", group:"C", round:"RR", label:"MATCH 6", team1:"Shopify Rebellion", team2:"Bigodes",             startTime:"2026-09-16T21:00:00Z", bo:5 },
-
-  // Group D
-  { id:"gd_m1", group:"D", round:"RR", label:"MATCH 1", team1:"Gentle Mates", team2:"Vitality",    startTime:"2026-09-17T21:00:00Z", bo:5 },
-  { id:"gd_m2", group:"D", round:"RR", label:"MATCH 2", team1:"Gentle Mates", team2:"Wildcard",    startTime:"2026-09-16T18:00:00Z", bo:5 },
-  { id:"gd_m3", group:"D", round:"RR", label:"MATCH 3", team1:"Gentle Mates", team2:"Virtus.Pro",  startTime:"2026-09-17T17:00:00Z", bo:5 },
-  { id:"gd_m4", group:"D", round:"RR", label:"MATCH 4", team1:"Vitality",     team2:"Wildcard",    startTime:"2026-09-17T17:00:00Z", bo:5 },
-  { id:"gd_m5", group:"D", round:"RR", label:"MATCH 5", team1:"Vitality",     team2:"Virtus.Pro",  startTime:"2026-09-16T18:00:00Z", bo:5 },
-  { id:"gd_m6", group:"D", round:"RR", label:"MATCH 6", team1:"Wildcard",     team2:"Virtus.Pro",  startTime:"2026-09-17T21:00:00Z", bo:5 },
-];
-
-// ─── PLAYOFFS — 12 teams (4 group winners + 8 runners-up), double-elim, Bo7 ──
-// Playoff matches and UTC times are confirmed by blast.tv. The Sep 19 bracket
-// and the midnight 2v2 final were cross-checked against @ZEEZ0_rl's schedule.
-const DEFAULT_PLAYOFF = [
-  { id:"p_ubqf1",  round:"UBQF", label:"UB QUARTER FINAL 1", team1:"Karmine Corp",       team2:"Virtus.Pro",          startTime:"2026-09-19T19:00:00Z", bo:7 },
-  { id:"p_ubqf2",  round:"UBQF", label:"UB QUARTER FINAL 2", team1:"FUT Esports",        team2:"NRG Esports",         startTime:"2026-09-19T20:30:00Z", bo:7 },
-  { id:"p_lbr1m1", round:"LBR1", label:"LB ROUND 1 M1",      team1:"Twisted Minds",      team2:"Spacestation Gaming", startTime:"2026-09-18T19:00:00Z", bo:7 },
-  { id:"p_lbr1m2", round:"LBR1", label:"LB ROUND 1 M2",      team1:"Manchester City",    team2:"Gentle Mates",        startTime:"2026-09-18T17:30:00Z", bo:7 },
-  { id:"p_lbr1m3", round:"LBR1", label:"LB ROUND 1 M3",      team1:"Team Falcons",       team2:"FURIA Esports",       startTime:"2026-09-18T16:00:00Z", bo:7 },
-  { id:"p_lbr1m4", round:"LBR1", label:"LB ROUND 1 M4",      team1:"Shopify Rebellion", team2:"Vitality",            startTime:"2026-09-18T20:30:00Z", bo:7 },
-  { id:"p_lbr2m1", round:"LBR2", label:"LB ROUND 2 M1",      team1:"TBD", team2:"TBD", startTime:"2026-09-19T16:00:00Z", bo:7 },
-  { id:"p_lbr2m2", round:"LBR2", label:"LB ROUND 2 M2",      team1:"TBD", team2:"TBD", startTime:"2026-09-19T17:30:00Z", bo:7 },
-  { id:"p_lbqf1",  round:"LBQF", label:"LB QUARTER FINAL 1", team1:"TBD", team2:"TBD", startTime:"2026-09-20T17:15:00Z", bo:7 },
-  { id:"p_lbqf2",  round:"LBQF", label:"LB QUARTER FINAL 2", team1:"TBD", team2:"TBD", startTime:"2026-09-20T16:00:00Z", bo:7 },
-  { id:"p_sf1",    round:"SF",   label:"SEMI FINAL 1",       team1:"TBD", team2:"TBD", startTime:"2026-09-20T18:30:00Z", bo:7 },
-  { id:"p_sf2",    round:"SF",   label:"SEMI FINAL 2",       team1:"TBD", team2:"TBD", startTime:"2026-09-20T19:45:00Z", bo:7 },
-  { id:"p_gf",     round:"GF",   label:"GRAND FINAL",        team1:"TBD", team2:"TBD", startTime:"2026-09-20T21:00:00Z", bo:7 },
-];
-
-// Sep 16's 1v1 and Sep 17's 2v2 semifinal times are confirmed by @RLEsports.
-const DEFAULT_1V1 = [
-  { id:"1v1_sf1", round:"SF", label:"SEMI FINAL 1", team1:"kv1",  team2:"Nwpo", startTime:"2026-09-16T22:00:00Z", bo:7 },
-  { id:"1v1_sf2", round:"SF", label:"SEMI FINAL 2", team1:"diaz", team2:"nass", startTime:"2026-09-16T23:00:00Z", bo:7 },
-  { id:"1v1_gf",  round:"GF", label:"GRAND FINAL",  team1:"Nwpo", team2:"nass", startTime:"2026-09-18T22:00:00Z", bo:7 },
-];
-
-const DEFAULT_2V2 = [
-  { id:"2v2_sf1", round:"SF", label:"SEMI FINAL 1", team1:"Team Falcons",        team2:"Backyardigans",         startTime:"2026-09-17T22:00:00Z", bo:7 },
-  { id:"2v2_sf2", round:"SF", label:"SEMI FINAL 2", team1:"No Miss Just Fake", team2:"Spacestation Gaming", startTime:"2026-09-17T23:00:00Z", bo:7 },
-  { id:"2v2_gf",  round:"GF", label:"GRAND FINAL",  team1:"Team Falcons", team2:"No Miss Just Fake", startTime:"2026-09-19T21:00:00Z", bo:7 },
-];
-const END_OF_DAY_MATCH_ID = "2v2_gf";
-const WORLDS_START_MS = Date.parse("2026-09-15T00:00:00Z");
-const LEGACY_PLAYOFF_IDS = new Set(["p_qf1","p_qf2","p_qf3","p_qf4","p_sf1","p_sf2","p_gf","p_3rd"]);
+const GRAND_FINAL_ID = "ko_gf";
+const END_OF_DAY_MATCH_ID = GRAND_FINAL_ID;
 
 // ─── HALL OF FAME — champions & top predictors of past events ───────────────
 const HALL_OF_FAME = [
   { event: "2026 Boston Major", team: "Gentle Mates",  predictor: "SuhaibDaman" },
   { event: "2026 Paris Major",  team: "Karmine Corp",  predictor: "Sultan" },
   { event: "2026 EWC",          team: "Team Falcons",  predictor: "Aboda7m" },
+  { event: "2026 Worlds",       team: "Team Falcons",  predictor: "Awsdaman" },
 ];
 
 // ─── BRACKET ADVANCEMENT ─────────────────────────────────────────────────────
-// Where a finished match sends its winner and loser.
-//
-// Play-ins are a single 8-team double-elim bracket (same shape EWC used for
-// each of its two groups), so the generator is reused as-is with prefix "pi".
-const groupAdvancement = (g) => ({
-  [`${g}_ubqf1`]:  { win:[`${g}_ubsf1`,1], lose:[`${g}_lbr1m1`,1] },
-  [`${g}_ubqf2`]:  { win:[`${g}_ubsf1`,2], lose:[`${g}_lbr1m1`,2] },
-  [`${g}_ubqf3`]:  { win:[`${g}_ubsf2`,1], lose:[`${g}_lbr1m2`,1] },
-  [`${g}_ubqf4`]:  { win:[`${g}_ubsf2`,2], lose:[`${g}_lbr1m2`,2] },
-  [`${g}_lbr1m1`]: { win:[`${g}_lbr2m1`,1] },
-  [`${g}_lbr1m2`]: { win:[`${g}_lbr2m2`,1] },
-  // Cross-placed: a semi-final loser drops to the far side so it doesn't
-  // immediately replay the team that just eliminated its own half.
-  [`${g}_ubsf1`]:  { lose:[`${g}_lbr2m2`,2] },
-  [`${g}_ubsf2`]:  { lose:[`${g}_lbr2m1`,2] },
-});
-
-// Playoffs: 4 Upper Bracket byes (group winners) + 8 Lower Bracket entrants
-// (group runners-up), wired to the confirmed Worlds playoff bracket. Group
-// Stage itself is a round robin —
-// standings, not a bracket — so it has no advancement entries; qualifiers
-// feed the slots below manually via the admin Bracket editor once known.
-const playoffAdvancement = {
-  p_ubqf1:  { win:["p_sf1",1],   lose:["p_lbqf1",1] },
-  p_ubqf2:  { win:["p_sf2",1],   lose:["p_lbqf2",1] },
-  p_lbr1m1: { win:["p_lbr2m1",1] },
-  p_lbr1m2: { win:["p_lbr2m1",2] },
-  p_lbr1m3: { win:["p_lbr2m2",1] },
-  p_lbr1m4: { win:["p_lbr2m2",2] },
-  p_lbr2m1: { win:["p_lbqf1",2] },
-  p_lbr2m2: { win:["p_lbqf2",2] },
-  // Cross-placed for the same reason as Play-ins' UB Semi losers above.
-  p_lbqf1:  { win:["p_sf2",2] },
-  p_lbqf2:  { win:["p_sf1",2] },
-  p_sf1:    { win:["p_gf",1] },
-  p_sf2:    { win:["p_gf",2] },
-};
-
+// Where a finished match sends its winner and loser: [matchId, slot]. Slot 1 is
+// team1 (blast.tv's "position A"), slot 2 is team2. Copied from blast.tv's
+// bracket data (winnerGoesTo / loserGoesTo) — the drops are deliberately
+// crossed, so do not "tidy" them into straight lines.
 const ADVANCEMENT = {
-  ...groupAdvancement("pi"),
-  "1v1_sf1": { win:["1v1_gf",1] },
-  "1v1_sf2": { win:["1v1_gf",2] },
-  "2v2_sf1": { win:["2v2_gf",1] },
-  "2v2_sf2": { win:["2v2_gf",2] },
-  ...playoffAdvancement,
+  // UB Round 1: winner meets a top-8 seed, loser drops to the same-numbered LB R1 match
+  ko_ubr1m1: { win:["ko_ubr2m1",2], lose:["ko_lbr1m1",2] },
+  ko_ubr1m2: { win:["ko_ubr2m2",2], lose:["ko_lbr1m2",2] },
+  ko_ubr1m3: { win:["ko_ubr2m3",2], lose:["ko_lbr1m3",2] },
+  ko_ubr1m4: { win:["ko_ubr2m4",2], lose:["ko_lbr1m4",2] },
+  ko_ubr1m5: { win:["ko_ubr2m5",2], lose:["ko_lbr1m5",2] },
+  ko_ubr1m6: { win:["ko_ubr2m6",2], lose:["ko_lbr1m6",2] },
+  ko_ubr1m7: { win:["ko_ubr2m7",2], lose:["ko_lbr1m7",2] },
+  ko_ubr1m8: { win:["ko_ubr2m8",2], lose:["ko_lbr1m8",2] },
+  // UB Round 2: losers drop in reverse order (M1 → LB R1 M8 … M8 → LB R1 M1)
+  ko_ubr2m1: { win:["ko_ubqf1",1], lose:["ko_lbr1m8",1] },
+  ko_ubr2m2: { win:["ko_ubqf1",2], lose:["ko_lbr1m7",1] },
+  ko_ubr2m3: { win:["ko_ubqf2",1], lose:["ko_lbr1m6",1] },
+  ko_ubr2m4: { win:["ko_ubqf2",2], lose:["ko_lbr1m5",1] },
+  ko_ubr2m5: { win:["ko_ubqf3",1], lose:["ko_lbr1m4",1] },
+  ko_ubr2m6: { win:["ko_ubqf3",2], lose:["ko_lbr1m3",1] },
+  ko_ubr2m7: { win:["ko_ubqf4",1], lose:["ko_lbr1m2",1] },
+  ko_ubr2m8: { win:["ko_ubqf4",2], lose:["ko_lbr1m1",1] },
+  // UB Quarter Finals: losers drop to LB Round 3, swapped in pairs
+  ko_ubqf1:  { win:["ko_ubsf1",1], lose:["ko_lbr3m2",1] },
+  ko_ubqf2:  { win:["ko_ubsf1",2], lose:["ko_lbr3m1",1] },
+  ko_ubqf3:  { win:["ko_ubsf2",1], lose:["ko_lbr3m4",1] },
+  ko_ubqf4:  { win:["ko_ubsf2",2], lose:["ko_lbr3m3",1] },
+  // UB Semi Finals: losers cross to the opposite LB Quarter Final
+  ko_ubsf1:  { win:["ko_ubf",1],   lose:["ko_lbqf2",1] },
+  ko_ubsf2:  { win:["ko_ubf",2],   lose:["ko_lbqf1",1] },
+  ko_ubf:    { win:["ko_gf",1],    lose:["ko_lbf",1] },
+  // Lower bracket
+  ko_lbr1m1: { win:["ko_lbr2m1",1] },
+  ko_lbr1m2: { win:["ko_lbr2m1",2] },
+  ko_lbr1m3: { win:["ko_lbr2m2",1] },
+  ko_lbr1m4: { win:["ko_lbr2m2",2] },
+  ko_lbr1m5: { win:["ko_lbr2m3",1] },
+  ko_lbr1m6: { win:["ko_lbr2m3",2] },
+  ko_lbr1m7: { win:["ko_lbr2m4",1] },
+  ko_lbr1m8: { win:["ko_lbr2m4",2] },
+  ko_lbr2m1: { win:["ko_lbr3m1",2] },
+  ko_lbr2m2: { win:["ko_lbr3m2",2] },
+  ko_lbr2m3: { win:["ko_lbr3m3",2] },
+  ko_lbr2m4: { win:["ko_lbr3m4",2] },
+  ko_lbr3m1: { win:["ko_lbr4m1",1] },
+  ko_lbr3m2: { win:["ko_lbr4m1",2] },
+  ko_lbr3m3: { win:["ko_lbr4m2",1] },
+  ko_lbr3m4: { win:["ko_lbr4m2",2] },
+  ko_lbr4m1: { win:["ko_lbqf1",2] },
+  ko_lbr4m2: { win:["ko_lbqf2",2] },
+  ko_lbqf1:  { win:["ko_lbsf",1] },
+  ko_lbqf2:  { win:["ko_lbsf",2] },
+  ko_lbsf:   { win:["ko_lbf",2] },
+  ko_lbf:    { win:["ko_gf",2] },
 };
 
 // Reverse index: which match feeds a given slot. Used to mark auto-filled slots
@@ -281,9 +267,10 @@ function resolveBracket(baseMatches, results, overrides) {
     if (slots[id]) slots[id] = { team1:o.team1 || "TBD", team2:o.team2 || "TBD" };
   });
 
-  // The graph is only three deep, but iterate to a fixed point so a run of
-  // results entered at once settles in one go regardless of order.
-  for (let pass = 0; pass < 6; pass++) {
+  // The longest path (UB R1 → … → LB Final → Grand Final) is ten matches deep;
+  // iterate to a fixed point so a run of results entered at once settles in
+  // one go regardless of order.
+  for (let pass = 0; pass < 24; pass++) {
     let changed = false;
     for (const [srcId, routes] of Object.entries(ADVANCEMENT)) {
       const src = slots[srcId], res = results[srcId];
@@ -344,11 +331,9 @@ const resultRecordedAt = (m, result) => {
 // as part of the previous event day so a 01:00 final stays with that day's card.
 const ksaEventDay = (value) => new Date(new Date(value).getTime() - 6 * 60 * 60 * 1000)
   .toLocaleDateString("en-US", { timeZone:"Asia/Riyadh", year:"numeric", month:"2-digit", day:"2-digit" });
-const matchStageLabel = (m) => m.group ? `Group ${m.group}`
-  : m.id.startsWith("pi_") ? "Play-Ins"
-  : m.id.startsWith("1v1_") ? "1v1 Worlds"
-  : m.id.startsWith("2v2_") ? "2v2 Worlds"
-  : "Playoffs";
+const matchStageLabel = (m) => m.round?.startsWith("UB") ? "Upper Bracket"
+  : m.round?.startsWith("LB") ? "Lower Bracket"
+  : "Grand Final";
 // Predictable = still open: teams known, not locked, no result yet.
 const isPredictable = (m, res, now) => !hasTBD(m) && !res && !isLocked(m, now);
 const F = { main:"'Rajdhani', sans-serif", body:"'Inter', sans-serif" };
@@ -709,27 +694,27 @@ function PredictPanel({ match, result, pred, onPredict, onClose }) {
 // current day pulsing, plus a progress line. Everything is derived from match
 // data and the shared clock — no new state.
 const EVENT_DAYS = [
-  { d: 15, label: "Sep 15", stage: "Play-Ins" },
-  { d: 16, label: "Sep 16", stage: "Group Stage" },
-  { d: 17, label: "Sep 17", stage: "Group Stage" },
-  { d: 18, label: "Sep 18", stage: "Playoffs" },
-  { d: 19, label: "Sep 19", stage: "Playoffs" },
-  { d: 20, label: "Sep 20", stage: "Playoffs" },
+  { iso: "2026-12-09", label: "Dec 9",  stage: "Upper Bracket R1–R2" },
+  { iso: "2026-12-10", label: "Dec 10", stage: "Lower Bracket R1–R3" },
+  { iso: "2026-12-11", label: "Dec 11", stage: "UB Quarter Finals" },
+  { iso: "2026-12-12", label: "Dec 12", stage: "Semis, LB QF & UB Final" },
+  { iso: "2026-12-13", label: "Dec 13", stage: "Finals Day" },
 ];
 
 function MomentumStrip({ now, results, totalMatches }) {
-  // Which tournament day are we on, in KSA terms?
-  const ksaDay = Number(new Date(now).toLocaleDateString("en-US", { timeZone:"Asia/Riyadh", day:"numeric" }));
-  const ksaMonth = Number(new Date(now).toLocaleDateString("en-US", { timeZone:"Asia/Riyadh", month:"numeric" }));
-  const beforeEvent = ksaMonth < 9 || (ksaMonth === 9 && ksaDay < 15);
-  const afterEvent  = ksaMonth > 9 || (ksaMonth === 9 && ksaDay > 20);
-  const currentIdx  = beforeEvent ? -1 : afterEvent ? EVENT_DAYS.length : EVENT_DAYS.findIndex(x => x.d === ksaDay);
+  // Which tournament day are we on, in KSA event-day terms (late-night matches
+  // count toward the day they belong to)? ksaEventDay gives MM/DD/YYYY.
+  const [mm, dd, yyyy] = ksaEventDay(now).split("/");
+  const todayIso    = `${yyyy}-${mm}-${dd}`;
+  const beforeEvent = todayIso < EVENT_DAYS[0].iso;
+  const afterEvent  = todayIso > EVENT_DAYS[EVENT_DAYS.length-1].iso;
+  const currentIdx  = beforeEvent ? -1 : afterEvent ? EVENT_DAYS.length : EVENT_DAYS.findIndex(x => x.iso === todayIso);
 
   const decided = Object.keys(results).length;
   const stage   = currentIdx >= 0 && currentIdx < EVENT_DAYS.length ? EVENT_DAYS[currentIdx].stage : null;
 
   const statusLine = beforeEvent
-    ? <>Starts <span style={{ color:C.white, fontWeight:600 }}>Sep 15</span> — {totalMatches} matches to predict</>
+    ? <>Starts <span style={{ color:C.white, fontWeight:600 }}>Dec 9</span> — {totalMatches} matches to predict</>
     : afterEvent
       ? <>Tournament complete — <span style={{ color:C.white, fontWeight:600 }}>{decided} of {totalMatches}</span> matches decided</>
       : <>Day {currentIdx+1} of {EVENT_DAYS.length} · <span style={{ color:C.white, fontWeight:600 }}>{stage}</span> — {decided} of {totalMatches} matches decided</>;
@@ -751,7 +736,7 @@ function MomentumStrip({ now, results, totalMatches }) {
                     border:`1px ${next ? "solid" : "dashed"} ${C.lineStrong}` };
             const labelColor = current ? C.goldLight : past ? C.muted : next ? C.dim : C.dimmer;
             return (
-              <div key={day.d} style={{ display:"flex", alignItems:"flex-start" }}>
+              <div key={day.iso} style={{ display:"flex", alignItems:"flex-start" }}>
                 <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:6 }}>
                   <div style={{ ...dot, borderRadius:"50%", boxSizing:"border-box" }} />
                   <span style={{ fontSize:9, fontFamily:F.main, fontWeight: current?700:600, letterSpacing:1,
@@ -877,182 +862,153 @@ const washStyle = (grad) => ({
   background: grad, borderRadius:10, overflowX:"auto", paddingBottom:8,
 });
 
-// ─── PLAY-INS PAGE — single 8-team double-elim bracket ───────────────────────
-function PlayInsPage({ playInMatches, predictions, results, playerId, onPredict, now, isAdmin }) {
-  const [view,     setView]     = useState("bracket");
+// ─── KICK-OFF BRACKET PAGES — one 24-team double-elimination bracket ─────────
+// Shown as two trees (Upper, Lower) plus a schedule list. Both trees end in the
+// Grand Final card. Column order follows the official wiring in ADVANCEMENT:
+// a LineCol means "winner goes straight across", an ElbowCol joins two matches.
+const KO_CARD_W  = 260;
+const KO_FINAL_W = 290;
+
+function usePickState(matches, results, now) {
   const [selected, setSelected] = useState(null);
+  const selectedMatch = matches.find(m => m.id === selected);
+  const toggle = (m) => { if (isPredictable(m, results[m.id], now)) setSelected(selected === m.id ? null : m.id); };
+  return { selected, setSelected, selectedMatch, toggle };
+}
 
-  const byRound = (r) => playInMatches.filter(m => m.round === r);
-  const selectedMatch = playInMatches.find(m => m.id === selected);
-
-  const cp = (m) => ({
-    match: m, result: results[m.id], pred: predictions[playerId]?.[m.id],
-    onClick: () => { if (isPredictable(m, results[m.id], now)) setSelected(selected === m.id ? null : m.id); },
-    isSelected: selected === m.id, now, isAdmin,
-  });
-
-  const ubqf = byRound("UBQF"), ubsf = byRound("UBSF"), lbr1 = byRound("LBR1"), lbr2 = byRound("LBR2");
-
+function PickPanelSlot({ selected, selectedMatch, playerId, results, predictions, onPredict, onClose }) {
   return (
-    <div>
-      <div style={{ display:"flex", justifyContent:"flex-end", marginBottom:18 }}>
-        <div style={{ display:"flex", gap:3, background:C.surface, border:`1px solid ${C.line}`, borderRadius:8, padding:3 }}>
-          {[{id:"bracket",label:"Bracket"},{id:"schedule",label:"Schedule"}].map(v => (
-            <button key={v.id} onClick={()=>{ setView(v.id); setSelected(null); }} style={{
-              padding:"6px 18px", borderRadius:6, border:"none", cursor:"pointer",
-              background:view===v.id?"rgba(217,166,83,0.16)":"transparent",
-              color:view===v.id?C.gold:C.muted, fontFamily:F.main, fontWeight:700, fontSize:11,
-              letterSpacing:1.5, textTransform:"uppercase" }}>{v.label}</button>
-          ))}
-        </div>
-      </div>
-
-      {view==="bracket" && (
-        <>
-          <div style={{ fontSize:10, color:C.dim, marginBottom:20, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
-            8 teams · Sep 15 · All Bo5 · Top 4 advance to the Group Stage · <span style={{color:C.gold}}>Click any match to predict</span>
-          </div>
-
-          <BracketBanner text="Upper Bracket" color={C.gold} />
-          <div style={washStyle("radial-gradient(700px 300px at 0% 0%, rgba(217,166,83,0.07) 0%, transparent 65%)")}>
-            <div style={{ display:"flex", alignItems:"stretch", minWidth:900, padding:6 }}>
-              <RoundCol label="Quarter Finals" sub="Sep 15">
-                {ubqf.map(m => <Slot key={m.id}><BracketCard {...cp(m)} /></Slot>)}
-              </RoundCol>
-              <ElbowCol pairs={2} />
-              <RoundCol label="Semi Finals" sub="Sep 15">
-                {ubsf.map(m => <Slot key={m.id}><BracketCard {...cp(m)} /></Slot>)}
-              </RoundCol>
-              <LineCol count={2} />
-              <RoundCol label="Advance" w={QUALIFY_W}>
-                {ubsf.map(m => <Slot key={m.id}><QualifyTag team={results[m.id]?.winner} /></Slot>)}
-              </RoundCol>
-            </div>
-          </div>
-
-          <div style={{ height:38 }} />
-
-          <BracketBanner text="Lower Bracket — Elimination" color={C.orange} />
-          <div style={washStyle("radial-gradient(700px 300px at 0% 0%, rgba(242,116,14,0.06) 0%, transparent 65%)")}>
-            <div style={{ display:"flex", alignItems:"stretch", minWidth:900, padding:6 }}>
-              <RoundCol label="Round 1" sub="Sep 15" color={C.orange}>
-                {lbr1.map(m => <Slot key={m.id}><BracketCard {...cp(m)} /></Slot>)}
-              </RoundCol>
-              <LineCol count={2} />
-              <RoundCol label="Round 2" sub="Sep 15" color={C.orange}>
-                {lbr2.map(m => <Slot key={m.id}><BracketCard {...cp(m)} /></Slot>)}
-              </RoundCol>
-              <LineCol count={2} />
-              <RoundCol label="Advance" w={QUALIFY_W}>
-                {lbr2.map(m => <Slot key={m.id}><QualifyTag team={results[m.id]?.winner} /></Slot>)}
-              </RoundCol>
-            </div>
-          </div>
-
-          <div style={{ fontSize:10, color:C.dim, fontFamily:F.main, letterSpacing:1.2, marginTop:16, lineHeight:1.8 }}>
-            UB QF losers drop to LB Round 1 · UB SF losers drop to LB Round 2 · LB Round 1 losers are eliminated
-          </div>
-        </>
-      )}
-
-      {view==="schedule" && (
-        <ScheduleView matches={playInMatches} results={results} predictions={predictions}
-          playerId={playerId} now={now} selected={selected} onSelect={setSelected} />
-      )}
-
+    <>
       {selected && selectedMatch && playerId && (
         <PredictPanel match={selectedMatch} result={results[selected]} pred={predictions[playerId]?.[selected]}
-          onPredict={onPredict} onClose={() => setSelected(null)} />
+          onPredict={onPredict} onClose={onClose} />
       )}
       {selected && !playerId && (
         <div style={{ textAlign:"center", color:C.muted, fontFamily:F.main, fontSize:12, marginTop:12, letterSpacing:1 }}>Log in as a player to predict</div>
       )}
+    </>
+  );
+}
+
+function GrandFinalCol({ gf, cp }) {
+  return (
+    <div style={{ flex:`0 0 ${KO_FINAL_W}px`, width:KO_FINAL_W, display:"flex", flexDirection:"column" }}>
+      <div style={{ height:HEAD_H, display:"flex", flexDirection:"column", justifyContent:"flex-end", paddingBottom:10 }}>
+        <span style={{ fontSize:13, fontWeight:700, color:C.white, fontFamily:F.main, letterSpacing:0.4, textTransform:"uppercase" }}>Grand Final</span>
+        <span style={{ fontSize:9, color:C.dim, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase", marginTop:3 }}>Dec 13</span>
+      </div>
+      <div style={{ flex:1, display:"flex", flexDirection:"column" }}>
+        {gf.map(m => (
+          <Slot key={m.id}><FinalCard {...cp(m)} headerLabel={`Grand Final · Bo${m.bo||7}`} accent={C.gold} nameSize={17} chip={28} /></Slot>
+        ))}
+      </div>
     </div>
   );
 }
 
-// ─── GROUP STAGE PAGE — 4 groups of 4, single round robin ────────────────────
-// No bracket tree here — standings are computed from results, not derived
-// advancement, since a round robin has no winner/loser routing between matches.
-function GroupStagePage({ groupMatches, predictions, results, playerId, onPredict, now }) {
-  const [grp,      setGrp]      = useState("A");
-  const [selected, setSelected] = useState(null);
-
-  const matches = groupMatches.filter(m => m.group === grp);
-  const selectedMatch = groupMatches.find(m => m.id === selected);
-
-  const standings = useMemo(() => {
-    const names = [...new Set(matches.flatMap(m => [m.team1, m.team2]))].filter(t => !isTBDTeam(t));
-    const rows = names.map(team => ({ team, w:0, l:0 }));
-    matches.forEach(m => {
-      const res = results[m.id];
-      if (!res?.winner) return;
-      const loserName = res.winner === m.team1 ? m.team2 : m.team1;
-      const wRow = rows.find(r => r.team === res.winner);
-      const lRow = rows.find(r => r.team === loserName);
-      if (wRow) wRow.w++;
-      if (lRow) lRow.l++;
-    });
-    return rows.sort((a, b) => b.w - a.w || a.l - b.l);
-  }, [matches, results]);
-
-  const pillBtn = (active) => ({
-    padding:"8px 20px", borderRadius:6, cursor:"pointer", fontFamily:F.main, fontWeight:700,
-    fontSize:12, letterSpacing:1, textTransform:"uppercase", transition:"background-color 0.12s",
-    border: active ? "none" : `1px solid ${C.line}`,
-    background: active ? GOLD_GRAD : "rgba(255,255,255,0.03)",
-    color: active ? "#151515" : C.muted,
-  });
+function UpperBracketPage({ matches, predictions, results, playerId, onPredict, now, isAdmin }) {
+  const { selected, setSelected, selectedMatch, toggle } = usePickState(matches, results, now);
+  const byRound = (r) => matches.filter(m => m.round === r);
+  const cp = (m) => ({ match:m, result:results[m.id], pred:predictions[playerId]?.[m.id], onClick:()=>toggle(m), isSelected:selected===m.id, now, isAdmin });
+  const col = (r, label, sub) => (
+    <RoundCol label={label} sub={sub} w={KO_CARD_W}>
+      {byRound(r).map(m => <Slot key={m.id} pad={6}><BracketCard {...cp(m)} /></Slot>)}
+    </RoundCol>
+  );
 
   return (
     <div>
-      <div style={{ display:"flex", gap:8, marginBottom:18, flexWrap:"wrap" }}>
-        {["A","B","C","D"].map(g => (
-          <button key={g} onClick={()=>{ setGrp(g); setSelected(null); }} style={pillBtn(grp===g)}>Group {g}</button>
-        ))}
-      </div>
-
       <div style={{ fontSize:10, color:C.dim, marginBottom:20, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
-        Group {grp} · Sep 16–17 (estimated) · Single round robin · All Bo5 · <span style={{color:C.gold}}>Click any match to predict</span>
+        Upper Bracket · Dec 9–12 · Top 8 seeds start in Round 2 · R1, R2 & QF Bo5 · Semis & Final Bo7 · <span style={{color:C.gold}}>Click any match to predict</span>
       </div>
 
-      <div style={{ background:C.surface, border:`1px solid ${C.line}`, borderRadius:8, overflow:"hidden", marginBottom:24 }}>
-        <div style={{ display:"flex", padding:"8px 14px", background:"rgba(217,166,83,0.08)", borderBottom:`1px solid ${C.lineSoft}` }}>
-          <span style={{ flex:1, fontSize:9, fontWeight:700, fontFamily:F.main, color:C.gold, letterSpacing:1.5, textTransform:"uppercase" }}>Team</span>
-          <span style={{ width:50, textAlign:"center", fontSize:9, fontWeight:700, fontFamily:F.main, color:C.gold, letterSpacing:1.5, textTransform:"uppercase" }}>W</span>
-          <span style={{ width:50, textAlign:"center", fontSize:9, fontWeight:700, fontFamily:F.main, color:C.gold, letterSpacing:1.5, textTransform:"uppercase" }}>L</span>
+      <BracketBanner text="Upper Bracket" color={C.gold} />
+      <div style={washStyle("radial-gradient(900px 400px at 0% 0%, rgba(217,166,83,0.07) 0%, transparent 65%)")}>
+        <div style={{ display:"flex", alignItems:"stretch", minWidth:1900, minHeight:900, padding:6 }}>
+          {col("UBR1", "Round 1", "Dec 9 · Bo5")}
+          <LineCol count={8} />
+          {col("UBR2", "Round 2", "Dec 9 · Bo5")}
+          <ElbowCol pairs={4} />
+          {col("UBQF", "Quarter Finals", "Dec 11 · Bo5")}
+          <ElbowCol pairs={2} />
+          {col("UBSF", "Semi Finals", "Dec 12 · Bo7")}
+          <ElbowCol pairs={1} />
+          {col("UBF", "Upper Final", "Dec 12 · Bo7")}
+          <LineCol count={1} />
+          <GrandFinalCol gf={byRound("GF")} cp={cp} />
         </div>
-        {standings.length === 0 && (
-          <div style={{ padding:"16px 14px", fontSize:12, color:C.dim, fontFamily:F.body }}>Teams for this group haven't been drawn yet.</div>
-        )}
-        {standings.map((r, i) => (
-          <div key={r.team} style={{ display:"flex", alignItems:"center", padding:"10px 14px",
-                                      borderTop: i===0 ? "none" : `1px solid ${C.lineSoft}`,
-                                      background: i === 0 ? "rgba(217,166,83,0.04)" : i < 3 ? "rgba(61,107,255,0.03)" : "transparent" }}>
-            <div style={{ flex:1, display:"flex", alignItems:"center", gap:10 }}>
-              <span style={{ ...NUM, width:16, fontSize:11, fontWeight:700, color:C.dim, fontFamily:F.main }}>{i+1}</span>
-              <TeamBadge name={r.team} size="sm" />
-            </div>
-            <span style={{ ...NUM, width:50, textAlign:"center", fontSize:14, fontWeight:700, fontFamily:F.main, color:C.white }}>{r.w}</span>
-            <span style={{ ...NUM, width:50, textAlign:"center", fontSize:14, fontWeight:700, fontFamily:F.main, color:C.muted }}>{r.l}</span>
-          </div>
-        ))}
       </div>
 
-      <div style={{ fontSize:10, color:C.dim, fontFamily:F.main, letterSpacing:1.2, marginBottom:16, lineHeight:1.8 }}>
-        1st place advances to the Playoffs Upper Bracket · 2nd &amp; 3rd advance to the Lower Bracket · 4th is eliminated
+      <div style={{ fontSize:10, color:C.dim, fontFamily:F.main, letterSpacing:1.2, margin:"16px 0 0", lineHeight:1.8 }}>
+        Losers drop to the Lower Bracket: UB Round 1 → LB Round 1 (same match number) · UB Round 2 → LB Round 1 (reverse order) · UB Quarter Finals → LB Round 3 · UB Semi Finals → LB Quarter Finals (crossed) · Upper Final → LB Final
       </div>
 
+      <PickPanelSlot selected={selected} selectedMatch={selectedMatch} playerId={playerId} results={results}
+        predictions={predictions} onPredict={onPredict} onClose={()=>setSelected(null)} />
+    </div>
+  );
+}
+
+function LowerBracketPage({ matches, predictions, results, playerId, onPredict, now, isAdmin }) {
+  const { selected, setSelected, selectedMatch, toggle } = usePickState(matches, results, now);
+  const byRound = (r) => matches.filter(m => m.round === r);
+  const cp = (m) => ({ match:m, result:results[m.id], pred:predictions[playerId]?.[m.id], onClick:()=>toggle(m), isSelected:selected===m.id, now, isAdmin });
+  const col = (r, label, sub) => (
+    <RoundCol label={label} sub={sub} color={C.orange} w={KO_CARD_W}>
+      {byRound(r).map(m => <Slot key={m.id} pad={6}><BracketCard {...cp(m)} /></Slot>)}
+    </RoundCol>
+  );
+
+  return (
+    <div>
+      <div style={{ fontSize:10, color:C.dim, marginBottom:20, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
+        Lower Bracket · Dec 10–13 · One loss here is elimination · R1 & R2 Bo5 · R3 onward Bo7 · <span style={{color:C.gold}}>Click any match to predict</span>
+      </div>
+
+      <BracketBanner text="Lower Bracket — Elimination" color={C.orange} />
+      <div style={washStyle("radial-gradient(900px 400px at 0% 0%, rgba(242,116,14,0.06) 0%, transparent 65%)")}>
+        <div style={{ display:"flex", alignItems:"stretch", minWidth:2450, minHeight:900, padding:6 }}>
+          {col("LBR1", "Round 1", "Dec 10 · Bo5")}
+          <ElbowCol pairs={4} />
+          {col("LBR2", "Round 2", "Dec 10 · Bo5")}
+          <LineCol count={4} />
+          {col("LBR3", "Round 3", "Dec 10 · Bo7")}
+          <ElbowCol pairs={2} />
+          {col("LBR4", "Round 4", "Dec 12 · Bo7")}
+          <LineCol count={2} />
+          {col("LBQF", "Quarter Finals", "Dec 12 · Bo7")}
+          <ElbowCol pairs={1} />
+          {col("LBSF", "Semi Final", "Dec 13 · Bo7")}
+          <LineCol count={1} />
+          {col("LBF", "Lower Final", "Dec 13 · Bo7")}
+          <LineCol count={1} />
+          <GrandFinalCol gf={byRound("GF")} cp={cp} />
+        </div>
+      </div>
+
+      <div style={{ fontSize:10, color:C.dim, fontFamily:F.main, letterSpacing:1.2, margin:"16px 0 0", lineHeight:1.8 }}>
+        Teams dropping in: LB Round 1 ← UB Round 1 & 2 losers · LB Round 3 ← UB Quarter Final losers · LB Quarter Finals ← UB Semi Final losers · LB Final ← Upper Final loser
+        <br />
+        Eliminated: LB Round 1 17th–24th · LB Round 2 13th–16th · LB Round 3 9th–12th · LB Round 4 7th–8th · LB Quarter Finals 5th–6th · LB Semi Final 4th · LB Final 3rd
+      </div>
+
+      <PickPanelSlot selected={selected} selectedMatch={selectedMatch} playerId={playerId} results={results}
+        predictions={predictions} onPredict={onPredict} onClose={()=>setSelected(null)} />
+    </div>
+  );
+}
+
+function KickoffSchedulePage({ matches, predictions, results, playerId, onPredict, now }) {
+  const { selected, setSelected, selectedMatch } = usePickState(matches, results, now);
+  return (
+    <div>
+      <div style={{ fontSize:10, color:C.dim, marginBottom:20, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
+        Full schedule · {matches.length} matches · Dec 9 times confirmed · Later times TBD · <span style={{color:C.gold}}>Click any open match to predict</span>
+      </div>
       <ScheduleView matches={matches} results={results} predictions={predictions}
         playerId={playerId} now={now} selected={selected} onSelect={setSelected} />
-
-      {selected && selectedMatch && playerId && (
-        <PredictPanel match={selectedMatch} result={results[selected]} pred={predictions[playerId]?.[selected]}
-          onPredict={onPredict} onClose={() => setSelected(null)} />
-      )}
-      {selected && !playerId && (
-        <div style={{ textAlign:"center", color:C.muted, fontFamily:F.main, fontSize:12, marginTop:12, letterSpacing:1 }}>Log in as a player to predict</div>
-      )}
+      <PickPanelSlot selected={selected} selectedMatch={selectedMatch} playerId={playerId} results={results}
+        predictions={predictions} onPredict={onPredict} onClose={()=>setSelected(null)} />
     </div>
   );
 }
@@ -1256,160 +1212,6 @@ function FinalCard({ match, result, pred, onClick, isSelected, now, isAdmin, hea
         </div>
       </div>
       {res && !isAdmin && <PredictionResultStrip pred={pred} result={res} compact />}
-    </div>
-  );
-}
-
-// ─── 1V1 / 2V2 WORLD CHAMPIONSHIP ───────────────────────────────────────────
-function SideEventPage({ title, dates, prize, matches, participantNotes, predictions, results, playerId, onPredict, now, isAdmin }) {
-  const [selected, setSelected] = useState(null);
-  const [semisDate, finalDay] = dates.split("–");
-  const finalDate = `${semisDate.split(" ")[0]} ${finalDay}`;
-  const timingNote = matches.every(m => m.timeTbd) ? "Exact times TBD"
-    : matches.some(m => m.timeTbd) ? "Later match times TBD"
-    : "Schedule confirmed";
-  const semifinals = matches.filter(m => m.round === "SF");
-  const final = matches.filter(m => m.round === "GF");
-  const selectedMatch = matches.find(m => m.id === selected);
-  const cp = (m) => ({
-    match:m, result:results[m.id], pred:predictions[playerId]?.[m.id],
-    onClick:()=>{ if(isPredictable(m, results[m.id], now)) setSelected(selected===m.id?null:m.id); },
-    isSelected:selected===m.id, now, isAdmin,
-  });
-
-  return (
-    <div>
-      <div style={{ fontSize:10, color:C.dim, marginBottom:20, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
-        {title} · {dates} · 4 entrants · Single elimination · All Bo7 · {prize} prize pool · <span style={{color:C.gold}}>{timingNote}</span>
-      </div>
-
-      <BracketBanner text={`${title} bracket`} color={C.blue} />
-      <div style={washStyle("radial-gradient(800px 360px at 0% 0%, rgba(61,107,255,0.10) 0%, transparent 65%)")}>
-        <div style={{ display:"flex", alignItems:"stretch", minWidth:700, padding:6 }}>
-          <RoundCol label="Semi Finals" sub={semisDate} w={PO_CARD_W}>
-            {semifinals.map(m => <Slot key={m.id} pad={6}><BracketCard {...cp(m)} /></Slot>)}
-          </RoundCol>
-          <ElbowCol pairs={1} />
-          <div style={{ flex:`0 0 ${PO_FINAL_W}px`, width:PO_FINAL_W, display:"flex", flexDirection:"column" }}>
-            <div style={{ height:HEAD_H, display:"flex", flexDirection:"column", justifyContent:"flex-end", paddingBottom:10 }}>
-              <span style={{ fontSize:13, fontWeight:700, color:C.white, fontFamily:F.main, letterSpacing:0.4, textTransform:"uppercase" }}>Grand Final</span>
-              <span style={{ fontSize:9, color:C.dim, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase", marginTop:3 }}>{finalDate}</span>
-            </div>
-            <div style={{ flex:1, display:"flex", flexDirection:"column", justifyContent:"center" }}>
-              {final.map(m => <FinalCard key={m.id} {...cp(m)} headerLabel="Grand Final · Bo7" accent={C.gold} nameSize={17} chip={28} />)}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(220px, 1fr))", gap:10, marginTop:18 }}>
-        {participantNotes.map(p => (
-          <div key={p.name} style={{ background:C.surface, border:`1px solid ${C.line}`, borderRadius:7, padding:"12px 14px" }}>
-            <div style={{ fontSize:12, fontWeight:700, color:C.white, fontFamily:F.main, letterSpacing:0.5 }}>{p.name}</div>
-            <div style={{ fontSize:10, color:C.dim, fontFamily:F.body, marginTop:3 }}>{p.detail}</div>
-          </div>
-        ))}
-      </div>
-
-      {selected && selectedMatch && playerId && (
-        <PredictPanel match={selectedMatch} result={results[selected]} pred={predictions[playerId]?.[selected]}
-          onPredict={onPredict} onClose={()=>setSelected(null)} />
-      )}
-      {selected && !playerId && (
-        <div style={{ textAlign:"center", color:C.muted, fontFamily:F.main, fontSize:12, marginTop:12, letterSpacing:1 }}>Log in as a player to predict</div>
-      )}
-    </div>
-  );
-}
-
-function PlayoffsPage({ playoffMatches, predictions, results, playerId, onPredict, now, isAdmin }) {
-  const [selected, setSelected] = useState(null);
-  const byRound = (r) => playoffMatches.filter(m => m.round === r);
-  const selectedMatch = playoffMatches.find(m => m.id === selected);
-
-  const cp = (m) => ({
-    match: m, result: results[m.id], pred: predictions[playerId]?.[m.id],
-    onClick: () => { if (isPredictable(m, results[m.id], now)) setSelected(selected === m.id ? null : m.id); },
-    isSelected: selected === m.id, now, isAdmin,
-  });
-
-  const ubqf  = byRound("UBQF"), lbr1 = byRound("LBR1"), lbr2 = byRound("LBR2"), lbqf = byRound("LBQF");
-  const sf    = byRound("SF"),   gf   = byRound("GF");
-
-  return (
-    <div>
-      <div style={{ fontSize:10, color:C.dim, marginBottom:20, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase" }}>
-        Playoffs · Sep 18–20 · 12 teams · Double elimination · All Bo7 · <span style={{color:C.gold}}>Click any match to predict</span>
-      </div>
-
-      <BracketBanner text="Upper Bracket — 4 group winners" color={C.gold} />
-      <div style={washStyle("radial-gradient(700px 300px at 0% 0%, rgba(217,166,83,0.07) 0%, transparent 65%)")}>
-        <div style={{ display:"flex", alignItems:"stretch", minWidth:700, padding:6 }}>
-          <RoundCol label="Quarter Finals" sub="Sep 19" w={PO_CARD_W}>
-            {ubqf.map(m => <Slot key={m.id} pad={6}><BracketCard {...cp(m)} /></Slot>)}
-          </RoundCol>
-          <LineCol count={2} />
-          <RoundCol label="Advance" w={QUALIFY_W}>
-            {ubqf.map(m => <Slot key={m.id}><QualifyTag team={results[m.id]?.winner} /></Slot>)}
-          </RoundCol>
-        </div>
-      </div>
-
-      <div style={{ height:38 }} />
-
-      <BracketBanner text="Lower Bracket — 8 group runners-up" color={C.orange} />
-      <div style={washStyle("radial-gradient(700px 300px at 0% 0%, rgba(242,116,14,0.06) 0%, transparent 65%)")}>
-        <div style={{ display:"flex", alignItems:"stretch", minWidth:1200, padding:6 }}>
-          <RoundCol label="Round 1" sub="Sep 18" color={C.orange} w={PO_CARD_W}>
-            {lbr1.map(m => <Slot key={m.id} pad={6}><BracketCard {...cp(m)} /></Slot>)}
-          </RoundCol>
-          <ElbowCol pairs={2} />
-          <RoundCol label="Round 2" sub="Sep 19" color={C.orange} w={PO_CARD_W}>
-            {lbr2.map(m => <Slot key={m.id} pad={6}><BracketCard {...cp(m)} /></Slot>)}
-          </RoundCol>
-          <LineCol count={2} />
-          <RoundCol label="Quarter Final" sub="Sep 20" color={C.orange} w={PO_CARD_W}>
-            {lbqf.map(m => <Slot key={m.id} pad={6}><BracketCard {...cp(m)} /></Slot>)}
-          </RoundCol>
-          <LineCol count={2} />
-          <RoundCol label="Advance" w={QUALIFY_W}>
-            {lbqf.map(m => <Slot key={m.id}><QualifyTag team={results[m.id]?.winner} /></Slot>)}
-          </RoundCol>
-        </div>
-      </div>
-
-      <div style={{ fontSize:10, color:C.dim, fontFamily:F.main, letterSpacing:1.2, margin:"16px 0 34px", lineHeight:1.8 }}>
-        UB QF losers drop to LB Quarter Final · LB Round 1 losers are eliminated (9th–12th) · LB Round 2 losers are eliminated (7th–8th) · LB Quarter Final losers are eliminated (5th–6th)
-      </div>
-
-      <BracketBanner text="Semi Finals & Grand Final" color={C.gold} />
-      <div style={washStyle("radial-gradient(900px 400px at 100% 0%, rgba(217,166,83,0.08) 0%, transparent 60%)")}>
-        <div style={{ display:"flex", alignItems:"stretch", minWidth:700, padding:6 }}>
-          <RoundCol label="Semi Finals" sub="Sep 20" w={PO_CARD_W}>
-            {sf.map(m => <Slot key={m.id} pad={6}><BracketCard {...cp(m)} /></Slot>)}
-          </RoundCol>
-          <ElbowCol pairs={1} />
-          <div style={{ flex:`0 0 ${PO_FINAL_W}px`, width:PO_FINAL_W, display:"flex", flexDirection:"column" }}>
-            <div style={{ height:HEAD_H, display:"flex", flexDirection:"column", justifyContent:"flex-end", paddingBottom:10 }}>
-              <span style={{ fontSize:13, fontWeight:700, color:C.white, fontFamily:F.main, letterSpacing:0.4, textTransform:"uppercase" }}>Final</span>
-              <span style={{ fontSize:9, color:C.dim, fontFamily:F.main, letterSpacing:1.5, textTransform:"uppercase", marginTop:3 }}>Sep 20</span>
-            </div>
-            <div style={{ flex:1, display:"flex", flexDirection:"column", justifyContent:"center", gap:14 }}>
-              {gf.map(m => (
-                <FinalCard key={m.id} {...cp(m)} headerLabel={`Grand Final · Bo${m.bo||7}`} accent={C.gold} nameSize={17} chip={28} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {selected && selectedMatch && playerId && (
-        <PredictPanel match={selectedMatch} result={results[selected]} pred={predictions[playerId]?.[selected]}
-          onPredict={onPredict} onClose={() => setSelected(null)} />
-      )}
-      {selected && !playerId && (
-        <div style={{ textAlign:"center", color:C.muted, fontFamily:F.main, fontSize:12, marginTop:12, letterSpacing:1 }}>Log in as a player to predict</div>
-      )}
     </div>
   );
 }
@@ -1650,11 +1452,7 @@ function BracketEditor({ matches, results, onUpdateTeams, onSaved }) {
     onSaved?.();
   };
 
-  const sectionOf = (m) => m.group ? `Group ${m.group}`
-    : m.id.startsWith("pi_") ? "Play-Ins"
-    : m.id.startsWith("1v1_") ? "1v1 Worlds"
-    : m.id.startsWith("2v2_") ? "2v2 Worlds"
-    : "Playoffs";
+  const sectionOf = matchStageLabel;
   const rows = matches.map((m, i) => ({ m, header: i === 0 || sectionOf(m) !== sectionOf(matches[i-1]) ? sectionOf(m) : null }));
 
   return (
@@ -1929,9 +1727,9 @@ function LoginScreen({ players, onLogin, onAdminLogin, adminHash }) {
       <div style={{ position:"fixed",pointerEvents:"none",zIndex:0,top:"55%",left:"5%",width:400,height:2,background:"linear-gradient(90deg,transparent,rgba(217,166,83,0.45),transparent)",transform:"rotate(-20deg)",filter:"blur(6px)" }} />
 
       <div style={{ position:"relative",zIndex:1,textAlign:"center",marginBottom:32,maxWidth:440 }}>
-        <div style={{ fontSize:24,fontWeight:700,fontFamily:F.main,background:`linear-gradient(90deg, ${C.white} 0%, ${C.goldLight} 55%, ${C.gold} 100%)`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",letterSpacing:1,lineHeight:1.25 }}>Next up is the final Tournament which is Rocket League Worlds</div>
+        <div style={{ fontSize:24,fontWeight:700,fontFamily:F.main,background:`linear-gradient(90deg, ${C.white} 0%, ${C.goldLight} 55%, ${C.gold} 100%)`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",letterSpacing:1,lineHeight:1.25 }}>Next up: the RLCS Club Championship Kick-Off in London</div>
         <div style={{ fontSize:16,fontWeight:700,fontFamily:F.main,color:"rgba(255,255,255,0.4)",letterSpacing:4,marginTop:10,textTransform:"uppercase" }}>Rocket League Predictor</div>
-        <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:3,marginTop:8,textTransform:"uppercase" }}>Sep 15–20 · Fort Worth, TX · Dickies Arena</div>
+        <div style={{ fontSize:10,color:C.muted,fontFamily:F.main,letterSpacing:3,marginTop:8,textTransform:"uppercase" }}>Dec 9–13 · London · Copper Box Arena</div>
       </div>
 
       <div style={{ position:"relative",zIndex:1,background:C.surface,border:"1px solid rgba(255,255,255,0.08)",borderRadius:16,padding:32,width:"100%",maxWidth:400,boxShadow:"0 0 60px rgba(0,0,0,0.25)" }}>
@@ -2090,7 +1888,7 @@ function LoadingScreen() {
   return (
     <div style={{ minHeight:"100vh", background:PAGE_BG, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:20 }}>
       <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
-      <div style={{ fontSize:22,fontWeight:700,fontFamily:F.main,background:`linear-gradient(90deg, ${C.white} 0%, ${C.goldLight} 55%, ${C.gold} 100%)`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",letterSpacing:2,textTransform:"uppercase" }}>Rocket League Worlds · Next Up</div>
+      <div style={{ fontSize:22,fontWeight:700,fontFamily:F.main,background:`linear-gradient(90deg, ${C.white} 0%, ${C.goldLight} 55%, ${C.gold} 100%)`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",letterSpacing:2,textTransform:"uppercase" }}>RLCS Club Championship · Kick-Off</div>
       <div style={{ width:36,height:36,border:`3px solid rgba(255,255,255,0.08)`,borderTop:`3px solid ${C.red}`,borderRadius:"50%",animation:"spin 0.8s linear infinite" }} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       <div style={{ color:C.muted,fontSize:11,fontFamily:F.main,letterSpacing:3,textTransform:"uppercase" }}>Loading…</div>
@@ -2847,16 +2645,11 @@ export default function App() {
   // Only the manually-seeded slots live in state; the rest of the bracket is
   // derived from results, so a corrected score fixes everything after it.
   const [bracketOverrides, setBracketOverrides] = useState({});
-  const playInMatches  = useMemo(() => resolveBracket(DEFAULT_PLAYINS, results, bracketOverrides), [results, bracketOverrides]);
-  const groupMatches   = useMemo(() => resolveBracket(DEFAULT_GROUPS,  results, bracketOverrides), [results, bracketOverrides]);
-  const oneVOneMatches = useMemo(() => resolveBracket(DEFAULT_1V1,      results, bracketOverrides), [results, bracketOverrides]);
-  const twoVTwoMatches = useMemo(() => resolveBracket(DEFAULT_2V2,      results, bracketOverrides), [results, bracketOverrides]);
-  const playoffMatches = useMemo(() => resolveBracket(DEFAULT_PLAYOFF, results, bracketOverrides), [results, bracketOverrides]);
+  const kickoffMatches = useMemo(() => resolveBracket(DEFAULT_KICKOFF, results, bracketOverrides), [results, bracketOverrides]);
   const [adminHash,      setAdminHash]      = useState(ADMIN_PASSWORD_HASH);
   const [authId,         setAuthId]         = useState(()=>localStorage.getItem("rlcs_auth")||null);
   const [isAdmin,        setIsAdmin]        = useState(()=>localStorage.getItem("rlcs_admin")==="1");
   const [page,           setPage]           = useState("next");
-  const [scheduleFirst,  setScheduleFirst]  = useState(false);
   const [filterGroup,    setFilterGroup]    = useState("all");
   const [viewingPlayer,  setViewingPlayer]  = useState(null);
   const [newNick,        setNewNick]        = useState("");
@@ -2976,8 +2769,6 @@ export default function App() {
       setPlayers(pls||[]);
       const predMap={};
       (preds||[]).forEach(p=>{
-        const oldPlayoffPick = p.match_id.startsWith("p_") && (!p.updated_at || Date.parse(p.updated_at) < WORLDS_START_MS);
-        if (oldPlayoffPick) return;
         if(!predMap[p.player_id])predMap[p.player_id]={};
         predMap[p.player_id][p.match_id]={winner:p.winner,score1:p.score1,score2:p.score2};
       });
@@ -3057,7 +2848,6 @@ export default function App() {
     if(!backup)return;
     try{
       const bp=JSON.parse(backup);
-      LEGACY_PLAYOFF_IDS.forEach(id=>delete bp[id]);
       setPredictions(prev=>({...prev,[authId]:{...bp,...(prev[authId]||{})}}));
     }catch{}
   },[authId,loading]);
@@ -3066,7 +2856,7 @@ export default function App() {
     if(authId)localStorage.removeItem(`rlcs_preds_${authId}`);
     localStorage.removeItem("rlcs_auth");
     localStorage.removeItem("rlcs_admin");
-    setAuthId(null); setIsAdmin(false); setPage("predict");
+    setAuthId(null); setIsAdmin(false); setPage("next");
   };
 
   const handlePredict=useCallback(async(matchId,pred)=>{
@@ -3167,7 +2957,7 @@ export default function App() {
     if(!error){ setGroups(prev=>prev.map(g=>g.id===groupId?{...g,invite_token:newToken}:g)); toast("Invite link regenerated","success"); }
   };
 
-  const resolvedMatches = useMemo(() => [...playInMatches, ...groupMatches, ...oneVOneMatches, ...twoVTwoMatches, ...playoffMatches], [playInMatches, groupMatches, oneVOneMatches, twoVTwoMatches, playoffMatches]);
+  const resolvedMatches = kickoffMatches;
   // Only matches with two known teams belong in counts and scoring. A result
   // must also name one of those teams, which prevents stale rows left behind
   // under reused match IDs from awarding points in the current tournament.
@@ -3190,11 +2980,9 @@ export default function App() {
 
   const NAV=[
     {id:"next",        label:"Up Next"},
-    {id:"playins",     label:"Play-Ins"},
-    {id:"predict",     label:"Group Stage"},
-    {id:"onevone",     label:"1v1"},
-    {id:"twovtwo",     label:"2v2"},
-    {id:"playoffs",    label:"Playoffs"},
+    {id:"upper",       label:"Upper Bracket"},
+    {id:"lower",       label:"Lower Bracket"},
+    {id:"schedule",    label:"Schedule"},
     ...(myGroup&&!isAdmin?[{id:"mygroup",label:"My Group"}]:[]),
     {id:"leaderboard", label:"Standings"},
     {id:"others",      label:"Others' Picks"},
@@ -3212,8 +3000,8 @@ export default function App() {
         <div style={{ maxWidth:1440,margin:"0 auto" }}>
           <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12,flexWrap:"wrap",gap:10 }}>
             <div>
-              <div style={{ fontSize:19,fontWeight:700,fontFamily:F.main,color:C.white,letterSpacing:1.5,textTransform:"uppercase" }}>Rocket League Worlds <span style={{ color:C.gold }}>·</span> Next Up</div>
-              <div style={{ fontSize:10,color:C.dim,fontFamily:F.main,letterSpacing:2,textTransform:"uppercase",marginTop:3 }}>Sep 15–20 · Fort Worth, TX · Dickies Arena</div>
+              <div style={{ fontSize:19,fontWeight:700,fontFamily:F.main,color:C.white,letterSpacing:1.5,textTransform:"uppercase" }}>RLCS Club Championship <span style={{ color:C.gold }}>·</span> Kick-Off</div>
+              <div style={{ fontSize:10,color:C.dim,fontFamily:F.main,letterSpacing:2,textTransform:"uppercase",marginTop:3 }}>Dec 9–13 · London · Copper Box Arena · $300,000 · 24 Teams</div>
             </div>
             {/* Profile Pill Dropdown */}
             <div ref={pillRef} style={{ position:"relative" }}>
@@ -3264,7 +3052,7 @@ export default function App() {
       </div>
 
       {/* MOMENTUM STRIP */}
-      {!scorableResults.p_gf?.winner && <MomentumStrip now={now} results={scorableResults} totalMatches={scorableMatches.length} />}
+      {!scorableResults[GRAND_FINAL_ID]?.winner && <MomentumStrip now={now} results={scorableResults} totalMatches={scorableMatches.length} />}
 
       {/* PAGE CONTENT */}
       <div style={{ position:"relative",zIndex:1,maxWidth:1440,margin:"0 auto",padding:"24px 20px 40px" }}>
@@ -3274,56 +3062,26 @@ export default function App() {
           <UpNextPage matches={resolvedMatches} predictions={predictions} results={scorableResults}
             playerId={isAdmin?null:authId} onPredict={handlePredict} now={now}
             onOpenSchedule={(match)=>{
-              if(match.id.startsWith("pi_")) setPage("playins");
-              else if(match.id.startsWith("1v1_")) setPage("onevone");
-              else if(match.id.startsWith("2v2_")) setPage("twovtwo");
-              else if(match.id.startsWith("p_")) setPage("playoffs");
-              else { setScheduleFirst(true); setPage("predict"); }
+              setPage(match.round?.startsWith("LB") ? "lower" : "upper");
             }} />
         )}
 
-        {/* PLAY-INS */}
-        {page==="playins"&&(
-          <PlayInsPage playInMatches={playInMatches} predictions={predictions} results={scorableResults}
+        {/* UPPER BRACKET */}
+        {page==="upper"&&(
+          <UpperBracketPage matches={kickoffMatches} predictions={predictions} results={scorableResults}
             playerId={isAdmin?null:authId} onPredict={handlePredict} now={now} isAdmin={isAdmin} />
         )}
 
-        {/* GROUP STAGE */}
-        {page==="predict"&&(
-          <GroupStagePage groupMatches={groupMatches} startInSchedule={scheduleFirst} predictions={predictions} results={scorableResults}
+        {/* LOWER BRACKET */}
+        {page==="lower"&&(
+          <LowerBracketPage matches={kickoffMatches} predictions={predictions} results={scorableResults}
             playerId={isAdmin?null:authId} onPredict={handlePredict} now={now} isAdmin={isAdmin} />
         )}
 
-        {/* 1V1 WORLD CHAMPIONSHIP */}
-        {page==="onevone"&&(
-          <SideEventPage title="1v1 World Championship" dates="Sep 16–18" prize="$85,000"
-            matches={oneVOneMatches} predictions={predictions} results={scorableResults}
-            playerId={isAdmin?null:authId} onPredict={handlePredict} now={now} isAdmin={isAdmin}
-            participantNotes={[
-              {name:"Nwpo", detail:"Twisted Minds · MENA qualifier"},
-              {name:"nass", detail:"Gentle Mates · Europe qualifier"},
-              {name:"diaz", detail:"Spacestation Gaming · North America qualifier"},
-              {name:"kv1", detail:"BS+COMPETITION · South America qualifier"},
-            ]} />
-        )}
-
-        {/* 2V2 WORLD CHAMPIONSHIP */}
-        {page==="twovtwo"&&(
-          <SideEventPage title="2v2 World Championship" dates="Sep 17–19" prize="$170,000"
-            matches={twoVTwoMatches} predictions={predictions} results={scorableResults}
-            playerId={isAdmin?null:authId} onPredict={handlePredict} now={now} isAdmin={isAdmin}
-            participantNotes={[
-              {name:"Team Falcons", detail:"Rw9 & Kiileerrz · MENA qualifier"},
-              {name:"No Miss Just Fake", detail:"zen & Atow. · Europe qualifier"},
-              {name:"Spacestation Gaming", detail:"reveal & zach · North America qualifier"},
-              {name:"Backyardigans", detail:"yANXNZ & swiftt. · South America qualifier"},
-            ]} />
-        )}
-
-        {/* PLAYOFFS */}
-        {page==="playoffs"&&(
-          <PlayoffsPage playoffMatches={playoffMatches} predictions={predictions} results={scorableResults}
-            playerId={isAdmin?null:authId} onPredict={handlePredict} now={now} isAdmin={isAdmin} />
+        {/* SCHEDULE */}
+        {page==="schedule"&&(
+          <KickoffSchedulePage matches={kickoffMatches} predictions={predictions} results={scorableResults}
+            playerId={isAdmin?null:authId} onPredict={handlePredict} now={now} />
         )}
 
         {/* MY GROUP */}
@@ -3649,24 +3407,20 @@ export default function App() {
               <div>
                 <div style={{ fontSize:11,color:C.muted,fontFamily:F.body,marginBottom:14 }}>Update any result even after it's set.</div>
                 <div style={{ display:"flex",gap:6,marginBottom:14,flexWrap:"wrap" }}>
-                  {["all","Play-Ins","A","B","C","D","1v1","2v2","Playoffs"].map(g=>(
+                  {["all","Upper Bracket","Lower Bracket","Grand Final"].map(g=>(
                     <button key={g} onClick={()=>setFilterGroup(g)} style={{
                       padding:"6px 14px",borderRadius:6,border:`1px solid ${filterGroup===g?"transparent":"rgba(255,255,255,0.1)"}`,cursor:"pointer",fontFamily:F.main,fontWeight:700,fontSize:12,letterSpacing:1,textTransform:"uppercase",transition:"all 0.15s",
                       background:filterGroup===g?C.red:"rgba(255,255,255,0.04)",
                       color:filterGroup===g?C.white:"#8C8C8C",
                       boxShadow:filterGroup===g?"0 0 12px rgba(217,166,83,0.4)":"none",
                     }}>
-                      {g==="all"?"All":g==="Playoffs"||g==="Play-Ins"||g==="1v1"||g==="2v2"?g:`Group ${g}`}
+                      {g==="all"?"All":g}
                     </button>
                   ))}
                 </div>
                 <div style={{ display:"flex",flexDirection:"column",gap:8 }}>
-                  {(filterGroup==="Playoffs" ? playoffMatches
-                    : filterGroup==="Play-Ins" ? playInMatches
-                    : filterGroup==="1v1" ? oneVOneMatches
-                    : filterGroup==="2v2" ? twoVTwoMatches
-                    : filterGroup==="all" ? resolvedMatches
-                    : groupMatches.filter(m=>m.group===filterGroup)
+                  {(filterGroup==="all" ? resolvedMatches
+                    : resolvedMatches.filter(m=>matchStageLabel(m)===filterGroup)
                   ).map(m=>(
                     <MatchCard key={m.id} match={m} playerId={null} predictions={predictions}
                       results={results} onPredict={()=>{}} onSetResult={handleSetResult} isAdmin={true} readOnly={false} />
@@ -3849,7 +3603,7 @@ export default function App() {
 
       {/* FOOTER */}
       <div style={{ position:"relative",zIndex:1,borderTop:`1px solid rgba(217,166,83,0.2)`,padding:16,textAlign:"center",fontSize:10,color:"rgba(255,255,255,0.15)",fontFamily:F.main,letterSpacing:2,textTransform:"uppercase" }}>
-        Rocket League Worlds Predictor · Live Sync by Supabase
+        RLCS Club Championship Kick-Off Predictor · Live Sync by Supabase
       </div>
     </div>
   );

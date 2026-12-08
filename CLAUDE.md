@@ -1,6 +1,6 @@
 # RLCS Predictor — Developer Reference
 
-A single-page React app that lets a friend group predict match scores for Rocket League esports tournaments. Currently configured for the **RLCS World Championship 2026** (Sep 15–20, Fort Worth, TX). All state lives in Supabase with realtime push to every connected browser. No build-step routing — everything is in one file (`src/App.jsx`).
+A single-page React app that lets a friend group predict match scores for Rocket League esports tournaments. Currently configured for the **RLCS Club Championship 2027 Kick-Off** (Dec 9–13, 2026, London). All state lives in Supabase with realtime push to every connected browser. No build-step routing — everything is in one file (`src/App.jsx`).
 
 ---
 
@@ -32,7 +32,7 @@ rlcs-predictor/
 └── .env               # Local secrets (gitignored)
 ```
 
-**Everything is in `src/App.jsx`.** Scroll through the file using the section comments (e.g., `─── TEAMS`, `─── GROUP STAGE`, `─── MAIN APP`).
+**Everything is in `src/App.jsx`.** Scroll through the file using the section comments (e.g., `─── TEAMS`, `─── KICK-OFF BRACKET`, `─── MAIN APP`).
 
 ### Components defined in App.jsx (top to bottom)
 
@@ -42,9 +42,10 @@ rlcs-predictor/
 | `TeamBadge`       | Renders team logo + name with team-color border                         |
 | `BracketCard`     | Compact match card used in all bracket grids                            |
 | `PredictPanel`    | Score-entry + winner-button panel shown below a selected bracket card   |
-| `PlayInsPage`     | Single 8-team double-elim bracket (Bracket view) + Schedule list view    |
-| `GroupStagePage`  | Group A/B/C/D round-robin standings tables + per-group Schedule list     |
-| `PlayoffsPage`    | 12-team double-elim bracket: UB QF, LB R1→R2→QF, Semis, Grand Final     |
+| `UpperBracketPage`| UB R1 → R2 → QF → SF → Upper Final → Grand Final tree                    |
+| `LowerBracketPage`| LB R1 → R2 → R3 → R4 → QF → Semi → Lower Final → Grand Final tree        |
+| `KickoffSchedulePage` | All 46 matches as a day-by-day timeline (`ScheduleView`)             |
+| `FinalCard`       | Emphasised Grand Final card used at the end of both trees               |
 | `MatchCard`       | List-style match card with prediction inputs and admin result setter    |
 | `BonusPointsPanel`| Admin UI to add/delete bonus/penalty point entries                      |
 | `BracketEditor`   | Admin UI to set team names for every group + playoff slot (datalist suggestions) |
@@ -170,46 +171,34 @@ Private groups: join at registration, via invite link (`/join/{uuid}`), or the C
 
 ---
 
-## Current Tournament — RLCS World Championship 2026 (Rocket League)
+## Current Tournament — RLCS Club Championship 2027 Kick-Off (Rocket League)
 
 ```
-ROCKET LEAGUE WORLDS
-SEP 15–20 · FORT WORTH, TX · DICKIES ARENA · $1,200,000 · 20 TEAMS
+RLCS CLUB CHAMPIONSHIP · KICK-OFF
+DEC 9–13, 2026 · LONDON · COPPER BOX ARENA · $300,000 · 24 TEAMS
 ```
 
-Sourced from [blast.tv](https://blast.tv/rl/tournaments/rlcs-world-championship-2026) (Liquipedia blocks automated fetches with a Cloudflare CAPTCHA). All match times stored as UTC, displayed in **KSA time (UTC+3, Asia/Riyadh)** via `fmtTime` — an app-wide holdover from EWC, unrelated to this tournament's actual venue. Lock time = startTime − 5 min (derived from `LOCK_LEAD_MIN`, never stored).
+Sources: [blast.tv](https://blast.tv/rl/tournaments/rlcs-club-championship-kick-off-2027) and [Liquipedia](https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off). Liquipedia's HTML pages sit behind a Cloudflare CAPTCHA, but the raw wikitext is fetchable: `https://liquipedia.net/rocketleague/index.php?title=<page>&action=raw`. blast.tv's bracket wiring (`winnerGoesTo` / `loserGoesTo` per series) is embedded in the tournament page's react-router stream data. All match times stored as UTC, displayed in **KSA time (UTC+3, Asia/Riyadh)** via `fmtTime`. Lock time = startTime − 5 min (derived from `LOCK_LEAD_MIN`, never stored).
 
-### Format — three stages
-1. **Play-ins (Sep 15, Bo5):** 8 teams, one double-elim bracket (UB QF ×4 → UB SF ×2 + LB R1 ×2 → LB R2 ×2). The 2 UB SF winners + 2 LB R2 winners (4 total) advance to the Group Stage; everyone else is eliminated (17th–20th).
-2. **Group Stage (Sep 16–17, Bo5):** the 4 Play-in survivors join the 12 teams that qualified directly, split into **4 groups of 4** playing a **single round robin** (6 matches/group, no elimination). 1st place per group advances to the Playoffs Upper Bracket; 2nd/3rd advance to the Lower Bracket; 4th is eliminated (13th–16th). The draw, all 24 pairings, and both days' exact stream times are confirmed in `DEFAULT_GROUPS`.
-3. **Playoffs (Sep 18–20, Bo7):** 12 teams, double-elim — 4 UB byes (group winners) start at UB Quarter Final; 8 LB entrants (group runners-up) start at LB Round 1 → LB Round 2 → LB Quarter Final (merging with UB QF losers) → Semi Finals (merging with UB QF winners) → Grand Final.
-
-### Side Events
-- **1v1 Worlds (Sep 16 & 18, Bo7):** Nwpo vs kv1 and nass vs diaz in the semifinals; both winners advance automatically to the Grand Final. Prize pool: $85,000.
-- **2v2 Worlds (Sep 17 & 19, Bo7):** Team Falcons (Rw9 & Kiileerrz) vs Backyardigans (yANXNZ & swiftt.), and No Miss Just Fake (zen & Atow.) vs Spacestation Gaming (reveal & zach); both winners advance automatically to the Grand Final. Prize pool: $170,000.
-- The September 16 1v1 semifinals and September 17 2v2 semifinals are confirmed for 5 PM and 6 PM Central (22:00 and 23:00 UTC). The two Grand Finals still use `timeTbd:true`, display "Time TBD", and stay open for predictions until their exact start times are added.
-
-### Teams (20)
-- **Direct to Group Stage (12):** Karmine Corp, Gentle Mates, Vitality, Ninjas in Pyjamas, Manchester City (EU) · NRG Esports, Shopify Rebellion, Spacestation Gaming (NA) · MIBR, FURIA Esports (SAM) · Twisted Minds (MENA) · Wildcard (OCE)
-- **Play-ins (8):** Virtus.Pro vs Bigodes · Five Fears vs Mate y Tapa · Team Falcons vs FUT Esports · TSM vs R8 Esports (UB Quarter Finals, Sep 15)
-
-Play-in Day 1 matchups + times are confirmed by blast.tv. The Group Stage draw and both daily run orders are confirmed by blast.tv and the official @RLEsports schedules. Playoff bracket wiring (who plays whom beyond "group winners" / "runners-up") is this app's best reconstruction from blast.tv's schedule + prize-tier breakdown, not an official bracket graphic — expect to adjust it once seeding is announced after groups conclude.
+### Format — one 24-team double-elimination bracket
+- 20 Partner Program invites + 4 Open Qualifier winners (EU Geekay Esports, NA M80, MENA Team Vision, SAM PCS Stride).
+- Top 8 seeds (Team Falcons, FUT Esports, Gentle Mates, Gen.G Mobil1 Racing, Vitality, Shopify Rebellion, All Gamers Global, Ninjas in Pyjamas) get a bye to **UB Round 2**; seeds 9–24 play **UB Round 1**.
+- Upper: UB R1 (8) → UB R2 (8) → UB QF (4) → UB SF (2) → UB Final → Grand Final.
+- Lower: LB R1 (8) → LB R2 (4) → LB R3 (4) → LB R4 (2) → LB QF (2) → LB SF → LB Final → Grand Final.
+- Drops (official, from blast.tv): UB R1 Mx loser → LB R1 Mx; UB R2 M1..M8 losers → LB R1 M8..M1 (reversed); UB QF 1/2/3/4 losers → LB R3 M2/M1/M4/M3; UB SF 1/2 losers → LB QF 2/1; UB Final loser → LB Final. No Grand Final bracket reset.
+- Series length (Liquipedia — blast.tv disagrees and lists LB R3/R4/QF as Bo5; the user chose Liquipedia): UB R1, UB R2, UB QF, LB R1, LB R2 = **Bo5**; everything else = **Bo7**.
+- Days (blast.tv): Dec 9 UB R1+R2 · Dec 10 LB R1–R3 · Dec 11 UB QF · Dec 12 UB SF, LB R4, LB QF, UB Final · Dec 13 LB SF, LB Final, Grand Final.
+- Only Dec 9 has confirmed times (15:00–22:00 GMT). Every later match is `timeTbd:true`, anchored at 12:00 UTC on its blast.tv day: it shows "Time TBD" and **stays open for predictions until a real `startTime` is added and `timeTbd` removed**. blast.tv's own times for those days are placeholders (e.g. UB Final listed before the UB Semis) — don't copy them.
 
 ### Match IDs
-- Play-ins: `pi_{ubqf1..4 | ubsf1..2 | lbr1m1..2 | lbr2m1..2}` — e.g. `pi_ubqf1`, `pi_lbr2m2`
-- Group Stage: `g{a|b|c|d}_m{1..6}` - e.g. `ga_m1`, `gd_m6`
-- 1v1: `1v1_sf1`, `1v1_sf2`, `1v1_gf`
-- 2v2: `2v2_sf1`, `2v2_sf2`, `2v2_gf`
-- Playoffs: `p_ubqf1..2`, `p_lbr1m1..4`, `p_lbr2m1..2`, `p_lbqf1..2`, `p_sf1..2`, `p_gf`
+`ko_` prefix: `ko_ubr1m1..8`, `ko_ubr2m1..8`, `ko_ubqf1..4`, `ko_ubsf1..2`, `ko_ubf`, `ko_lbr1m1..8`, `ko_lbr2m1..4`, `ko_lbr3m1..4`, `ko_lbr4m1..2`, `ko_lbqf1..2`, `ko_lbsf`, `ko_lbf`, `ko_gf`. The new prefix means rows left over from Worlds (`pi_`, `g*_`, `1v1_`, `2v2_`, `p_`) never score.
 
 ### Key constants (top of App.jsx)
-- `TEAMS` — 3v3 teams plus 1v1-player and 2v2-duo display entries `{ abbr, color, bg, logo }`; logos in `public/logos/` and missing artwork falls back to the abbreviation badge.
-- `DEFAULT_PLAYINS` — 10 matches, `bo:5`, TBD progression slots past UB QF.
-- `DEFAULT_GROUPS` — 24 confirmed matches (4 groups × 6), `bo:5`, with exact September 16–17 stream times.
-- `DEFAULT_1V1` — 2 semifinals + Grand Final, `bo:7`; exact times are TBD.
-- `DEFAULT_2V2` — 2 semifinals + Grand Final, `bo:7`; exact times are TBD.
-- `DEFAULT_PLAYOFF` — 13 matches, `bo:7`, all TBD (no seeding yet).
-- All five arrays resolve against results and team-name overrides from `bracket_teams`. `groupAdvancement(g)` generates the Play-in routing, `ADVANCEMENT` sends the 1v1/2v2 semifinal winners to their finals, and `playoffAdvancement` handles the 12-team bracket.
+- `TEAMS` — 24 teams `{ abbr, color, bg, logo }`; logos in `public/logos/` (the 11 newcomers' logos came from blast.tv), missing artwork falls back to the abbreviation badge.
+- `DEFAULT_KICKOFF` — all 46 matches; `round` (`UBR1`, `UBR2`, `UBQF`, `UBSF`, `UBF`, `LBR1`–`LBR4`, `LBQF`, `LBSF`, `LBF`, `GF`) drives the bracket pages.
+- `ADVANCEMENT` — winner/loser routing, copied 1:1 from blast.tv. Resolved against results and `bracket_teams` overrides by `resolveBracket`.
+- `GRAND_FINAL_ID` / `END_OF_DAY_MATCH_ID` — `ko_gf`; its result hides the momentum strip and opens the podium modal.
+- `EVENT_DAYS` — the five days shown in the momentum strip.
 - `maxWins(m)` — score input cap: Bo5 → 3, Bo7 → 4.
 
 ---
@@ -225,13 +214,13 @@ Calculated by `calcScore(pred, result)`:
 | Wrong winner          | **0 pts** |
 | No prediction         | **0 pts** |
 
-Total score = prediction points from matches whose two teams are known and whose stored result names one of those teams, plus `bonus_points.amount`. TBD matches and stale results under reused match IDs are excluded from points, prediction totals, progress, and breakdown tables. The full tournament contains 53 matches (10 Play-in + 24 Group Stage + 3 1v1 + 3 2v2 + 13 Playoffs).
+Total score = prediction points from matches whose two teams are known and whose stored result names one of those teams, plus `bonus_points.amount`. TBD matches and stale results under reused match IDs are excluded from points, prediction totals, progress, and breakdown tables. The full tournament contains 46 matches (23 Upper Bracket + 22 Lower Bracket + Grand Final).
 
 ---
 
 ## Realtime Sync
 
-A single Supabase channel `"rlcs-live"` subscribes to `postgres_changes` on: `players`, `predictions`, `results`, `bonus_points`, `bracket_teams` (updates all five match collections), `groups`, `app_settings`.
+A single Supabase channel `"rlcs-live"` subscribes to `postgres_changes` on: `players`, `predictions`, `results`, `bonus_points`, `bracket_teams` (updates the match list), `groups`, `app_settings`.
 
 **Critical quirk:** The predictions listener skips events where `p.player_id === myIdRef.current` to avoid the realtime echo clobbering the user's optimistic local update. `myIdRef` is a ref so the subscription closure always sees the current value.
 
@@ -252,11 +241,10 @@ A single Supabase channel `"rlcs-live"` subscribes to `postgres_changes` on: `pl
 
 | Page          | Key          | Description                                                |
 |---------------|--------------|------------------------------------------------------------|
-| Play-Ins      | `playins`    | Single 8-team double-elim bracket (click card → PredictPanel) + Schedule view |
-| Group Stage   | `predict`    | Group A/B/C/D tabs - standings table (computed from results) + round-robin Schedule list |
-| 1v1           | `onevone`    | Four-player single-elimination bracket: semifinals and Grand Final |
-| 2v2           | `twovtwo`    | Four-duo single-elimination bracket: semifinals and Grand Final |
-| Playoffs      | `playoffs`   | 12-team double-elim bracket: UB QF, LB R1→R2→QF, Semis, Grand Final |
+| Up Next       | `next`       | Landing page: remaining matches of the current event day   |
+| Upper Bracket | `upper`      | UB tree ending in the Grand Final (click card → PredictPanel) |
+| Lower Bracket | `lower`      | LB tree ending in the Grand Final (click card → PredictPanel) |
+| Schedule      | `schedule`   | Every match, day by day                                     |
 | My Group      | `mygroup`    | Only for private-group members: group standings, breakdown, members' picks, invite link |
 | Standings     | `leaderboard`| Ranked list + (admin) match-by-match breakdown table       |
 | Others' Picks | `others`     | View any player's predictions (locked matches only)        |
@@ -268,7 +256,7 @@ A single Supabase channel `"rlcs-live"` subscribes to `postgres_changes` on: `pl
 ## How to Update for a New Tournament
 
 1. **Teams** — edit `TEAMS`; drop logo PNGs in `public/logos/`.
-2. **Matches** — replace the relevant `DEFAULT_PLAYINS`, `DEFAULT_GROUPS`, `DEFAULT_1V1`, `DEFAULT_2V2`, and `DEFAULT_PLAYOFF` arrays (keep unique IDs; `group`/`round` drive the layouts — if the format changes, the corresponding page component needs matching edits, and `ADVANCEMENT` needs matching win/lose routing for any elimination stage).
+2. **Matches** — replace `DEFAULT_KICKOFF` (use a fresh ID prefix so old rows never score; `round` drives the layouts — if the format changes, the corresponding page component needs matching edits, and `ADVANCEMENT` needs matching win/lose routing for any elimination stage).
 3. **UI strings** — search App.jsx for the tournament name/dates/venue/prize (header, LoginScreen, LoadingScreen, footer).
 4. **Reset Supabase data:**
    ```sql
