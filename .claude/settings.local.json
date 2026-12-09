@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(supabase --version)"
+      "Bash(supabase --version)",
+      "WebFetch(domain:blast.tv)",
+      "WebFetch(domain:liquipedia.net)"
     ]
   }
 }
