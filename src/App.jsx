@@ -204,7 +204,8 @@ const TOP_SEEDS = ["Team Falcons","FUT Esports","Gentle Mates","Gen.G Mobil1 Rac
 // Liquipedia (they agree). Series lengths follow Liquipedia: UB R1, UB R2,
 // UB QF, LB R1 and LB R2 are Bo5; everything else is Bo7.
 //
-// Only Dec 9 has published start times. Every later match carries
+// Dec 9 has published start times; Dec 10 reuses Dec 9's slots (Liquipedia
+// lists no times for it). Every later match carries
 // `timeTbd:true`: its startTime is just a date anchor (12:00 UTC on the day
 // blast.tv lists) so it lands on the right event day, it shows "Time TBD", and
 // it stays open for predictions until a real time replaces the anchor. Within
@@ -229,28 +230,30 @@ const DEFAULT_KICKOFF = [
   { id:"ko_ubr2m6", round:"UBR2", label:"UB ROUND 2 M6", team1:"All Gamers Global",   team2:"TBD", startTime:"2026-12-09T19:00:00Z", bo:5 },
   { id:"ko_ubr2m7", round:"UBR2", label:"UB ROUND 2 M7", team1:"Gentle Mates",        team2:"TBD", startTime:"2026-12-09T20:00:00Z", bo:5 },
   { id:"ko_ubr2m8", round:"UBR2", label:"UB ROUND 2 M8", team1:"Shopify Rebellion",   team2:"TBD", startTime:"2026-12-09T22:00:00Z", bo:5 },
-  // Lower Bracket Rounds 1–3 — Thu Dec 10
-  { id:"ko_lbr1m1", round:"LBR1", label:"LB ROUND 1 M1", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr1m2", round:"LBR1", label:"LB ROUND 1 M2", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr1m3", round:"LBR1", label:"LB ROUND 1 M3", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr1m4", round:"LBR1", label:"LB ROUND 1 M4", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr1m5", round:"LBR1", label:"LB ROUND 1 M5", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr1m6", round:"LBR1", label:"LB ROUND 1 M6", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr1m7", round:"LBR1", label:"LB ROUND 1 M7", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr1m8", round:"LBR1", label:"LB ROUND 1 M8", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr2m1", round:"LBR2", label:"LB ROUND 2 M1", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr2m2", round:"LBR2", label:"LB ROUND 2 M2", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr2m3", round:"LBR2", label:"LB ROUND 2 M3", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr2m4", round:"LBR2", label:"LB ROUND 2 M4", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:5 },
-  { id:"ko_lbr3m1", round:"LBR3", label:"LB ROUND 3 M1", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:7 },
-  { id:"ko_lbr3m2", round:"LBR3", label:"LB ROUND 3 M2", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:7 },
-  { id:"ko_lbr3m3", round:"LBR3", label:"LB ROUND 3 M3", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:7 },
-  { id:"ko_lbr3m4", round:"LBR3", label:"LB ROUND 3 M4", team1:"TBD", team2:"TBD", startTime:TBD_DAY(10), timeTbd:true, bo:7 },
-  // Upper Bracket Quarter Finals — Fri Dec 11
-  { id:"ko_ubqf1",  round:"UBQF", label:"UB QUARTER FINAL 1", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:5 },
-  { id:"ko_ubqf2",  round:"UBQF", label:"UB QUARTER FINAL 2", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:5 },
-  { id:"ko_ubqf3",  round:"UBQF", label:"UB QUARTER FINAL 3", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:5 },
-  { id:"ko_ubqf4",  round:"UBQF", label:"UB QUARTER FINAL 4", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:5 },
+  // Thu Dec 10 — LB Round 1, LB Round 2, UB Quarter Finals (days per
+  // Liquipedia). No published times: same slots as Dec 9, 18:00–01:00 KSA,
+  // two matches per hour in this order.
+  { id:"ko_lbr1m1", round:"LBR1", label:"LB ROUND 1 M1", team1:"TBD", team2:"TBD", startTime:"2026-12-10T15:00:00Z", bo:5 },
+  { id:"ko_lbr1m2", round:"LBR1", label:"LB ROUND 1 M2", team1:"TBD", team2:"TBD", startTime:"2026-12-10T15:00:00Z", bo:5 },
+  { id:"ko_lbr1m3", round:"LBR1", label:"LB ROUND 1 M3", team1:"TBD", team2:"TBD", startTime:"2026-12-10T16:00:00Z", bo:5 },
+  { id:"ko_lbr1m4", round:"LBR1", label:"LB ROUND 1 M4", team1:"TBD", team2:"TBD", startTime:"2026-12-10T16:00:00Z", bo:5 },
+  { id:"ko_lbr1m5", round:"LBR1", label:"LB ROUND 1 M5", team1:"TBD", team2:"TBD", startTime:"2026-12-10T17:00:00Z", bo:5 },
+  { id:"ko_lbr1m6", round:"LBR1", label:"LB ROUND 1 M6", team1:"TBD", team2:"TBD", startTime:"2026-12-10T17:00:00Z", bo:5 },
+  { id:"ko_lbr1m7", round:"LBR1", label:"LB ROUND 1 M7", team1:"TBD", team2:"TBD", startTime:"2026-12-10T18:00:00Z", bo:5 },
+  { id:"ko_lbr1m8", round:"LBR1", label:"LB ROUND 1 M8", team1:"TBD", team2:"TBD", startTime:"2026-12-10T18:00:00Z", bo:5 },
+  { id:"ko_lbr2m1", round:"LBR2", label:"LB ROUND 2 M1", team1:"TBD", team2:"TBD", startTime:"2026-12-10T19:00:00Z", bo:5 },
+  { id:"ko_lbr2m2", round:"LBR2", label:"LB ROUND 2 M2", team1:"TBD", team2:"TBD", startTime:"2026-12-10T19:00:00Z", bo:5 },
+  { id:"ko_lbr2m3", round:"LBR2", label:"LB ROUND 2 M3", team1:"TBD", team2:"TBD", startTime:"2026-12-10T20:00:00Z", bo:5 },
+  { id:"ko_lbr2m4", round:"LBR2", label:"LB ROUND 2 M4", team1:"TBD", team2:"TBD", startTime:"2026-12-10T20:00:00Z", bo:5 },
+  { id:"ko_ubqf1",  round:"UBQF", label:"UB QUARTER FINAL 1", team1:"TBD", team2:"TBD", startTime:"2026-12-10T21:00:00Z", bo:5 },
+  { id:"ko_ubqf2",  round:"UBQF", label:"UB QUARTER FINAL 2", team1:"TBD", team2:"TBD", startTime:"2026-12-10T21:00:00Z", bo:5 },
+  { id:"ko_ubqf3",  round:"UBQF", label:"UB QUARTER FINAL 3", team1:"TBD", team2:"TBD", startTime:"2026-12-10T22:00:00Z", bo:5 },
+  { id:"ko_ubqf4",  round:"UBQF", label:"UB QUARTER FINAL 4", team1:"TBD", team2:"TBD", startTime:"2026-12-10T22:00:00Z", bo:5 },
+  // Lower Bracket Round 3 — Fri Dec 11 (Liquipedia)
+  { id:"ko_lbr3m1", round:"LBR3", label:"LB ROUND 3 M1", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:7 },
+  { id:"ko_lbr3m2", round:"LBR3", label:"LB ROUND 3 M2", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:7 },
+  { id:"ko_lbr3m3", round:"LBR3", label:"LB ROUND 3 M3", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:7 },
+  { id:"ko_lbr3m4", round:"LBR3", label:"LB ROUND 3 M4", team1:"TBD", team2:"TBD", startTime:TBD_DAY(11), timeTbd:true, bo:7 },
   // Sat Dec 12 — LB Round 4, UB Semis, LB Quarter Finals, UB Final
   { id:"ko_lbr4m1", round:"LBR4", label:"LB ROUND 4 M1",      team1:"TBD", team2:"TBD", startTime:TBD_DAY(12), timeTbd:true, bo:7 },
   { id:"ko_lbr4m2", round:"LBR4", label:"LB ROUND 4 M2",      team1:"TBD", team2:"TBD", startTime:TBD_DAY(12), timeTbd:true, bo:7 },
@@ -782,8 +785,8 @@ function PredictPanel({ match, result, pred, onPredict, onClose }) {
 // data and the shared clock — no new state.
 const EVENT_DAYS = [
   { iso: "2026-12-09", label: "Dec 9",  stage: "Upper Bracket R1–R2" },
-  { iso: "2026-12-10", label: "Dec 10", stage: "Lower Bracket R1–R3" },
-  { iso: "2026-12-11", label: "Dec 11", stage: "UB Quarter Finals" },
+  { iso: "2026-12-10", label: "Dec 10", stage: "LB R1–R2 & UB Quarter Finals" },
+  { iso: "2026-12-11", label: "Dec 11", stage: "Lower Bracket R3" },
   { iso: "2026-12-12", label: "Dec 12", stage: "Semis, LB QF & UB Final" },
   { iso: "2026-12-13", label: "Dec 13", stage: "Finals Day" },
 ];
@@ -1025,7 +1028,7 @@ function UpperBracketPage({ matches, predictions, results, playerId, onPredict, 
           <LineCol count={8} />
           {col("UBR2", "Round 2", "Dec 9 · Bo5")}
           <ElbowCol pairs={4} />
-          {col("UBQF", "Quarter Finals", "Dec 11 · Bo5")}
+          {col("UBQF", "Quarter Finals", "Dec 10 · Bo5")}
           <ElbowCol pairs={2} />
           {col("UBSF", "Semi Finals", "Dec 12 · Bo7")}
           <ElbowCol pairs={1} />
@@ -1064,7 +1067,7 @@ function LowerBracketPage({ matches, predictions, results, playerId, onPredict, 
           <ElbowCol pairs={4} />
           {col("LBR2", "Round 2", "Dec 10 · Bo5")}
           <LineCol count={4} />
-          {col("LBR3", "Round 3", "Dec 10 · Bo7")}
+          {col("LBR3", "Round 3", "Dec 11 · Bo7")}
           <ElbowCol pairs={2} />
           {col("LBR4", "Round 4", "Dec 12 · Bo7")}
           <LineCol count={2} />

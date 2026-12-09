@@ -197,8 +197,8 @@ Sources: [blast.tv](https://blast.tv/rl/tournaments/rlcs-club-championship-kick-
 - Lower: LB R1 (8) → LB R2 (4) → LB R3 (4) → LB R4 (2) → LB QF (2) → LB SF → LB Final → Grand Final.
 - Drops (official, from blast.tv): UB R1 Mx loser → LB R1 Mx; UB R2 M1..M8 losers → LB R1 M8..M1 (reversed); UB QF 1/2/3/4 losers → LB R3 M2/M1/M4/M3; UB SF 1/2 losers → LB QF 2/1; UB Final loser → LB Final. No Grand Final bracket reset.
 - Series length (Liquipedia — blast.tv disagrees and lists LB R3/R4/QF as Bo5; the user chose Liquipedia): UB R1, UB R2, UB QF, LB R1, LB R2 = **Bo5**; everything else = **Bo7**.
-- Days (blast.tv): Dec 9 UB R1+R2 · Dec 10 LB R1–R3 · Dec 11 UB QF · Dec 12 UB SF, LB R4, LB QF, UB Final · Dec 13 LB SF, LB Final, Grand Final.
-- Only Dec 9 has confirmed times (15:00–22:00 GMT). Every later match is `timeTbd:true`, anchored at 12:00 UTC on its blast.tv day: it shows "Time TBD" and **stays open for predictions until a real `startTime` is added and `timeTbd` removed**. blast.tv's own times for those days are placeholders (e.g. UB Final listed before the UB Semis) — don't copy them.
+- Days: Dec 9 UB R1+R2 · Dec 10 LB R1, LB R2, UB QF (Liquipedia; the user chose it over blast.tv) · Dec 11 LB R3 (Liquipedia) · Dec 12 UB SF, LB R4, LB QF, UB Final · Dec 13 LB SF, LB Final, Grand Final.
+- Dec 9 has confirmed times (15:00–22:00 GMT). Dec 10 has no published times, so it reuses Dec 9's slots (18:00–01:00 KSA, two matches per hour: LB R1 M1–M8, then LB R2 M1–M4, then UB QF 1–4). Every later match is `timeTbd:true`, anchored at 12:00 UTC on its blast.tv day: it shows "Time TBD" and **stays open for predictions until a real `startTime` is added and `timeTbd` removed**. blast.tv's own times for those days are placeholders (e.g. UB Final listed before the UB Semis) — don't copy them.
 
 ### Match IDs
 `ko_` prefix: `ko_ubr1m1..8`, `ko_ubr2m1..8`, `ko_ubqf1..4`, `ko_ubsf1..2`, `ko_ubf`, `ko_lbr1m1..8`, `ko_lbr2m1..4`, `ko_lbr3m1..4`, `ko_lbr4m1..2`, `ko_lbqf1..2`, `ko_lbsf`, `ko_lbf`, `ko_gf`. The new prefix means rows left over from Worlds (`pi_`, `g*_`, `1v1_`, `2v2_`, `p_`) never score.
