@@ -2714,6 +2714,8 @@ function TeamsPage({ matches, results }) {
   );
 }
 
+// A row can arrive twice: added locally and again as a realtime echo.
+const addOnce = (list, row) => list.some(x=>x.id===row.id) ? list : [...list, row];
 const toResultMap = (rows) => Object.fromEntries((rows||[]).map(r=>[r.match_id,{ winner:r.winner, score1:r.score1, score2:r.score2, set_at:r.set_at }]));
 
 // ─── MAIN APP ─────────────────────────────────────────────────────────────────
@@ -2904,7 +2906,7 @@ export default function App() {
   useEffect(()=>{
     const ch=supabase.channel("rlcs-live")
       .on("postgres_changes",{event:"*",schema:"public",table:"players"},({eventType:et,new:n,old:o})=>{
-        setPlayers(prev=>et==="INSERT"?[...prev,n]:et==="UPDATE"?prev.map(p=>p.id===n.id?n:p):prev.filter(p=>p.id!==o.id));
+        setPlayers(prev=>et==="INSERT"?addOnce(prev,n):et==="UPDATE"?prev.map(p=>p.id===n.id?n:p):prev.filter(p=>p.id!==o.id));
       })
       .on("postgres_changes",{event:"*",schema:"public",table:"predictions"},({eventType:et,new:p})=>{
         if((et==="INSERT"||et==="UPDATE")&&p.player_id!==myIdRef.current){
@@ -2919,7 +2921,7 @@ export default function App() {
         else setResults(prev=>{const n={...prev};delete n[o.match_id];return n;});
       })
       .on("postgres_changes",{event:"*",schema:"public",table:"bonus_points"},({eventType:et,new:b,old:o})=>{
-        if(et==="INSERT")setBonusPoints(prev=>[...prev,b]);
+        if(et==="INSERT")setBonusPoints(prev=>addOnce(prev,b));
         else if(et==="DELETE")setBonusPoints(prev=>prev.filter(x=>x.id!==o.id));
       })
       .on("postgres_changes",{event:"*",schema:"public",table:"bracket_teams"},({eventType:et,new:r})=>{
@@ -2928,7 +2930,7 @@ export default function App() {
         }
       })
       .on("postgres_changes",{event:"*",schema:"public",table:"groups"},({eventType:et,new:g,old:o})=>{
-        setGroups(prev=>et==="INSERT"?[...prev,g]:et==="UPDATE"?prev.map(x=>x.id===g.id?g:x):prev.filter(x=>x.id!==o.id));
+        setGroups(prev=>et==="INSERT"?addOnce(prev,g):et==="UPDATE"?prev.map(x=>x.id===g.id?g:x):prev.filter(x=>x.id!==o.id));
       })
       .on("postgres_changes",{event:"*",schema:"public",table:"app_settings"},({new:r})=>{
         if(r.key==="admin_password_hash")setAdminHash(r.value);
@@ -2995,7 +2997,7 @@ export default function App() {
     await supabase.from("bracket_teams").upsert({match_id:matchId,team1,team2},{onConflict:"match_id"});
   };
 
-  const handleAddBonus=async(playerId,amount,reason)=>{ const cleanReason=sanitize(reason||"",200)||null; const{data,error}=await supabase.from("bonus_points").insert({player_id:playerId,amount,reason:cleanReason}).select().single(); if(!error&&data){setBonusPoints(prev=>[...prev,data]);toast(`Bonus ${amount>0?"+":""}${amount} pts added`,"success");}else if(error)toast("Failed to add bonus: "+error.message,"error"); };
+  const handleAddBonus=async(playerId,amount,reason)=>{ const cleanReason=sanitize(reason||"",200)||null; const{data,error}=await supabase.from("bonus_points").insert({player_id:playerId,amount,reason:cleanReason}).select().single(); if(!error&&data){setBonusPoints(prev=>addOnce(prev,data));toast(`Bonus ${amount>0?"+":""}${amount} pts added`,"success");}else if(error)toast("Failed to add bonus: "+error.message,"error"); };
   const handleDeleteBonus=async(id)=>{ setBonusPoints(prev=>prev.filter(b=>b.id!==id)); await supabase.from("bonus_points").delete().eq("id",id); };
   const handleAddPlayer=async()=>{ const nick=sanitize(newNick.trim(),20);if(!nick)return; const id=`p_${Date.now()}_${Math.random().toString(36).slice(2,6)}`; const{error}=await supabase.from("players").insert({id,nickname:nick}); if(!error){setNewNick("");toast(`Player "${nick}" added`,"success");}else toast("Failed to add player: "+error.message,"error"); };
   const handleDeletePlayer=async(id)=>{ if(!window.confirm("Delete player?"))return; const p=players.find(x=>x.id===id); await supabase.from("players").delete().eq("id",id); toast(`Player "${p?.nickname}" deleted`,"info"); };
