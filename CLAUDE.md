@@ -21,9 +21,14 @@ A single-page React app that lets a friend group predict match scores for Rocket
 ```
 rlcs-predictor/
 ├── src/
-│   ├── App.jsx        # Entire application — all components, data, logic
+│   ├── App.jsx        # The application — all components, team data, UI logic
+│   ├── tournament.js  # Match list, ADVANCEMENT, resolveBracket — shared with api/
 │   ├── index.css      # Global base: reset, selection, focus ring, scrollbar, keyframes, reduced motion
 │   └── main.jsx       # ReactDOM.createRoot entry point
+├── api/
+│   ├── sync-results.js  # Vercel function: saves finished scores
+│   └── _sources.js      # Liquipedia + blast.tv readers (underscore = not a route)
+├── supabase/          # SQL to run by hand in the Supabase dashboard
 ├── public/logos/      # Team logo PNGs (referenced as /logos/*.png)
 ├── index.html         # Vite entry HTML (loads main.jsx)
 ├── vite.config.js     # Vite config with @vitejs/plugin-react
@@ -31,7 +36,7 @@ rlcs-predictor/
 └── .env               # Local secrets (gitignored)
 ```
 
-**Everything is in `src/App.jsx`.** Scroll through the file using the section comments (e.g., `─── TEAMS`, `─── KICK-OFF BRACKET`, `─── MAIN APP`).
+**All UI is in `src/App.jsx`; the match list and bracket routing are in `src/tournament.js`.** Scroll through the file using the section comments (e.g., `─── TEAMS`, `─── KICK-OFF BRACKET`, `─── MAIN APP`).
 
 ### Components defined in App.jsx (top to bottom)
 
@@ -46,6 +51,7 @@ rlcs-predictor/
 | `KickoffSchedulePage` | All 46 matches as a day-by-day timeline (`ScheduleView`)             |
 | `FinalCard`       | Emphasised Grand Final card used at the end of both trees               |
 | `MatchCard`       | List-style match card with prediction inputs and admin result setter    |
+| `ResultsPanel`    | Admin score entry: "Needs result" (next match first) and "Recorded" (latest first) tabs, plus "Fetch scores now" |
 | `BonusPointsPanel`| Admin UI to add/delete bonus/penalty point entries                      |
 | `BracketEditor`   | Admin UI to set team names for every group + playoff slot (datalist suggestions) |
 | `LoginScreen`     | Register / Login / Admin tabs (hashed passwords)                        |
@@ -197,13 +203,13 @@ Sources: [blast.tv](https://blast.tv/rl/tournaments/rlcs-club-championship-kick-
 - Lower: LB R1 (8) → LB R2 (4) → LB R3 (4) → LB R4 (2) → LB QF (2) → LB SF → LB Final → Grand Final.
 - Drops (official, from blast.tv): UB R1 Mx loser → LB R1 Mx; UB R2 M1..M8 losers → LB R1 M8..M1 (reversed); UB QF 1/2/3/4 losers → LB R3 M2/M1/M4/M3; UB SF 1/2 losers → LB QF 2/1; UB Final loser → LB Final. No Grand Final bracket reset.
 - Series length (Liquipedia — blast.tv disagrees and lists LB R3/R4/QF as Bo5; the user chose Liquipedia): UB R1, UB R2, UB QF, LB R1, LB R2 = **Bo5**; everything else = **Bo7**.
-- Days: Dec 9 UB R1+R2 · Dec 10 LB R1, LB R2, UB QF (Liquipedia; the user chose it over blast.tv) · Dec 11 LB R3 (Liquipedia) · Dec 12 UB SF, LB R4, LB QF, UB Final · Dec 13 LB SF, LB Final, Grand Final.
-- Dec 9 and Dec 10 have confirmed times (15:00–22:00 GMT). Dec 10's come from the official RLEsports schedule images (main + alt stream); it lists LB R2 only as "Lower Round 2", so M1+M2 at 21:00 and M3+M4 at 22:00 GMT is the user's choice. Every later match is `timeTbd:true`, anchored at 12:00 UTC on its blast.tv day: it shows "Time TBD" and **stays open for predictions until a real `startTime` is added and `timeTbd` removed**. blast.tv's own times for those days are placeholders (e.g. UB Final listed before the UB Semis) — don't copy them.
+- Days: Dec 9 UB R1+R2 · Dec 10 LB R1, LB R2, UB QF (Liquipedia; the user chose it over blast.tv) · Dec 11 LB R3 (Liquipedia) · Dec 12 UB SF, LB R4 · Dec 13 LB QF, UB Final, LB SF, LB Final, Grand Final (all per Liquipedia).
+- Dec 9 and Dec 10 have start times, taken from Liquipedia as of Dec 10, 20:48 GMT. Liquipedia adjusts them as matches run early or late, so re-check the wikitext when updating. Every later match is `timeTbd:true`, anchored at 12:00 UTC on its Liquipedia day: it shows "Time TBD" and **stays open for predictions until a real `startTime` is added and `timeTbd` removed**. blast.tv's own times for those days are placeholders (e.g. UB Final listed before the UB Semis) — don't copy them.
 
 ### Match IDs
 `ko_` prefix: `ko_ubr1m1..8`, `ko_ubr2m1..8`, `ko_ubqf1..4`, `ko_ubsf1..2`, `ko_ubf`, `ko_lbr1m1..8`, `ko_lbr2m1..4`, `ko_lbr3m1..4`, `ko_lbr4m1..2`, `ko_lbqf1..2`, `ko_lbsf`, `ko_lbf`, `ko_gf`. The new prefix means rows left over from Worlds (`pi_`, `g*_`, `1v1_`, `2v2_`, `p_`) never score.
 
-### Key constants (top of App.jsx)
+### Key constants (top of App.jsx and tournament.js)
 - `TEAMS` — 24 teams `{ abbr, color, bg, logo }`; logos in `public/logos/` (the 11 newcomers' logos came from blast.tv), missing artwork falls back to the abbreviation badge.
 - `ROSTERS` / `TOP_SEEDS` — per-team players, subs, coach and qualification route (Liquipedia), shown on the Teams page.
 - `DEFAULT_KICKOFF` — all 46 matches; `round` (`UBR1`, `UBR2`, `UBQF`, `UBSF`, `UBF`, `LBR1`–`LBR4`, `LBQF`, `LBSF`, `LBF`, `GF`) drives the bracket pages.
@@ -226,6 +232,19 @@ Calculated by `calcScore(pred, result)`:
 | No prediction         | **0 pts** |
 
 Total score = prediction points from matches whose two teams are known and whose stored result names one of those teams, plus `bonus_points.amount`. TBD matches and stale results under reused match IDs are excluded from points, prediction totals, progress, and breakdown tables. The full tournament contains 46 matches (23 Upper Bracket + 22 Lower Bracket + Grand Final).
+
+---
+
+## Automatic Scores
+
+`GET /api/sync-results` (Vercel function) reads finished scores and inserts them into `results`. Supabase calls it every 5 minutes (`supabase/schedule-score-sync.sql`, pg_cron + pg_net); the "Fetch scores now" button calls it with `?now=1`. `?dry=1` reports without saving.
+
+- Automatic calls only contact the sites when some match without a result started at least 35 minutes ago (`CHECK_AFTER_MIN`); `timeTbd` matches count from their noon UTC anchor.
+- A score is saved only if Liquipedia **and** blast.tv both mark the match finished, list the same two teams as our bracket, agree on the score, and their per-game scores add up to it. Otherwise it is held and the button shows why.
+- Stored results are never overwritten; if both sites disagree with one, the button reports it. A cleared result is fetched again on the next run, so correct it with Update instead.
+- Liquipedia: use `api.php` with the app's own User-Agent. `index.php?action=raw` returns 403 to scripts.
+- Vite's dev server doesn't serve `/api`, so the button only works on the deployed site.
+- New tournament: update the URLs, ID maps and team names in `api/_sources.js`.
 
 ---
 
