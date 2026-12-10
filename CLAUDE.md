@@ -194,7 +194,7 @@ RLCS CLUB CHAMPIONSHIP · KICK-OFF
 DEC 9–13, 2026 · LONDON · COPPER BOX ARENA · $300,000 · 24 TEAMS
 ```
 
-Sources: [blast.tv](https://blast.tv/rl/tournaments/rlcs-club-championship-kick-off-2027) and [Liquipedia](https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off). Liquipedia's HTML pages sit behind a Cloudflare CAPTCHA, but the raw wikitext is fetchable: `https://liquipedia.net/rocketleague/index.php?title=<page>&action=raw`. blast.tv's bracket wiring (`winnerGoesTo` / `loserGoesTo` per series) is embedded in the tournament page's react-router stream data. All match times stored as UTC, displayed in **KSA time (UTC+3, Asia/Riyadh)** via `fmtTime`. Lock time = startTime − 5 min (derived from `LOCK_LEAD_MIN`, never stored).
+Sources: [blast.tv](https://blast.tv/rl/tournaments/rlcs-club-championship-kick-off-2027) and [Liquipedia](https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off). Liquipedia's HTML pages sit behind a Cloudflare CAPTCHA, but the wikitext is available through its API (`api.php?action=query&prop=revisions`, see `api/_sources.js`). blast.tv's bracket wiring (`winnerGoesTo` / `loserGoesTo` per series) is embedded in the tournament page's react-router stream data. All match times stored as UTC, displayed in **KSA time (UTC+3, Asia/Riyadh)** via `fmtTime`. Lock time = startTime − 5 min (derived from `LOCK_LEAD_MIN`, never stored).
 
 ### Format — one 24-team double-elimination bracket
 - 20 Partner Program invites + 4 Open Qualifier winners (EU Geekay Esports, NA M80, MENA Team Vision, SAM PCS Stride).
@@ -243,7 +243,7 @@ Total score = prediction points from matches whose two teams are known and whose
 - **Start times** are stored as JSON in `app_settings` under `match_times` (`{ [matchId]: { start, tbd, started } }`) and override `DEFAULT_KICKOFF` via `applyMatchTimes`. To change a time by hand, change it on Liquipedia or in that row; editing the code has no effect once a match has an entry.
 - A match that hasn't started follows every Liquipedia change, so a delay **reopens picks** until 5 minutes before the new time (the user's choice). Once started (blast.tv's first game start, or any recorded game), its start can only be in the past, so picks never reopen. Date-only, 00:00 and out-of-event dates never replace a real time.
 - The app re-reads times and results every minute and when the tab regains focus.
-- A score is saved only if Liquipedia **and** blast.tv both mark the match finished, list the same two teams as our bracket, agree on the score, and their per-game scores add up to it. Otherwise it is held and the button shows why.
+- A score is saved only if Liquipedia **and** blast.tv both mark the match finished, list the same two teams as our bracket, agree on the score, at least one site's per-game scores add up to it, and neither site's contradict it (blast.tv sometimes leaves a finished game at 0–0). Otherwise it is held and the button shows why.
 - Stored results are never overwritten; if both sites disagree with one, the button reports it. A cleared result is fetched again on the next run, so correct it with Update instead.
 - Liquipedia: use `api.php` with the app's own User-Agent. `index.php?action=raw` returns 403 to scripts.
 - Vite's dev server doesn't serve `/api`, so the button only works on the deployed site.
@@ -253,7 +253,7 @@ Total score = prediction points from matches whose two teams are known and whose
 
 ## Realtime Sync
 
-> As of Dec 11, 2026 the `supabase_realtime` publication contains no tables, so none of these events arrive. Fix: `ALTER PUBLICATION supabase_realtime ADD TABLE …`.
+> Events only arrive for tables in the `supabase_realtime` publication. All seven were added on Dec 11, 2026 with `supabase/enable-realtime.sql`; a new table must be added there too. Rows the app also adds locally come back as an echo, so insert handlers use `addOnce`.
 
 A single Supabase channel `"rlcs-live"` subscribes to `postgres_changes` on: `players`, `predictions`, `results`, `bonus_points`, `bracket_teams` (updates the match list), `groups`, `app_settings`.
 

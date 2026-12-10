@@ -57,8 +57,11 @@ export function readScore(match, entry, source) {
     return { problem: `${source}'s score isn't a valid Bo${match.bo} result` };
   }
   const won = (i) => entry.maps.filter(m => m[i] > m[1 - i]).length;
-  if (won(0) !== a.score || won(1) !== b.score) return { problem: `${source}'s game scores don't add up to its series score` };
-  return flipped ? { score1: b.score, score2: a.score } : { score1: a.score, score2: b.score };
+  if (won(0) > a.score || won(1) > b.score) return { problem: `${source}'s game scores contradict its series score` };
+  // blast.tv sometimes leaves a finished game at 0–0, so a game without a winner
+  // counts as missing: it doesn't contradict the series score, but can't prove it.
+  const complete = won(0) === a.score && won(1) === b.score;
+  return flipped ? { score1: b.score, score2: a.score, complete } : { score1: a.score, score2: b.score, complete };
 }
 
 export function checkMatch(match, { liquipedia, blast }) {
@@ -69,6 +72,7 @@ export function checkMatch(match, { liquipedia, blast }) {
   if (l.score1 !== b.score1 || l.score2 !== b.score2) {
     return { problem: `Liquipedia says ${l.score1}–${l.score2}, blast.tv says ${b.score1}–${b.score2}` };
   }
+  if (!l.complete && !b.complete) return { problem: "neither site has every game's score yet" };
   return { score1: l.score1, score2: l.score2 };
 }
 
