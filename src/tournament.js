@@ -47,7 +47,7 @@ export const DEFAULT_KICKOFF = [
   { id:"ko_lbr2m1", round:"LBR2", label:"LB ROUND 2 M1", team1:"TBD", team2:"TBD", startTime:"2026-12-10T22:00:00Z", bo:5 },
   { id:"ko_lbr2m2", round:"LBR2", label:"LB ROUND 2 M2", team1:"TBD", team2:"TBD", startTime:"2026-12-10T22:00:00Z", bo:5 },
   { id:"ko_lbr2m3", round:"LBR2", label:"LB ROUND 2 M3", team1:"TBD", team2:"TBD", startTime:"2026-12-10T20:50:00Z", bo:5 },
-  { id:"ko_lbr2m4", round:"LBR2", label:"LB ROUND 2 M4", team1:"TBD", team2:"TBD", startTime:"2026-12-10T21:00:00Z", bo:5 },
+  { id:"ko_lbr2m4", round:"LBR2", label:"LB ROUND 2 M4", team1:"TBD", team2:"TBD", startTime:"2026-12-10T21:40:00Z", bo:5 },
   { id:"ko_ubqf1",  round:"UBQF", label:"UB QUARTER FINAL 1", team1:"TBD", team2:"TBD", startTime:"2026-12-10T15:10:00Z", bo:5 },
   { id:"ko_ubqf2",  round:"UBQF", label:"UB QUARTER FINAL 2", team1:"TBD", team2:"TBD", startTime:"2026-12-10T16:15:00Z", bo:5 },
   { id:"ko_ubqf3",  round:"UBQF", label:"UB QUARTER FINAL 3", team1:"TBD", team2:"TBD", startTime:"2026-12-10T16:15:00Z", bo:5 },

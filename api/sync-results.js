@@ -14,8 +14,9 @@ import { fetchLiquipedia, fetchBlast } from "./_sources.js";
 const CHECK_AFTER_MIN = 35;
 const SOURCE_CACHE_MS = 45_000;   // repeated presses don't hammer either site
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY;
+// Trimmed: the values stored in Vercel carry trailing whitespace.
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL?.trim();
+const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY?.trim();
 
 async function db(path, init = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
