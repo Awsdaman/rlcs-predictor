@@ -165,7 +165,7 @@ Upserted on conflict when admin saves bracket team names. Overrides all hardcode
 ### `app_settings`
 | Column  | Type | Notes                                        |
 |---------|------|----------------------------------------------|
-| `key`   | text | PK — currently only `admin_password_hash`    |
+| `key`   | text | PK — `admin_password_hash`, `match_times`    |
 | `value` | text |                                              |
 
 ### RLS Policies
@@ -204,7 +204,7 @@ Sources: [blast.tv](https://blast.tv/rl/tournaments/rlcs-club-championship-kick-
 - Drops (official, from blast.tv): UB R1 Mx loser → LB R1 Mx; UB R2 M1..M8 losers → LB R1 M8..M1 (reversed); UB QF 1/2/3/4 losers → LB R3 M2/M1/M4/M3; UB SF 1/2 losers → LB QF 2/1; UB Final loser → LB Final. No Grand Final bracket reset.
 - Series length (Liquipedia — blast.tv disagrees and lists LB R3/R4/QF as Bo5; the user chose Liquipedia): UB R1, UB R2, UB QF, LB R1, LB R2 = **Bo5**; everything else = **Bo7**.
 - Days: Dec 9 UB R1+R2 · Dec 10 LB R1, LB R2, UB QF (Liquipedia; the user chose it over blast.tv) · Dec 11 LB R3 (Liquipedia) · Dec 12 UB SF, LB R4 · Dec 13 LB QF, UB Final, LB SF, LB Final, Grand Final (all per Liquipedia).
-- Dec 9 and Dec 10 have start times, taken from Liquipedia as of Dec 10, 21:13 GMT. Liquipedia adjusts them as matches run early or late, so re-check the wikitext when updating. Every later match is `timeTbd:true`, anchored at 12:00 UTC on its Liquipedia day: it shows "Time TBD" and **stays open for predictions until a real `startTime` is added and `timeTbd` removed**. blast.tv's own times for those days are placeholders (e.g. UB Final listed before the UB Semis) — don't copy them.
+- Start times are now synced automatically (see Automatic Scores); the values in code are only the starting point. Dec 9 and Dec 10 have start times, taken from Liquipedia as of Dec 10, 21:13 GMT. Liquipedia adjusts them as matches run early or late, so re-check the wikitext when updating. Every later match is `timeTbd:true`, anchored at 12:00 UTC on its Liquipedia day: it shows "Time TBD" and **stays open for predictions until a real `startTime` is added and `timeTbd` removed**. blast.tv's own times for those days are placeholders (e.g. UB Final listed before the UB Semis) — don't copy them.
 
 ### Match IDs
 `ko_` prefix: `ko_ubr1m1..8`, `ko_ubr2m1..8`, `ko_ubqf1..4`, `ko_ubsf1..2`, `ko_ubf`, `ko_lbr1m1..8`, `ko_lbr2m1..4`, `ko_lbr3m1..4`, `ko_lbr4m1..2`, `ko_lbqf1..2`, `ko_lbsf`, `ko_lbf`, `ko_gf`. The new prefix means rows left over from Worlds (`pi_`, `g*_`, `1v1_`, `2v2_`, `p_`) never score.
@@ -237,9 +237,12 @@ Total score = prediction points from matches whose two teams are known and whose
 
 ## Automatic Scores
 
-`GET /api/sync-results` (Vercel function) reads finished scores and inserts them into `results`. Supabase calls it every 5 minutes (`supabase/schedule-score-sync.sql`, pg_cron + pg_net); the "Fetch scores now" button calls it with `?now=1`. `?dry=1` reports without saving.
+`GET /api/sync-results` (Vercel function) copies start times and finished scores from Liquipedia (scores cross-checked with blast.tv). Supabase calls it every 5 minutes (`supabase/schedule-score-sync.sql`, pg_cron + pg_net); the "Fetch scores now" button calls it with `?now=1`. `?dry=1` reports without saving.
 
-- Automatic calls only contact the sites when some match without a result started at least 35 minutes ago (`CHECK_AFTER_MIN`); `timeTbd` matches count from their noon UTC anchor.
+- Automatic calls run until every match has a result.
+- **Start times** are stored as JSON in `app_settings` under `match_times` (`{ [matchId]: { start, tbd, started } }`) and override `DEFAULT_KICKOFF` via `applyMatchTimes`. To change a time by hand, change it on Liquipedia or in that row; editing the code has no effect once a match has an entry.
+- A match that hasn't started follows every Liquipedia change, so a delay **reopens picks** until 5 minutes before the new time (the user's choice). Once started (blast.tv's first game start, or any recorded game), its start can only be in the past, so picks never reopen. Date-only, 00:00 and out-of-event dates never replace a real time.
+- The app re-reads times and results every minute and when the tab regains focus.
 - A score is saved only if Liquipedia **and** blast.tv both mark the match finished, list the same two teams as our bracket, agree on the score, and their per-game scores add up to it. Otherwise it is held and the button shows why.
 - Stored results are never overwritten; if both sites disagree with one, the button reports it. A cleared result is fetched again on the next run, so correct it with Update instead.
 - Liquipedia: use `api.php` with the app's own User-Agent. `index.php?action=raw` returns 403 to scripts.
@@ -249,6 +252,8 @@ Total score = prediction points from matches whose two teams are known and whose
 ---
 
 ## Realtime Sync
+
+> As of Dec 11, 2026 the `supabase_realtime` publication contains no tables, so none of these events arrive. Fix: `ALTER PUBLICATION supabase_realtime ADD TABLE …`.
 
 A single Supabase channel `"rlcs-live"` subscribes to `postgres_changes` on: `players`, `predictions`, `results`, `bonus_points`, `bracket_teams` (updates the match list), `groups`, `app_settings`.
 

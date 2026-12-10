@@ -131,6 +131,17 @@ export const ADVANCEMENT = {
   ko_lbf:    { win:["ko_gf",2] },
 };
 
+// Start times copied from Liquipedia by api/sync-results.js, stored as JSON in
+// app_settings under MATCH_TIMES_KEY: { [matchId]: { start, tbd, started } }.
+// They replace the times above; matches without an entry keep theirs.
+export const MATCH_TIMES_KEY = "match_times";
+export function parseMatchTimes(json) {
+  try { return JSON.parse(json) || {}; } catch { return {}; }
+}
+export function applyMatchTimes(matches, times) {
+  return matches.map(m => times[m.id] ? { ...m, startTime:times[m.id].start, timeTbd:times[m.id].tbd } : m);
+}
+
 // Advancement is derived, never stored. Correcting a result therefore re-derives
 // everything downstream of it, and clearing one reverts those slots to TBD —
 // which a write-through approach could not do without cascading rewrites.

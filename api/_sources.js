@@ -1,5 +1,6 @@
 // Reads match scores from Liquipedia and blast.tv. Both return
 // { [matchId]: { finished, sides:[{ team, score }, { team, score }], maps:[[a, b], …] } }
+// plus, from Liquipedia, `date` { start, timed } and, from blast.tv, `startedAt`.
 // with team names translated to this app's names (null when unrecognised).
 
 // Liquipedia's public API; plain page requests from scripts are refused. Its terms
@@ -54,6 +55,22 @@ const toTeam = (name) => TEAM_LOOKUP[simplify(name)] || null;
 // "3" → 3; anything else ("", "W", "FF") → null, so forfeits are never guessed.
 const toScore = (v) => /^\d+$/.test(String(v ?? "").trim()) ? Number(v) : null;
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const UTC_OFFSET = { GMT: 0, UTC: 0, WET: 0, CET: 1 };   // hours; December only, so no summer time
+
+// "December 10, 2026 - 21:40 {{Abbr/GMT}}" → { start, timed:true }
+// "December 12, 2026"                      → { start: noon UTC that day, timed:false }
+// 00:00 is how editors write "time unknown", so it counts as a date only.
+export function parseDate(text) {
+  const m = String(text || "").match(/^\s*([A-Z][a-z]+) (\d{1,2}), (\d{4})(?:\s*-\s*(\d{1,2}):(\d{2})\s*\{\{Abbr\/(\w+)\}\})?/);
+  const month = m ? MONTHS.indexOf(m[1]) : -1;
+  if (month < 0) return null;
+  const [day, year] = [Number(m[2]), Number(m[3])];
+  const timed = m[4] !== undefined && m[6] in UTC_OFFSET && !(Number(m[4]) === 0 && m[5] === "00");
+  const ms = timed ? Date.UTC(year, month, day, Number(m[4]) - UTC_OFFSET[m[6]], Number(m[5])) : Date.UTC(year, month, day, 12);
+  return { start: new Date(ms).toISOString().replace(".000Z", "Z"), timed };
+}
+
 async function getText(url) {
   const res = await fetch(url, {
     headers: { "User-Agent": "rlcs-predictor-score-sync/1.0", "Accept-Encoding": "gzip" },
@@ -78,7 +95,7 @@ export function parseLiquipedia(wikitext) {
     const maps = [...block.matchAll(/\|map\d+=\{\{Map\|([^\n]*)/g)]
       .map(([, m]) => [toScore(m.match(/\|score1=([^|}]*)/)?.[1]), toScore(m.match(/\|score2=([^|}]*)/)?.[1])])
       .filter(([a, b]) => a !== null && b !== null);
-    out[id] = { finished: /\|finished=true\b/.test(block), sides: [side(1), side(2)], maps };
+    out[id] = { finished: /\|finished=true\b/.test(block), sides: [side(1), side(2)], maps, date: parseDate(block.match(/\|date=(.*)/)?.[1]) };
   });
   if (!Object.keys(out).length) throw new Error("no matches found on the page");
   return out;
@@ -107,10 +124,11 @@ export function parseBlast(html) {
     const id = BLAST_IDS[field(item, "name")];
     if (!id) continue;
     const side = (s) => ({ team: toTeam(field(field(item, `team${s}`), "name")), score: toScore(field(item, `team${s}Score`)) });
-    const maps = (field(item, "maps") || []).map(at)
+    const games = (field(item, "maps") || []).map(at);
+    const maps = games
       .filter(m => field(m, "matchEndedTime"))
       .map(m => [toScore(field(m, "teamAScore")), toScore(field(m, "teamBScore"))]);
-    out[id] = { finished: field(item, "isCompleted") === true, sides: [side("A"), side("B")], maps };
+    out[id] = { finished: field(item, "isCompleted") === true, sides: [side("A"), side("B")], maps, startedAt: field(games[0], "actualStartTime") || null };
   }
   if (!Object.keys(out).length) throw new Error("no matches found on the page");
   return out;

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef, Fragment } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { DEFAULT_KICKOFF, GRAND_FINAL_ID, END_OF_DAY_MATCH_ID, ADVANCEMENT, resolveBracket, isTBDTeam, maxWins } from "./tournament.js";
+import { DEFAULT_KICKOFF, GRAND_FINAL_ID, END_OF_DAY_MATCH_ID, ADVANCEMENT, MATCH_TIMES_KEY, parseMatchTimes, applyMatchTimes, resolveBracket, isTBDTeam, maxWins } from "./tournament.js";
 
 const SUPABASE_URL      = import.meta.env.VITE_SUPABASE_URL      || "YOUR_SUPABASE_URL";
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "YOUR_SUPABASE_ANON_KEY";
@@ -1295,8 +1295,11 @@ function ResultsPanel({ matches, results, onSetResult, onFetchScores }) {
   const fetchScores = async () => {
     setBusy(true); setReport(null);
     try {
-      const { saved, held, differs } = await onFetchScores();
-      setReport({ ok:true, text:saved.length ? `${saved.length} ${saved.length===1?"result":"results"} saved` : "No new finished matches", notes:[...held,...differs] });
+      const { saved, held, differs, times } = await onFetchScores();
+      const moved = times.filter(t=>t.moved).length;
+      const text = (saved.length ? `${saved.length} ${saved.length===1?"result":"results"} saved` : "No new finished matches")
+        + (moved ? `, ${moved} start ${moved===1?"time":"times"} updated` : "");
+      setReport({ ok:true, text, notes:[...held,...differs] });
     } catch (e) {
       setReport({ ok:false, text:`${e.message}. Try again, or enter the score yourself.`, notes:[] });
     }
@@ -1335,7 +1338,7 @@ function ResultsPanel({ matches, results, onSetResult, onFetchScores }) {
       </div>
 
       <div style={{ fontSize:14,color:C.dim,fontFamily:F.body,marginBottom:12 }}>
-        {tab==="needed" ? "Next match first. Finished scores are saved once Liquipedia and blast.tv agree." : "Latest result first. You can change or clear any of them."}
+        {tab==="needed" ? "Next match first. Start times follow Liquipedia. Finished scores are saved once Liquipedia and blast.tv agree." : "Latest result first. You can change or clear any of them."}
       </div>
       <div style={{ display:"flex",gap:6,marginBottom:14,flexWrap:"wrap" }}>
         {["all","Upper Bracket","Lower Bracket","Grand Final"].map(g=>(
@@ -2711,6 +2714,8 @@ function TeamsPage({ matches, results }) {
   );
 }
 
+const toResultMap = (rows) => Object.fromEntries((rows||[]).map(r=>[r.match_id,{ winner:r.winner, score1:r.score1, score2:r.score2, set_at:r.set_at }]));
+
 // ─── MAIN APP ─────────────────────────────────────────────────────────────────
 export default function App() {
   const [loading,        setLoading]        = useState(true);
@@ -2721,7 +2726,8 @@ export default function App() {
   // Only the manually-seeded slots live in state; the rest of the bracket is
   // derived from results, so a corrected score fixes everything after it.
   const [bracketOverrides, setBracketOverrides] = useState({});
-  const kickoffMatches = useMemo(() => resolveBracket(DEFAULT_KICKOFF, results, bracketOverrides), [results, bracketOverrides]);
+  const [matchTimes,     setMatchTimes]     = useState({});   // start times synced from Liquipedia
+  const kickoffMatches = useMemo(() => resolveBracket(applyMatchTimes(DEFAULT_KICKOFF, matchTimes), results, bracketOverrides), [matchTimes, results, bracketOverrides]);
   const [adminHash,      setAdminHash]      = useState(ADMIN_PASSWORD_HASH);
   const [authId,         setAuthId]         = useState(()=>localStorage.getItem("rlcs_auth")||null);
   const [isAdmin,        setIsAdmin]        = useState(()=>localStorage.getItem("rlcs_admin")==="1");
@@ -2836,10 +2842,12 @@ export default function App() {
         supabase.from("results").select("*"),
         supabase.from("bonus_points").select("*").order("created_at"),
         supabase.from("results").select("*").like("match_id","bracket_%"),
-        supabase.from("app_settings").select("value").eq("key","admin_password_hash").single(),
+        supabase.from("app_settings").select("key,value").in("key",["admin_password_hash",MATCH_TIMES_KEY]),
         supabase.from("groups").select("*").order("created_at"),
       ]);
-      if(settings?.value)setAdminHash(settings.value);
+      const setting=(key)=>(settings||[]).find(r=>r.key===key)?.value;
+      if(setting("admin_password_hash"))setAdminHash(setting("admin_password_hash"));
+      setMatchTimes(parseMatchTimes(setting(MATCH_TIMES_KEY)));
       setGroups(grps||[]);
       setPlayers(pls||[]);
       const predMap={};
@@ -2859,9 +2867,7 @@ export default function App() {
           if(predMap[myId])localStorage.setItem(`rlcs_preds_${myId}`,JSON.stringify(predMap[myId]));
         }
       }
-      const resMap={};
-      (res||[]).forEach(r=>{ resMap[r.match_id]={winner:r.winner,score1:r.score1,score2:r.score2,set_at:r.set_at}; });
-      setResults(resMap);
+      setResults(toResultMap(res));
       setBonusPoints(bon||[]);
       await loadBracketTeams();
       setLoading(false);
@@ -2876,6 +2882,23 @@ export default function App() {
       setBracketOverrides(overrides);
     }
   };
+
+  // Start times decide when picks lock, so don't rely on realtime alone: re-read
+  // them and the results every minute and when the tab comes back into view.
+  useEffect(()=>{
+    const refresh=async()=>{
+      if(document.hidden)return;
+      const [times,res]=await Promise.all([
+        supabase.from("app_settings").select("value").eq("key",MATCH_TIMES_KEY).maybeSingle(),
+        supabase.from("results").select("*"),
+      ]);
+      if(!times.error&&times.data)setMatchTimes(parseMatchTimes(times.data.value));
+      if(!res.error&&res.data)setResults(toResultMap(res.data));
+    };
+    const iv=setInterval(refresh,60000);
+    document.addEventListener("visibilitychange",refresh);
+    return()=>{ clearInterval(iv); document.removeEventListener("visibilitychange",refresh); };
+  },[]);
 
   // ── Realtime ──
   useEffect(()=>{
@@ -2907,8 +2930,9 @@ export default function App() {
       .on("postgres_changes",{event:"*",schema:"public",table:"groups"},({eventType:et,new:g,old:o})=>{
         setGroups(prev=>et==="INSERT"?[...prev,g]:et==="UPDATE"?prev.map(x=>x.id===g.id?g:x):prev.filter(x=>x.id!==o.id));
       })
-      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"app_settings"},({new:r})=>{
+      .on("postgres_changes",{event:"*",schema:"public",table:"app_settings"},({new:r})=>{
         if(r.key==="admin_password_hash")setAdminHash(r.value);
+        if(r.key===MATCH_TIMES_KEY)setMatchTimes(parseMatchTimes(r.value));
       })
       .subscribe();
     return()=>supabase.removeChannel(ch);
@@ -2961,6 +2985,7 @@ export default function App() {
       data.saved.forEach(r=>{ next[r.match_id]={winner:r.winner,score1:r.score1,score2:r.score2,set_at:r.set_at}; });
       return next;
     });
+    setMatchTimes(prev=>({...prev,...Object.fromEntries(data.times.map(t=>[t.match_id,{start:t.start,tbd:t.tbd,started:t.started}]))}));
     data.saved.forEach(showDayPodium);
     return data;
   };

@@ -1,17 +1,21 @@
-// GET /api/sync-results — saves finished scores into `results`.
+// GET /api/sync-results — saves start times and finished scores.
 //
 // Called every 5 minutes by Supabase (supabase/schedule-score-sync.sql) and by
 // the "Fetch scores now" button in Admin → Results.
-//   ?now=1  skip the "35 minutes after the start" wait (the button)
+//   ?now=1  check even when every match already has a result (the button)
 //   ?dry=1  report what would be saved without saving it
+//
+// Start times come from Liquipedia and go into app_settings (see MATCH_TIMES_KEY).
+// A match that hasn't started follows every change, so a delay reopens picks; once
+// it has started, its start can only be in the past, so picks stay locked.
 //
 // A score is saved only when Liquipedia and blast.tv both say the match is
 // finished, both give the same teams and score, and the score adds up. A stored
 // result is never overwritten.
-import { DEFAULT_KICKOFF, resolveBracket, isTBDTeam, maxWins } from "../src/tournament.js";
+import { DEFAULT_KICKOFF, MATCH_TIMES_KEY, parseMatchTimes, applyMatchTimes, resolveBracket, isTBDTeam, maxWins } from "../src/tournament.js";
 import { fetchLiquipedia, fetchBlast } from "./_sources.js";
 
-const CHECK_AFTER_MIN = 35;
+const EVENT_FROM = Date.parse("2026-12-09T00:00:00Z"), EVENT_TO = Date.parse("2026-12-15T00:00:00Z");   // dates outside are typos
 const SOURCE_CACHE_MS = 45_000;   // repeated presses don't hammer either site
 
 // Trimmed: the values stored in Vercel carry trailing whitespace.
@@ -31,12 +35,14 @@ async function db(path, init = {}) {
 let cached = null;
 async function getSources() {
   if (cached && Date.now() - cached.at < SOURCE_CACHE_MS) return cached.data;
+  const errors = [];
   const [liquipedia, blast] = await Promise.all([
-    fetchLiquipedia().catch(e => { throw new Error(`Couldn't read Liquipedia (${e.message})`); }),
-    fetchBlast().catch(e => { throw new Error(`Couldn't read blast.tv (${e.message})`); }),
+    fetchLiquipedia().catch(e => { errors.push(`Couldn't read Liquipedia (${e.message})`); return {}; }),
+    fetchBlast().catch(e => { errors.push(`Couldn't read blast.tv (${e.message})`); return {}; }),
   ]);
-  cached = { at: Date.now(), data: { liquipedia, blast } };
-  return cached.data;
+  const data = { liquipedia, blast, errors };
+  if (!errors.length) cached = { at: Date.now(), data };
+  return data;
 }
 
 // One source's view of a match, in the app's team order: { score1, score2 } or { problem }.
@@ -66,17 +72,58 @@ export function checkMatch(match, { liquipedia, blast }) {
   return { score1: l.score1, score2: l.score2 };
 }
 
+// The stored time entry a match should have, or null to leave it as it is.
+// `match` carries the time in force now; `stored` is its current entry, if any.
+export function nextTime(match, stored, l, b, now) {
+  const current = Date.parse(match.startTime);
+  const listed  = l?.date && Date.parse(l.date.start) >= EVENT_FROM && Date.parse(l.date.start) < EVENT_TO ? l.date : null;
+  const started = Boolean(stored?.started || b?.startedAt || b?.finished || l?.finished || l?.maps.length);
+  let start = match.startTime, tbd = Boolean(match.timeTbd);
+
+  if (started) {
+    tbd = false;
+    if (listed?.timed && Date.parse(listed.start) <= now) start = listed.start;
+    else if (match.timeTbd || current > now) start = new Date(Math.min(now, Date.parse(b?.startedAt) || now)).toISOString();
+  } else if (listed?.timed) {
+    start = listed.start; tbd = false;
+  } else if (listed && tbd) {
+    start = listed.start;
+  }
+  const same = Date.parse(start) === current && tbd === Boolean(match.timeTbd) && started === Boolean(stored?.started);
+  return same ? null : { start, tbd, started };
+}
+
 export async function syncResults({ now = false, dry = false } = {}) {
-  const [rows, overrideRows] = await Promise.all([db("results?select=*"), db("bracket_teams?select=*")]);
+  const [rows, overrideRows, timeRows] = await Promise.all([
+    db("results?select=*"), db("bracket_teams?select=*"), db(`app_settings?select=value&key=eq.${MATCH_TIMES_KEY}`),
+  ]);
   const results   = Object.fromEntries(rows.map(r => [r.match_id, r]));
   const overrides = Object.fromEntries(overrideRows.map(r => [r.match_id, r]));
 
-  // Matches with no published time carry a noon UTC anchor on their day, so they
-  // are checked from 12:35 UTC that day.
-  const isDue = (m) => !results[m.id] && Date.now() >= new Date(m.startTime).getTime() + CHECK_AFTER_MIN * 60_000;
-  if (!now && !DEFAULT_KICKOFF.some(isDue)) return { checked: false, saved: [], held: [], differs: [] };
+  if (!now && DEFAULT_KICKOFF.every(m => results[m.id])) return { checked: false, times: [], saved: [], held: [], differs: [] };
 
   const sources = await getSources();
+
+  // Times first: they don't depend on both sites being readable.
+  const matchTimes = parseMatchTimes(timeRows[0]?.value);
+  const times = [];
+  for (const m of applyMatchTimes(DEFAULT_KICKOFF, matchTimes)) {
+    if (results[m.id]) continue;
+    const entry = nextTime(m, matchTimes[m.id], sources.liquipedia[m.id], sources.blast[m.id], Date.now());
+    if (!entry) continue;
+    const moved = entry.tbd !== Boolean(m.timeTbd) || Date.parse(entry.start) !== Date.parse(m.startTime);
+    matchTimes[m.id] = entry;
+    times.push({ match_id: m.id, label: m.label, moved, ...entry });
+  }
+  if (times.length && !dry) {
+    await db("app_settings?on_conflict=key", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+      body: JSON.stringify({ key: MATCH_TIMES_KEY, value: JSON.stringify(matchTimes) }),
+    });
+  }
+  if (sources.errors.length) throw new Error(sources.errors.join("; "));
+
   const found = [], held = [], differs = [];
   const stored = new Set(Object.keys(results));
 
@@ -110,7 +157,7 @@ export async function syncResults({ now = false, dry = false } = {}) {
     headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
     body: JSON.stringify(found),
   });
-  return { checked: true, dry, saved, held, differs };
+  return { checked: true, dry, times, saved, held, differs };
 }
 
 export default async function handler(req, res) {
